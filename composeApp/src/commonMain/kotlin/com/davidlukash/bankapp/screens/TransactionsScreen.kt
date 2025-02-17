@@ -8,9 +8,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
@@ -18,22 +20,26 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.davidlukash.bankapp.*
+import com.davidlukash.bankapp.database.Category
 import com.davidlukash.bankapp.datepicker.DatePicker
 import com.davidlukash.bankapp.entry.Entry
 import com.davidlukash.bankapp.entry.EntryType
 import com.davidlukash.bankapp.order.OrderOption
 import com.davidlukash.bankapp.order.SortOption
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.Clock
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format
 import kotlinx.datetime.toLocalDateTime
+import kotlin.math.pow
 import kotlin.uuid.ExperimentalUuidApi
 
 class TransactionsScreen() : Screen("TransactionsScreen") {
@@ -47,6 +53,8 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
     var query by queryState
     val searchOptionsState = mutableStateOf(mutableSetOf<SearchOption>())
     var searchOptions by searchOptionsState
+    val categoryOptionsState = mutableStateOf(mutableSetOf<Category>())
+    var categoryOptions by categoryOptionsState
 
 
     @OptIn(ExperimentalUuidApi::class)
@@ -145,6 +153,14 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().weight(1f)
             ) {
+                CheckboxDropdown(entry) {
+                    dataScan(data.toMutableList())
+                }
+            }
+
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().weight(1f)
+            ) {
                 DatePicker(
                     entry.date, "Date", { date ->
                         entry.date = date
@@ -198,6 +214,7 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                         SortOption.MONEY to "Money",
                         SortOption.DESCRIPTION to "Description",
                         SortOption.TYPE to "Type",
+                        SortOption.CATEGORY to "Category",
                         SortOption.DATE to "Date"
                     )
 
@@ -206,7 +223,7 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                         modifier = Modifier.fillMaxWidth().weight(1f)
                     ) {
                         DropdownSelection(
-                            "Sort By", listOf("None", "Money", "Description", "Type", "Date"), sortMap[sortOption]!!
+                            "Sort By", sortMap.values.toList(), sortMap[sortOption]!!
                         ) { option ->
                             this@TransactionsScreen.sortOption = SortOption.valueOf(option.uppercase())
                             dataScan(entries = data.toMutableList())
@@ -223,13 +240,73 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                         modifier = Modifier.fillMaxWidth().weight(1f)
                     ) {
                         DropdownSelection(
-                            "Order By", listOf("Ascending", "Descending"), orderMap[orderOption]!!
+                            "Order By", orderMap.values.toList(), orderMap[orderOption]!!
                         ) { option ->
                             this@TransactionsScreen.orderOption = OrderOption.valueOf(option.uppercase())
                             dataScan(entries = data.toMutableList())
                         }
                     }
                 }
+            }
+        }
+    }
+
+    @OptIn(ExperimentalLayoutApi::class)
+    @Composable
+    fun SearchMenu() {
+        var searchOptions by remember { searchOptionsState }
+        var categoryOptions by remember { categoryOptionsState }
+        val options = listOf(
+            SearchOption.DESCRIPTION to "Description",
+            SearchOption.DATE to "Date",
+            SearchOption.MONEY to "Money",
+            SearchOption.TYPE to "Type",
+        )
+
+        FlowRow(
+            verticalArrangement = Arrangement.spacedBy(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            options.forEach { (option, label) ->
+                var selected by remember { mutableStateOf(searchOptions.contains(option)) }
+
+                FilterChip(selected = selected, leadingIcon = {
+                    if (selected) Icon(
+                        Icons.Default.Check, contentDescription = null
+                    )
+                }, onClick = {
+                    selected = !selected
+                    if (selected) {
+                        searchOptions.add(option)
+                    } else {
+                        searchOptions.remove(option)
+                    }
+                    dataScan(data.toMutableList())
+                }, label = { Text(label) })
+            }
+            Spacer(modifier = Modifier.weight(1f))
+            val categories by db.categoryDao().getAllCategories().collectAsState(initial = emptyList())
+            categories.forEach { category ->
+                var selected by remember { mutableStateOf(categoryOptions.contains(category)) }
+
+                FilterChip(selected = selected, onClick = {
+                    selected = !selected
+                    if (selected) {
+                        categoryOptions.add(category)
+                    } else {
+                        categoryOptions.remove(category)
+                    }
+                    dataScan(data.toMutableList())
+                }, label = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(category.name)
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Surface(
+                            modifier = Modifier.size(16.dp),
+                            color = category.color,
+                            shape = RoundedCornerShape(4.dp)
+                        ) {}
+                    }
+                })
             }
         }
     }
@@ -241,7 +318,6 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
         var searchExpanded by remember { mutableStateOf(false) }
         var data by remember { dataState }
         var filteredData by remember { filteredDataState }
-        var searchOptions by remember { searchOptionsState }
         val lazyState = rememberLazyListState()
         var isVisible by remember { mutableStateOf(true) }
         val calculatedLazyState = rememberLazyListState()
@@ -249,19 +325,22 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
         val coroutineScope = rememberCoroutineScope()
 
         LaunchedEffect(lazyState.canScrollBackward, calculatedLazyState.canScrollForward) {
+            if (filteredData.isNotEmpty()) calculatedLazyState.scrollToItem(0)
             isVisible = !lazyState.canScrollBackward || !calculatedLazyState.canScrollForward
+            println("isVisible: $isVisible normalCanBackward: ${lazyState.canScrollBackward} calculatedCanForward: ${calculatedLazyState.canScrollForward}")
 
         }
 
-
         SubcomposeLayout(modifier = Modifier.fillMaxSize()) { constraints ->
             val measurables = subcompose("measurement") {
+                var topBarHeight by remember { mutableStateOf(0) }
+
                 Scaffold(topBar = {
                     Column(
                         modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 4.dp, top = 16.dp)
-                            .fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Top
+                            .fillMaxWidth().onSizeChanged { size ->
+                                topBarHeight = size.height
+                            }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Top
                     ) {
                         Text(
                             "Transactions of ${bankCard?.name}",
@@ -280,13 +359,9 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                             state = calculatedLazyState
                         ) {
                             items(filteredData.size, key = { index ->
-                                val entry = filteredData[index]
-                                entry.id.toString()
+                                filteredData[index].id.toString()
                             }) { index ->
-                                var entry: Entry? = filteredData[index]
-                                if (entry == null) {
-                                    return@items
-                                }
+                                val entry = filteredData[index]
                                 ListItem {
                                     FinanceListItem(entry, calculatedLazyState)
                                 }
@@ -297,16 +372,27 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                 }
             }
 
-            val placeables = measurables.map { it.measure(constraints) }
+            if (measurables.isNotEmpty()) {
+                val placeables = measurables.mapNotNull {
+                    try {
+                        it.measure(constraints)
+                    } catch (e: IllegalArgumentException) {
+                        null
+                    }
+                }
 
-            val width = placeables.maxOfOrNull { it.width } ?: 0
-            val height = placeables.sumOf { it.height }
+                val width = placeables.maxOfOrNull { it.width } ?: 0
+                val height = placeables.sumOf { it.height }
 
-            layout(width, height) {
-                // Do not place anything
+                layout(width, height) {
+                    placeables.forEach { placeable ->
+                        placeable.place(0, 0)
+                    }
+                }
+            } else {
+                layout(0, 0) {}
             }
         }
-
 
         if (bankCard == null) {
             Column(
@@ -393,83 +479,10 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                                 }) {
                                     ExposedDropdownMenuDefaults.TrailingIcon(expanded = searchExpanded)
                                 }
-                                Text("Search Options Menu")
+                                Text("Filter Menu")
                             }
                             if (searchExpanded) {
-                                FlowRow(
-                                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        modifier = Modifier.weight(1f).fillMaxWidth()
-                                    ) {
-                                        var checked by remember { mutableStateOf(searchOptions.contains(SearchOption.DESCRIPTION)) }
-                                        checked = searchOptions.contains(SearchOption.DESCRIPTION)
-                                        Checkbox(checked = checked, onCheckedChange = {
-                                            checked = it
-                                            if (checked) {
-                                                searchOptions.add(SearchOption.DESCRIPTION)
-                                            } else {
-                                                searchOptions.remove(SearchOption.DESCRIPTION)
-                                            }
-                                            dataScan(entries = data.toMutableList())
-                                        })
-                                        Text("Description", softWrap = false)
-                                    }
-
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        modifier = Modifier.weight(1f).fillMaxWidth()
-                                    ) {
-                                        var checked by remember { mutableStateOf(searchOptions.contains(SearchOption.DATE)) }
-                                        checked = searchOptions.contains(SearchOption.DATE)
-                                        Checkbox(checked = checked, onCheckedChange = {
-                                            checked = it
-                                            if (checked) {
-                                                searchOptions.add(SearchOption.DATE)
-                                            } else {
-                                                searchOptions.remove(SearchOption.DATE)
-                                            }
-                                            dataScan(entries = data.toMutableList())
-                                        })
-                                        Text("Date", softWrap = false)
-                                    }
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        modifier = Modifier.weight(1f).fillMaxWidth()
-                                    ) {
-                                        var checked by remember { mutableStateOf(searchOptions.contains(SearchOption.MONEY)) }
-                                        checked = searchOptions.contains(SearchOption.MONEY)
-                                        Checkbox(checked = checked, onCheckedChange = {
-                                            checked = it
-                                            if (checked) {
-                                                searchOptions.add(SearchOption.MONEY)
-                                            } else {
-                                                searchOptions.remove(SearchOption.MONEY)
-                                            }
-                                            dataScan(entries = data.toMutableList())
-                                        })
-                                        Text("Money", softWrap = false)
-                                    }
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        modifier = Modifier.weight(1f).fillMaxWidth()
-                                    ) {
-                                        var checked by remember { mutableStateOf(searchOptions.contains(SearchOption.TYPE)) }
-                                        checked = searchOptions.contains(SearchOption.TYPE)
-                                        Checkbox(checked = checked, onCheckedChange = {
-                                            checked = it
-                                            if (checked) {
-                                                searchOptions.add(SearchOption.TYPE)
-                                            } else {
-                                                searchOptions.remove(SearchOption.TYPE)
-                                            }
-                                            dataScan(entries = data.toMutableList())
-                                        })
-                                        Text("Type", softWrap = false)
-                                    }
-                                }
+                                SearchMenu()
                             }
                         }
                     }
@@ -482,8 +495,7 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                 modifier = Modifier.fillMaxWidth().padding(innerPadding).padding(start = 16.dp, end = 16.dp)
             ) {
                 LazyColumn(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    state = lazyState
+                    horizontalAlignment = Alignment.CenterHorizontally, state = lazyState
                 ) {
                     items(filteredData.size, key = { index ->
                         val entry = filteredData[index]
@@ -501,9 +513,7 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                 }
                 Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
                     AnimatedVisibility(
-                        visible = !isVisible,
-                        enter = slideInVertically(),
-                        exit = slideOutVertically()
+                        visible = !isVisible, enter = slideInVertically(), exit = slideOutVertically()
                     ) {
                         FloatingActionButton(onClick = {
                             coroutineScope.launch {
@@ -522,7 +532,8 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
     fun dataScan(
         entriesFunc: suspend () -> MutableList<Entry> = {
             db.entryDao().getEntriesByCard(currentBankCard!!.name).toMutableList()
-        }, after: suspend () -> Unit = {}
+        },
+        after: suspend () -> Unit = {},
     ) {
         if (currentBankCard == null) {
             return
@@ -530,11 +541,11 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
         dispatchIO {
             val queries = query.split(" ").filter { it.isNotEmpty() }
 
-            val entries = entriesFunc.invoke()
+            var entries = entriesFunc.invoke()
             data = entries.toList()
 
             if (queries.isNotEmpty()) {
-                val newEntries = entries.filter { entry ->
+                entries = entries.filter { entry ->
 
                     val description = entry.description
                     val date = entry.date.format(dateFormat)
@@ -548,21 +559,47 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                         SearchOption.TYPE to type
                     )
 
-                    var match = false
-
                     queries.forEach { query ->
                         optionMap.forEach { (option, text) ->
                             if (searchOptions.contains(option)) {
-                                match = match or text.contains(Regex("(?i)${Regex.escape(query)}"))
+                                val match = text.contains(Regex("(?i)${Regex.escape(query)}"))
+                                if (match) return@filter true
                             }
                         }
                     }
 
-                    match
-                }
+                    false
+                }.toMutableList()
+            }
 
-                entries.clear()
-                entries.addAll(newEntries)
+            if (categoryOptions.isNotEmpty()) {
+                entries = entries.filter { entry ->
+                    val selectedCategories = db.selectedCategoryDao().getByEntryUuidAsList(entry.id).map { it.name }
+                    val categories =
+                        db.categoryDao().getAllCategoriesAsList().filter { selectedCategories.contains(it.name) }
+                            .toSet()
+
+
+                    val intersection = categories.intersect(categoryOptions)
+
+                    intersection == categoryOptions
+                }.toMutableList()
+            }
+
+            val allCategories = db.categoryDao().getAllCategoriesAsList()
+            val allSelectedCategories = db.selectedCategoryDao().getSelectedCategories()
+
+            val categoryNumberMap: MutableMap<String, Int> = mutableMapOf()
+
+            allCategories.forEachIndexed { index, category ->
+                categoryNumberMap[category.name] = 2f.pow(index.toFloat()).toInt()
+            }
+
+            fun findCategories(entry: Entry): List<Category> {
+                val categories = allSelectedCategories.filter { it.entryUuid == entry.id }.mapNotNull { selectedCategory ->
+                        allCategories.find { it.name == selectedCategory.name }
+                    }
+                return categories
             }
 
             when (orderOption) {
@@ -573,6 +610,16 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                         SortOption.DESCRIPTION -> entries.sortBy { it.description }
                         SortOption.TYPE -> entries.sortBy { it.type }
                         SortOption.DATE -> entries.sortBy { it.date }
+                        SortOption.CATEGORY -> entries.sortBy {
+                            val categories = findCategories(it)
+                            var number = 0
+
+                            categories.forEach {
+                                number += categoryNumberMap[it.name] ?: 0
+                            }
+
+                            number
+                        }
                     }
                 }
 
@@ -583,6 +630,16 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                         SortOption.DESCRIPTION -> entries.sortByDescending { it.description }
                         SortOption.TYPE -> entries.sortByDescending { it.type }
                         SortOption.DATE -> entries.sortByDescending { it.date }
+                        SortOption.CATEGORY -> entries.sortByDescending {
+                            val categories = findCategories(it)
+                            var number = 0
+
+                            categories.forEach {
+                                number += categoryNumberMap[it.name] ?: 0
+                            }
+
+                            number
+                        }
                     }
                 }
             }

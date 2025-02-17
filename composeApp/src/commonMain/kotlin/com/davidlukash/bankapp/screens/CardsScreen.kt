@@ -51,7 +51,7 @@ class CardsScreen : Screen("CardsScreen") {
                     Text("Create")
                 }
             }, dismissButton = {
-                Button(onClick = {
+                TextButton(onClick = {
                     close()
                 }) {
                     Text("Cancel")
@@ -95,7 +95,8 @@ class CardsScreen : Screen("CardsScreen") {
                 )
             }
         }, floatingActionButton = {
-            ExtendedFloatingActionButton(onClick = {
+            ExtendedFloatingActionButton(
+                onClick = {
                 openCardDialog()
             }, icon = { Icon(Icons.Default.Add, contentDescription = "Add Account") },
                 text = { Text("Add Account") })

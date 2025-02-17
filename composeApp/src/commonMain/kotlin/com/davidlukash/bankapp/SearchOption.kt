@@ -4,5 +4,5 @@ enum class SearchOption {
     DESCRIPTION,
     MONEY,
     DATE,
-    TYPE
+    TYPE,
 }

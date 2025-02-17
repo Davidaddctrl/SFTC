@@ -1,6 +1,8 @@
-package com.davidlukash.bankapp
+package com.davidlukash.bankapp.database
 
+import androidx.compose.ui.graphics.Color
 import androidx.room.TypeConverter
+import com.davidlukash.bankapp.predefinedColors
 import com.davidlukash.bankapp.uuid.Uuid
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toJavaLocalDate
@@ -26,6 +28,22 @@ class Converters {
 
     @TypeConverter
     fun toUUID(value: String?): Uuid? {
-        return value?.let { Uuid.fromString(value) }
+        return value?.let { Uuid.Companion.fromString(value) }
+    }
+
+    @TypeConverter
+    fun fromColor(color: Color?): Long? {
+        if (color == null) {
+            return null
+        }
+        return predefinedColors.indexOf(color).toLong()
+    }
+
+    @TypeConverter
+    fun toColor(color: Long?): Color? {
+        if (color == null) {
+            return null
+        }
+        return predefinedColors[color.toInt()]
     }
 }

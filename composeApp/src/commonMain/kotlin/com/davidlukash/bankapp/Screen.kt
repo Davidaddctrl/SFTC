@@ -19,6 +19,7 @@ abstract class Screen(val route: String) {
     }
 
     @Composable
+    @Deprecated("Dont Use")
     fun check(currentScreen: Screen): Screen {
         this.buildUI()
         return this

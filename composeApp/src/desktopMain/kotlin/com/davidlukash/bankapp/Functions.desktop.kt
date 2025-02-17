@@ -3,6 +3,7 @@ package com.davidlukash.bankapp
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.davidlukash.bankapp.database.Database
+import com.davidlukash.bankapp.database.Migration_4_5
 import java.io.File
 import java.nio.file.Paths
 
@@ -36,9 +37,9 @@ fun getFilesFolder(): String {
 }
 
 actual fun getDatabase(): Database {
-    return DatabaseAdapter(Room.databaseBuilder<DataDatabase>(
+    return Room.databaseBuilder<Database>(
         getDatabasePath().absolutePath
-    ).fallbackToDestructiveMigration(true).setDriver(BundledSQLiteDriver()).build())
+    ).addMigrations(Migration_4_5).fallbackToDestructiveMigration(true).setDriver(BundledSQLiteDriver()).build()
 }
 
 fun getDatabasePath(): File {

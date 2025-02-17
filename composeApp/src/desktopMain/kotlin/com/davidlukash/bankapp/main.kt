@@ -1,33 +1,18 @@
 package com.davidlukash.bankapp
 
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.Icon
-import androidx.compose.material.IconToggleButton
-import androidx.compose.material.TextField
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
-import bankappcompose.composeapp.generated.resources.Res
-import bankappcompose.composeapp.generated.resources.edit
-import bankappcompose.composeapp.generated.resources.edit_off
-import kotlinx.coroutines.DelicateCoroutinesApi
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeout
-import org.jetbrains.compose.resources.painterResource
 
 var state: WindowState? = null
 
-
-
+@OptIn(ExperimentalMaterial3Api::class)
 fun main() {
     init()
     application {
@@ -41,6 +26,7 @@ fun main() {
         }
     }
 }
+
 
 
 //@OptIn(DelicateCoroutinesApi::class)

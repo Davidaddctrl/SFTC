@@ -5,5 +5,6 @@ enum class SortOption {
     MONEY,
     DESCRIPTION,
     TYPE,
-    DATE
+    CATEGORY,
+    DATE,
 }

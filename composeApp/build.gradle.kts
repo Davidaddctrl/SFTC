@@ -31,88 +31,13 @@ kotlin {
         }
     }
 
-    @OptIn(ExperimentalWasmDsl::class)
-    wasmJs {
-        moduleName = "composeApp"
-        browser {
-            val rootDirPath = project.rootDir.path
-            val projectDirPath = project.projectDir.path
-            commonWebpackConfig {
-                outputFileName = "composeApp.js"
-                devServer = (devServer ?: KotlinWebpackConfig.DevServer()).apply {
-                    static = (static ?: mutableListOf()).apply {
-                        // Serve sources to debug inside browser
-                        add(rootDirPath)
-                        add(projectDirPath)
-                    }
-                }
-            }
-        }
-        binaries.executable()
-    }
-
     jvm("desktop")
-    js {
-        moduleName = "composeApp"
-        browser {
-            val rootDirPath = project.rootDir.path
-            val projectDirPath = project.projectDir.path
-            commonWebpackConfig {
-                outputFileName = "composeApp.js"
-                devServer = (devServer ?: KotlinWebpackConfig.DevServer()).apply {
-                    static = (static ?: mutableListOf()).apply {
-                        // Serve sources to debug inside browser
-                        add(rootDirPath)
-                        add(projectDirPath)
-                    }
-                }
-            }
-        }
-        binaries.executable()
-    }
     applyDefaultHierarchyTemplate()
 
 
     sourceSets {
         val commonMain by getting
-
-        // Shared code for Android and JVM
-        val desktopAndroidMain by creating {
-            dependsOn(commonMain)
-        }
-
-        // JVM-specific source set
-        val desktopMain by getting {
-            dependsOn(desktopAndroidMain)
-        }
-
-        // Android-specific source set
-        val androidMain by getting {
-            dependsOn(desktopAndroidMain)
-        }
-
-        val browserMain by creating {
-            dependsOn(commonMain)
-        }
-
-        val wasmJsMain by getting {
-            dependsOn(browserMain)
-        }
-
-        val jsMain by getting {
-            dependsOn(browserMain)
-        }
-
-        desktopAndroidMain.dependencies {
-            implementation(libs.androidx.room.compiler)
-            implementation(libs.androidx.sqlite.bundled)
-            implementation(libs.ktor.server.core)
-            implementation(libs.ktor.server.cio)
-            implementation(libs.ktor.server.content.negotiation)
-            api(libs.androidx.room.runtime)
-            implementation(libs.ktor.client.cio)
-            implementation(libs.ktor.server.cors)
-        }
+        val desktopMain by getting
 
         androidMain.dependencies {
             implementation(compose.preview)
@@ -134,20 +59,20 @@ kotlin {
             implementation(libs.ktor.client.core)
             implementation(libs.ktor.client.content.negotiation)
             implementation(libs.kotlinx.datetime)
+            implementation(libs.androidx.room.compiler)
+            implementation(libs.androidx.sqlite.bundled)
+            implementation(libs.ktor.server.core)
+            implementation(libs.ktor.server.cio)
+            implementation(libs.ktor.server.content.negotiation)
+            api(libs.androidx.room.runtime)
+            implementation(libs.ktor.client.cio)
+            implementation(libs.ktor.server.cors)
         }
 
         desktopMain.dependencies {
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutines.swing)
             //implementation(libs.coil.svg)
-        }
-
-        wasmJsMain.dependencies {
-            implementation(libs.ktor.client.js)
-        }
-
-        jsMain.dependencies {
-            implementation(libs.ktor.client.js)
         }
     }
 }

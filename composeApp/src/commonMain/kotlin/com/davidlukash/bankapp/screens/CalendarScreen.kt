@@ -17,17 +17,21 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.davidlukash.bankapp.*
+import com.davidlukash.bankapp.database.Category
+import com.davidlukash.bankapp.database.SelectedCategory
 import com.davidlukash.bankapp.datepicker.DatePicker
 import com.davidlukash.bankapp.entry.Entry
 import com.davidlukash.bankapp.entry.EntryType
 import com.davidlukash.bankapp.order.OrderOption
 import com.davidlukash.bankapp.order.SortOption
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.Clock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import kotlin.math.pow
 import kotlin.uuid.ExperimentalUuidApi
 
 
@@ -159,6 +163,14 @@ class CalendarScreen() : Screen("CalendarScreen") {
                     }
                 })
             }
+
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().weight(1f)
+            ) {
+                CheckboxDropdown(entry) {
+                    dataScan(data.toMutableList())
+                }
+            }
         }
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -200,7 +212,8 @@ class CalendarScreen() : Screen("CalendarScreen") {
                         SortOption.NONE to "None",
                         SortOption.MONEY to "Money",
                         SortOption.DESCRIPTION to "Description",
-                        SortOption.TYPE to "Type"
+                        SortOption.TYPE to "Type",
+                        SortOption.CATEGORY to "Category"
                     )
 
                     Column(
@@ -208,7 +221,7 @@ class CalendarScreen() : Screen("CalendarScreen") {
                         modifier = Modifier.fillMaxWidth().weight(1f)
                     ) {
                         DropdownSelection(
-                            "Sort By", listOf("None", "Money", "Description", "Type"), sortMap[sortOption]!!
+                            "Sort By", sortMap.values.toList(), sortMap[sortOption]!!
                         ) { option ->
                             this@CalendarScreen.sortOption = SortOption.valueOf(option.uppercase())
                             dataScan(entries = data.toMutableList())
@@ -225,7 +238,7 @@ class CalendarScreen() : Screen("CalendarScreen") {
                         modifier = Modifier.fillMaxWidth().weight(1f)
                     ) {
                         DropdownSelection(
-                            "Order By", listOf("Ascending", "Descending"), orderMap[orderOption]!!
+                            "Order By", orderMap.values.toList(), orderMap[orderOption]!!
                         ) { option ->
                             this@CalendarScreen.orderOption = OrderOption.valueOf(option.uppercase())
                             dataScan(entries = data.toMutableList())
@@ -254,14 +267,13 @@ class CalendarScreen() : Screen("CalendarScreen") {
         var isVisible by remember { mutableStateOf(true) }
 
         LaunchedEffect(commonLazyState.canScrollBackward, calculatedLazyState.canScrollForward) {
+            if (data.isNotEmpty()) calculatedLazyState.scrollToItem(0)
             isVisible = !commonLazyState.canScrollBackward || !calculatedLazyState.canScrollForward
-
         }
 
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             isLargeScreen = maxWidth > 850.dp && maxHeight > 700.dp
         }
-
 
         if (bankCard == null) {
             Column(
@@ -563,6 +575,24 @@ class CalendarScreen() : Screen("CalendarScreen") {
         }
         dispatchIO {
             val entries = entriesFunc.invoke()
+            val allCategories = db.categoryDao().getAllCategoriesAsList()
+            val allSelectedCategories = db.selectedCategoryDao().getSelectedCategories()
+
+            val categoryNumberMap: MutableMap<String, Int> = mutableMapOf()
+
+            allCategories.forEachIndexed { index, category ->
+                categoryNumberMap[category.name] = 2f.pow(index.toFloat()).toInt()
+            }
+
+            fun findCategories(entry: Entry): List<Category> {
+                val categories = allSelectedCategories
+                    .filter { it.entryUuid == entry.id }
+                    .mapNotNull { selectedCategory ->
+                        allCategories.find { it.name == selectedCategory.name }
+                    }
+                return categories
+            }
+
             when (orderOption) {
                 OrderOption.ASCENDING -> {
                     when (sortOption) {
@@ -571,6 +601,16 @@ class CalendarScreen() : Screen("CalendarScreen") {
                         SortOption.DESCRIPTION -> entries.sortBy { it.description }
                         SortOption.TYPE -> entries.sortBy { it.type }
                         SortOption.DATE -> entries.sortBy { it.date }
+                        SortOption.CATEGORY -> entries.sortBy {
+                            val categories = findCategories(it)
+                            var number = 0
+
+                            categories.forEach {
+                                number += categoryNumberMap[it.name] ?: 0
+                            }
+
+                            number
+                        }
                     }
                 }
 
@@ -581,6 +621,16 @@ class CalendarScreen() : Screen("CalendarScreen") {
                         SortOption.DESCRIPTION -> entries.sortByDescending { it.description }
                         SortOption.TYPE -> entries.sortByDescending { it.type }
                         SortOption.DATE -> entries.sortByDescending { it.date }
+                        SortOption.CATEGORY -> entries.sortByDescending {
+                            val categories = findCategories(it)
+                            var number = 0
+
+                            categories.forEach {
+                                number += categoryNumberMap[it.name] ?: 0
+                            }
+
+                            number
+                        }
                     }
                 }
             }
@@ -595,6 +645,10 @@ class CalendarScreen() : Screen("CalendarScreen") {
             }
             calculateTotal()
             if (afterPosition == AfterPosition.AFTER_TOTAL_CALC) after()
+//            categories = db.categoryDao().getAllCategories()
+//            selectedCategories = data.flatMap {
+//                db.selectedCategoryDao().getByEntryUuid(it.id)
+//            }
         }
     }
 
@@ -607,7 +661,7 @@ class CalendarScreen() : Screen("CalendarScreen") {
     }
 
     override fun initialize() {
-        //dataScan()
+        dataScan()
     }
 
     override fun switchTo() = dataScan()

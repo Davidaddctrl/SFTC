@@ -21,6 +21,7 @@ import io.ktor.client.call.*
 import io.ktor.client.request.*
 import io.ktor.http.*
 import io.ktor.util.reflect.*
+import kotlinx.coroutines.flow.toList
 
 class SyncScreen : Screen("SyncScreen") {
     val serverStartedState = mutableStateOf(false)
@@ -44,13 +45,23 @@ class SyncScreen : Screen("SyncScreen") {
     suspend fun loadDb(database: JSONDatabase) {
         db.cardDao().deleteAll()
         db.entryDao().deleteAll()
+        db.categoryDao().deleteAll()
+        db.selectedCategoryDao().deleteAll()
         val entries = database.entries
         val cards = database.cards
+        val categories = database.categories
+        val selectedCategories = database.selectedCategories
         entries.forEach { entry ->
             db.entryDao().insertEntry(entry)
         }
         cards.forEach { card ->
             db.cardDao().insertCard(card)
+        }
+        categories.forEach { category ->
+            db.categoryDao().insert(category)
+        }
+        selectedCategories.forEach { selectedCategory ->
+            db.selectedCategoryDao().insert(selectedCategory)
         }
     }
 
@@ -72,7 +83,10 @@ class SyncScreen : Screen("SyncScreen") {
                         contentType(ContentType.Application.Json)
                         setBody(
                             JSONDatabase(
-                                entries = db.entryDao().getAllEntries(), cards = db.cardDao().getCards()
+                                entries = db.entryDao().getAllEntries(),
+                                cards = db.cardDao().getCards(),
+                                categories = db.categoryDao().getAllCategories().toList().first(),
+                                selectedCategories = db.selectedCategoryDao().getSelectedCategories()
                             )
                         )
                     }
@@ -303,11 +317,12 @@ class SyncScreen : Screen("SyncScreen") {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 IconButton(
                                     onClick = { serverExpanded = !serverExpanded },
-                                    modifier = Modifier.semantics { contentDescription =
-                                        when (clientExpanded) {
-                                            true -> "Close"
-                                            false -> "Open"
-                                        } + "Server Menu"
+                                    modifier = Modifier.semantics {
+                                        contentDescription =
+                                            when (clientExpanded) {
+                                                true -> "Close"
+                                                false -> "Open"
+                                            } + "Server Menu"
                                     }
                                 ) {
                                     ExposedDropdownMenuDefaults.TrailingIcon(expanded = serverExpanded)
@@ -325,13 +340,14 @@ class SyncScreen : Screen("SyncScreen") {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             IconButton(
                                 onClick = { clientExpanded = !clientExpanded },
-                                modifier = Modifier.semantics { contentDescription =
-                                    when (clientExpanded) {
-                                        true -> "Close"
-                                        false -> "Open"
-                                    } + "Client Menu"
+                                modifier = Modifier.semantics {
+                                    contentDescription =
+                                        when (clientExpanded) {
+                                            true -> "Close"
+                                            false -> "Open"
+                                        } + "Client Menu"
                                 }
-                                ) {
+                            ) {
                                 ExposedDropdownMenuDefaults.TrailingIcon(expanded = clientExpanded)
                             }
                             Text("Client Menu")

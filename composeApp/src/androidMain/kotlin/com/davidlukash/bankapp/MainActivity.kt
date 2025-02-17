@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.davidlukash.bankapp.database.Database
+import com.davidlukash.bankapp.database.Migration_4_5
 import java.io.File
 
 
@@ -14,11 +15,11 @@ import java.io.File
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Companion.filesDir = applicationContext.filesDir.absolutePath
-        db = DatabaseAdapter(Room.databaseBuilder(
+        db = Room.databaseBuilder(
             context = applicationContext,
-            DataDatabase::class.java,
+            Database::class.java,
             File(getFilesFolder(), "database.db").absolutePath
-        ).fallbackToDestructiveMigration(true).setDriver(BundledSQLiteDriver()).build())
+        ).addMigrations(Migration_4_5).fallbackToDestructiveMigration(true).setDriver(BundledSQLiteDriver()).build()
         init()
         wifiManager = applicationContext.getSystemService(WIFI_SERVICE) as WifiManager
         setContent {

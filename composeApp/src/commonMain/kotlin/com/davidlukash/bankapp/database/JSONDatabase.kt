@@ -5,4 +5,7 @@ import com.davidlukash.bankapp.entry.Entry
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class JSONDatabase(val entries: List<Entry>, val cards: List<BankCard>)
+data class JSONDatabase(val entries: List<Entry>,
+                        val cards: List<BankCard>,
+                        val categories: List<Category> = listOf(),
+                        val selectedCategories: List<SelectedCategory> = listOf())
