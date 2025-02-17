@@ -1,0 +1,132 @@
+[
+    [
+        {
+            "first": "2025-01-04",
+            "second": [
+                {
+                    "first": "Assesment Annullment",
+                    "second": 1318.96
+                }
+            ]
+        },
+        {
+            "first": "2025-02-01",
+            "second": [
+                {
+                    "first": "Assesment Anullment",
+                    "second": 1115.9
+                }
+            ]
+        }
+    ],
+    [
+        {
+            "first": "2024-12-13",
+            "second": [
+                {
+                    "first": "Salary",
+                    "second": 478.99
+                }
+            ]
+        },
+        {
+            "first": "2024-12-20",
+            "second": [
+                {
+                    "first": "Salary",
+                    "second": 358.75
+                }
+            ]
+        },
+        {
+            "first": "2024-12-27",
+            "second": [
+                {
+                    "first": "Salary",
+                    "second": 287.5
+                }
+            ]
+        },
+        {
+            "first": "2025-01-03",
+            "second": [
+                {
+                    "first": "Salary",
+                    "second": 193.72
+                }
+            ]
+        },
+        {
+            "first": "2025-01-10",
+            "second": [
+                {
+                    "first": "Salary",
+                    "second": 254.0
+                }
+            ]
+        },
+        {
+            "first": "2025-01-17",
+            "second": [
+                {
+                    "first": "Salary",
+                    "second": 287.3
+                }
+            ]
+        },
+        {
+            "first": "2025-01-24",
+            "second": [
+                {
+                    "first": "Salary",
+                    "second": 287.3
+                }
+            ]
+        },
+        {
+            "first": "2025-01-31",
+            "second": [
+                {
+                    "first": "Salary",
+                    "second": 287.3
+                }
+            ]
+        },
+        {
+            "first": "2025-02-07",
+            "second": [
+                {
+                    "first": "Salary",
+                    "second": 287.3
+                }
+            ]
+        },
+        {
+            "first": "2025-02-14",
+            "second": [
+                {
+                    "first": "Salary",
+                    "second": 0.0
+                }
+            ]
+        },
+        {
+            "first": "2025-02-21",
+            "second": [
+                {
+                    "first": "Salary",
+                    "second": 0.0
+                }
+            ]
+        },
+        {
+            "first": "2025-02-28",
+            "second": [
+                {
+                    "first": "Salary",
+                    "second": 0.0
+                }
+            ]
+        }
+    ]
+]

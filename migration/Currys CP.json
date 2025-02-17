@@ -1,0 +1,42 @@
+[
+    [
+        {
+            "first": "2024-12-29",
+            "second": [
+                {
+                    "first": "16.06.2025",
+                    "second": 149.0
+                }
+            ]
+        }
+    ],
+    [
+        {
+            "first": "2025-01-10",
+            "second": [
+                {
+                    "first": "Payment",
+                    "second": 9.0
+                }
+            ]
+        },
+        {
+            "first": "2025-01-17",
+            "second": [
+                {
+                    "first": "Payment",
+                    "second": 5.0
+                }
+            ]
+        },
+        {
+            "first": "2025-02-01",
+            "second": [
+                {
+                    "first": "Payment",
+                    "second": 5.0
+                }
+            ]
+        }
+    ]
+]

@@ -1,0 +1,310 @@
+[
+    [
+        {
+            "first": "2025-01-12",
+            "second": [
+                {
+                    "first": "Co-Op",
+                    "second": 18.05
+                }
+            ]
+        },
+        {
+            "first": "2025-01-13",
+            "second": [
+                {
+                    "first": "Pharmacy",
+                    "second": 4.05
+                },
+                {
+                    "first": "Aldi",
+                    "second": 29.15
+                },
+                {
+                    "first": "Polish Shop",
+                    "second": 10.32
+                },
+                {
+                    "first": "Polish Shop",
+                    "second": 8.24
+                },
+                {
+                    "first": "Asda",
+                    "second": 50.61
+                }
+            ]
+        },
+        {
+            "first": "2025-01-14",
+            "second": [
+                {
+                    "first": "Sainsburys",
+                    "second": 19.65
+                }
+            ]
+        },
+        {
+            "first": "2025-01-17",
+            "second": [
+                {
+                    "first": "Sainsburys",
+                    "second": 59.17
+                },
+                {
+                    "first": "Petrol station",
+                    "second": 13.76
+                }
+            ]
+        },
+        {
+            "first": "2025-01-16",
+            "second": [
+                {
+                    "first": "Sainsburys",
+                    "second": 28.9
+                }
+            ]
+        },
+        {
+            "first": "2025-01-18",
+            "second": [
+                {
+                    "first": "Alton Towers",
+                    "second": 36.0
+                },
+                {
+                    "first": "Sainsburys",
+                    "second": 45.75
+                },
+                {
+                    "first": "Slim Chicken",
+                    "second": 14.4
+                },
+                {
+                    "first": "Petrol",
+                    "second": 36.35
+                },
+                {
+                    "first": "Aldi",
+                    "second": 20.08
+                }
+            ]
+        },
+        {
+            "first": "2025-01-20",
+            "second": [
+                {
+                    "first": "Aldi",
+                    "second": 33.56
+                },
+                {
+                    "first": "Polish shop",
+                    "second": 23.71
+                },
+                {
+                    "first": "Vape shop",
+                    "second": 20.49
+                },
+                {
+                    "first": "Asda",
+                    "second": 24.15
+                }
+            ]
+        },
+        {
+            "first": "2025-01-24",
+            "second": [
+                {
+                    "first": "Alton Towers",
+                    "second": 46.0
+                },
+                {
+                    "first": "Aldi",
+                    "second": 75.99
+                }
+            ]
+        },
+        {
+            "first": "2025-01-25",
+            "second": [
+                {
+                    "first": "Sainsburys",
+                    "second": 41.99
+                },
+                {
+                    "first": "Slim Chicken",
+                    "second": 22.75
+                },
+                {
+                    "first": "Splash Landing",
+                    "second": 12.95
+                },
+                {
+                    "first": "Petrol",
+                    "second": 20.98
+                }
+            ]
+        },
+        {
+            "first": "2025-02-01",
+            "second": [
+                {
+                    "first": "Currys",
+                    "second": 25.0
+                },
+                {
+                    "first": "Argos",
+                    "second": 15.0
+                },
+                {
+                    "first": "Scanlas",
+                    "second": 29.31
+                }
+            ]
+        },
+        {
+            "first": "2025-01-31",
+            "second": [
+                {
+                    "first": "Aldi",
+                    "second": 32.44
+                },
+                {
+                    "first": "KFC",
+                    "second": 9.99
+                },
+                {
+                    "first": "Petrol",
+                    "second": 25.03
+                }
+            ]
+        },
+        {
+            "first": "2025-01-30",
+            "second": [
+                {
+                    "first": "Polish + Asda",
+                    "second": 48.28
+                }
+            ]
+        },
+        {
+            "first": "2025-01-29",
+            "second": [
+                {
+                    "first": "Co-Op + Aldi",
+                    "second": 22.45
+                }
+            ]
+        },
+        {
+            "first": "2025-01-28",
+            "second": [
+                {
+                    "first": "Lidl",
+                    "second": 2.49
+                }
+            ]
+        },
+        {
+            "first": "2025-01-27",
+            "second": [
+                {
+                    "first": "Asda + Polish + Aldi",
+                    "second": 58.53
+                }
+            ]
+        }
+    ],
+    [
+        {
+            "first": "2025-01-12",
+            "second": [
+                {
+                    "first": "Top Up",
+                    "second": 78.0
+                }
+            ]
+        },
+        {
+            "first": "2025-01-13",
+            "second": [
+                {
+                    "first": "Top Up",
+                    "second": 100.0
+                }
+            ]
+        },
+        {
+            "first": "2025-01-17",
+            "second": [
+                {
+                    "first": "Top-up",
+                    "second": 200.0
+                }
+            ]
+        },
+        {
+            "first": "2025-01-18",
+            "second": [
+                {
+                    "first": "Top up",
+                    "second": 50.0
+                }
+            ]
+        },
+        {
+            "first": "2025-01-20",
+            "second": [
+                {
+                    "first": "Top up",
+                    "second": 50.0
+                },
+                {
+                    "first": "Top up",
+                    "second": 26.0
+                }
+            ]
+        },
+        {
+            "first": "2025-01-24",
+            "second": [
+                {
+                    "first": "Top up",
+                    "second": 200.0
+                },
+                {
+                    "first": "Alton Towers",
+                    "second": 36.0
+                }
+            ]
+        },
+        {
+            "first": "2025-01-31",
+            "second": [
+                {
+                    "first": "Payment",
+                    "second": 200.0
+                }
+            ]
+        },
+        {
+            "first": "2025-01-27",
+            "second": [
+                {
+                    "first": "Top Up",
+                    "second": 40.0
+                }
+            ]
+        },
+        {
+            "first": "2025-01-29",
+            "second": [
+                {
+                    "first": "Top Up",
+                    "second": 80.0
+                }
+            ]
+        }
+    ]
+]
