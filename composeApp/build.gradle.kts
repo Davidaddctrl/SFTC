@@ -67,12 +67,12 @@ kotlin {
             api(libs.androidx.room.runtime)
             implementation(libs.ktor.client.cio)
             implementation(libs.ktor.server.cors)
-            implementation(libs.logback.classic)
         }
 
         desktopMain.dependencies {
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutines.swing)
+            implementation(libs.logback.classic)
             //implementation(libs.coil.svg)
         }
     }
@@ -84,6 +84,8 @@ android {
     compileOptions {
         defaultConfig {
             applicationId = "com.davidlukash.bankapp"
+            sourceCompatibility = JavaVersion.VERSION_1_8
+            targetCompatibility = JavaVersion.VERSION_1_8
             minSdk = libs.versions.android.minSdk.get().toInt()
             targetSdk = libs.versions.android.targetSdk.get().toInt()
             versionCode = 6
@@ -92,6 +94,7 @@ android {
         packaging {
             resources {
                 excludes += "/META-INF/{AL2.0,LGPL2.1}"
+                excludes += "META-INF/INDEX.LIST"
             }
         }
         buildTypes {

@@ -13,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -348,13 +349,25 @@ class CalendarScreen() : Screen("CalendarScreen") {
                 }
             }
 
-            val placeables = measurables.map { it.measure(constraints) }
+            if (measurables.isNotEmpty()) {
+                val placeables = measurables.mapNotNull {
+                    try {
+                        it.measure(constraints)
+                    } catch (e: IllegalArgumentException) {
+                        null
+                    }
+                }
 
-            val width = placeables.maxOfOrNull { it.width } ?: 0
-            val height = placeables.sumOf { it.height }
+                val width = placeables.maxOfOrNull { it.width } ?: 0
+                val height = placeables.sumOf { it.height }
 
-            layout(width, height) {
-                // Do not place anything
+                layout(width, height) {
+                    placeables.forEach { placeable ->
+                        placeable.place(0, 0)
+                    }
+                }
+            } else {
+                layout(0, 0) {}
             }
         }
 
