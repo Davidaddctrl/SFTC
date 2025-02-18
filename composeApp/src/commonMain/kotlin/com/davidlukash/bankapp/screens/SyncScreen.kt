@@ -43,7 +43,6 @@ class SyncScreen : Screen("SyncScreen") {
         RECEIVE, SEND, DUAL
     }
 
-
     suspend fun loadDb(database: JSONDatabase) {
         db.cardDao().deleteAll()
         db.entryDao().deleteAll()
@@ -65,6 +64,8 @@ class SyncScreen : Screen("SyncScreen") {
         selectedCategories.forEach { selectedCategory ->
             db.selectedCategoryDao().insert(selectedCategory)
         }
+        if (!cards.contains(bankCardState.value))
+            bankCardState.value = null
     }
 
     fun clientSync(host: String, port: String, code: String, type: LimitedSyncType) {
@@ -219,7 +220,7 @@ class SyncScreen : Screen("SyncScreen") {
                     label = {
                         Text("Host")
                     },
-                    placeholder = { Text("123.456.78.90", color = Color.DarkGray) },
+                    placeholder = { Text("123.45.67.89", color = Color.DarkGray) },
                     keyboardOptions = KeyboardOptions.Default.copy(
                         keyboardType = KeyboardType.Decimal
                     )

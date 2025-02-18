@@ -1,25 +1,22 @@
 package com.davidlukash.bankapp
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.scrollable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -27,6 +24,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraphBuilder
@@ -36,7 +34,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import bankappcompose.composeapp.generated.resources.Res
 import bankappcompose.composeapp.generated.resources.payments
+import bankappcompose.composeapp.generated.resources.sync
 import com.davidlukash.bankapp.database.Category
+import com.davidlukash.bankapp.entry.Entry
 import com.davidlukash.bankapp.entry.EntryType
 import com.davidlukash.bankapp.screens.Screens
 import com.davidlukash.bankapp.screens.Screens.calendarScreen
@@ -50,16 +50,18 @@ import io.ktor.serialization.kotlinx.json.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.Clock
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format.char
+import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.imageResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.slf4j.LoggerFactory
-import java.util.logging.Logger
 import kotlin.math.cos
+import kotlin.math.round
 import kotlin.math.sin
 
 
@@ -85,7 +87,91 @@ val dateFormat = LocalDate.Format {
     year()
 }
 
-val pieChartEntries = mutableListOf<PieChartData>()
+data class FullPieChart(val label: String, val data: MutableList<PieChartData>, val key: MutableMap<String, Color>)
+
+val pieCharts = mutableListOf<FullPieChart>()
+
+suspend fun categoryPieChart(entries: List<Entry>, categories: List<Category>, type: EntryType, label: String) {
+    val categoryMap = mutableMapOf<Category?, Float>()
+    entries.forEach { entry ->
+        if (entry.type == type) {
+            val selectedCategories = db.selectedCategoryDao().getByEntryUuidAsList(entry.id)
+            val categories = selectedCategories.mapNotNull { selectedCategory ->
+                categories.find { selectedCategory.name == it.name }
+            }
+            categories.forEach { category ->
+                categoryMap[category] = (((categoryMap[category] ?: 0f) * 100 +
+                        entry.money.toFloat() * 100 / categories.size) / 100)
+            }
+            if (categories.isEmpty()) {
+                categoryMap[null] = ((categoryMap[null] ?: 0f) * 100 +
+                        entry.money.toFloat() * 100) / 100
+            }
+        }
+    }
+    var total = 0f
+    categoryMap.forEach { (_, value) ->
+        total = ((total * 100) + value * 100) / 100
+    }
+    val data = mutableListOf<PieChartData>()
+    val keyMap = mutableMapOf<String, Color>()
+    categoryMap.forEach { (category, _) ->
+        keyMap[category?.name ?: "Other"] = category?.color ?: Color.Black
+    }
+    println(keyMap)
+    pieCharts.add(
+        FullPieChart(
+            label,
+            data,
+            keyMap
+        )
+    )
+    categoryMap.forEach { (category, value) ->
+        data.add(
+            PieChartData(
+                value,
+                category?.color ?: Color.Black,
+                "${formatMoney(value.toDouble())}\n${round(value * 1000 / total) / 10}%"
+            )
+        )
+    }
+}
+
+
+fun spentEarnedPieChart(entries: List<Entry>) {
+    var spentTotal = 0f
+    var earnedTotal = 0f
+    entries.forEach { entry ->
+        if (entry.date <= Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date)
+            if (entry.type == EntryType.SPENT)
+                spentTotal = (spentTotal * 100 + entry.money.toFloat() * 100) / 100
+            else
+                earnedTotal = (earnedTotal * 100 + entry.money.toFloat() * 100) / 100
+    }
+    val data = mutableListOf<PieChartData>(
+        PieChartData(
+            spentTotal,
+            Color.Red,
+            "${formatMoney(spentTotal.toDouble())}\n${round(spentTotal * 1000 / (spentTotal + earnedTotal)) / 10}%"
+        ),
+        PieChartData(
+            earnedTotal,
+            Color.Green,
+            "${formatMoney(earnedTotal.toDouble())}\n${round(earnedTotal * 1000 / (spentTotal + earnedTotal)) / 10}%"
+        )
+    )
+    pieCharts.add(
+        FullPieChart(
+            "Spent and Earned",
+            data,
+            mutableMapOf(
+                "Spent" to Color.Red,
+                "Earned" to Color.Green
+            )
+        )
+    )
+}
+
 
 fun init() {
     cardsScreen.initialize()
@@ -95,30 +181,19 @@ fun init() {
 //    runBlocking {
 //        val entries = db.entryDao().getEntriesByCard("Bank")
 //        val categories = db.categoryDao().getAllCategoriesAsList()
-//        val categoryMap = mutableMapOf<Category?, Float>()
-//        entries.forEach { entry ->
-//            if (entry.type == EntryType.SPENT) {
-//                val selectedCategories = db.selectedCategoryDao().getByEntryUuidAsList(entry.id)
-//                val categories = selectedCategories.mapNotNull { selectedCategory ->
-//                    categories.find { selectedCategory.name == it.name }
-//                }
-//                categories.forEach { category ->
-//                    categoryMap[category] = (categoryMap[category]?.toFloat() ?: 0f) + entry.money.toFloat()
-//                }
-//                if (categories.isEmpty()) {
-//                    categoryMap[null] = (categoryMap[null]?.toFloat() ?: 0f) + entry.money.toFloat()
-//                }
-//            }
-//        }
-//        categoryMap.forEach { (category, value) ->
-//            pieChartEntries.add(
-//                PieChartData(
-//                    value,
-//                    category?.color ?: Color.Black,
-//                    value.toString()
-//                )
-//            )
-//        }
+//        categoryPieChart(
+//            entries,
+//            categories,
+//            EntryType.SPENT,
+//            "Spent By Category",
+//        )
+//        categoryPieChart(
+//            entries,
+//            categories,
+//            EntryType.EARNED,
+//            "Earned By Category",
+//        )
+//        spentEarnedPieChart(entries)
 //    }
 }
 
@@ -146,7 +221,7 @@ fun RowScope.ShortNavigationBarItem(icon: @Composable () -> Unit, label: String,
         icon = icon,
         label = { Text(text = label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         selected = currentScreen == screen,
-        onClick = { screen.navigateTo() }
+        onClick = { screen.navigateTo() },
     )
 }
 
@@ -186,7 +261,11 @@ lateinit var navController: NavHostController // This is global because all the 
 
 @Composable
 fun NavBar() {
-    NavigationBar(modifier = Modifier.scrollable(rememberScrollState(), Orientation.Horizontal)) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(NavigationBarDefaults.containerColor)
+    ) {
         ShortNavigationBarItem(
             icon = Icons.Default.Person,
             label = "Accounts",
@@ -203,13 +282,12 @@ fun NavBar() {
             screen = transactionsScreen
         )
         ShortNavigationBarItem(
-            icon = Icons.Default.Person,
+            icon = Res.drawable.sync,
             label = "Sync",
             screen = syncScreen
         )
     }
 }
-
 
 val Color.light: Boolean
     get() {
@@ -293,7 +371,7 @@ fun NavRail() {
             screen = transactionsScreen
         )
         ShortNavigationRailItem(
-            icon = Icons.Default.Person,
+            icon = Res.drawable.sync,
             label = "Sync",
             screen = syncScreen
         )
@@ -324,7 +402,7 @@ fun PieChart(
         val centerX = size.width / 2
         val centerY = size.height / 2
         val radius = size.minDimension / 2 * 0.8f // Keep some padding inside
-        val textRadius = radius * 0.9f // Slightly smaller than arc radius
+        val textRadius = radius * 0.75f // Slightly smaller than arc radius
 
 
         data.forEach { entry ->
@@ -346,7 +424,7 @@ fun PieChart(
 
             val layout = measurer.measure(
                 text = entry.text,
-                style = typography.bodyLarge
+                style = typography.bodySmall
             )
 
             drawText(
@@ -356,7 +434,7 @@ fun PieChart(
                     textX - layout.size.width / 2,
                     textY - layout.size.height / 2
                 ),
-                style = typography.bodyLarge.copy(color = if (entry.color.light) Color.Black else Color.White)
+                style = typography.bodySmall.copy(color = if (entry.color.light) Color.Black else Color.White),
             )
             startAngle += angle
         }
@@ -364,13 +442,37 @@ fun PieChart(
 }
 
 
+@OptIn(ExperimentalLayoutApi::class)
 @Preview
 @Composable
 fun PreviewPieChart() {
-    PieChart(
-        data = pieChartEntries,
-        modifier = Modifier.aspectRatio(1f)
-    )
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(8.dp)) {
+        pieCharts.forEach { (label, data, key) ->
+            Column(modifier = Modifier.width(350.dp)) {
+                Text(label, textAlign = TextAlign.Center, modifier = Modifier.width(350.dp))
+                PieChart(
+                    data = data,
+                    modifier = Modifier.size(350.dp)
+                )
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    key.forEach { (label, color) ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Surface(
+                                modifier = Modifier
+                                    .size(30.dp)
+                                    .aspectRatio(2f),
+                                color = color,
+                                shape = RoundedCornerShape(6.dp),
+                                border = BorderStroke(2.dp, Color.Black)
+                            ) {}
+                            Spacer(Modifier.width(2.dp))
+                            Text(label)
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 
@@ -383,7 +485,8 @@ val logger = LoggerFactory.getLogger("Logger")
 
 @Composable
 fun App() {
-//    PreviewPieChart()
+    //   PreviewPieChart()
+//    BottomNavigationWithOverflow()
 //    return
     navController = rememberNavController()
     var isLargeScreen by remember { mutableStateOf(false) }

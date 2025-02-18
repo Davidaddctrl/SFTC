@@ -19,6 +19,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.input.KeyboardType
@@ -452,7 +453,14 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                                 )
 
                             },
-                            label = { Text("Query") },
+                            label = { Text("Search") },
+                            shape = CircleShape,
+                            colors = TextFieldDefaults.colors().copy(
+                                errorIndicatorColor = Color.Transparent,
+                                focusedIndicatorColor = Color.Transparent,
+                                unfocusedIndicatorColor = Color.Transparent,
+                                disabledIndicatorColor = Color.Transparent,
+                            ),
                         )
                         Column(
                             modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.Start

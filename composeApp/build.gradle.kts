@@ -67,6 +67,7 @@ kotlin {
             api(libs.androidx.room.runtime)
             implementation(libs.ktor.client.cio)
             implementation(libs.ktor.server.cors)
+            implementation(libs.slf4j.android)
         }
 
         desktopMain.dependencies {
@@ -88,7 +89,7 @@ android {
             targetCompatibility = JavaVersion.VERSION_1_8
             minSdk = libs.versions.android.minSdk.get().toInt()
             targetSdk = libs.versions.android.targetSdk.get().toInt()
-            versionCode = 7
+            versionCode = 8
             versionName = "0.1.0"
         }
         packaging {
@@ -136,7 +137,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Exe)
             packageName = "Simple Finance - Take Control"
-            packageVersion = "0.0.1"
+            packageVersion = "0.1.0"
             windows {
                 iconFile = File("D:\\IdeaProjects\\BankAppCompose\\composeApp\\src\\commonMain\\composeResources\\drawable\\ic_launcher_foreground.ico")
                 menu = true
