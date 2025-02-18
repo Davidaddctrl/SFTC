@@ -22,6 +22,7 @@ import io.ktor.client.request.*
 import io.ktor.http.*
 import io.ktor.util.reflect.*
 import kotlinx.coroutines.flow.toList
+import java.net.InetAddress
 
 class SyncScreen : Screen("SyncScreen") {
     val serverStartedState = mutableStateOf(false)
@@ -32,6 +33,7 @@ class SyncScreen : Screen("SyncScreen") {
         "^((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$"
     )
     val serverSyncOption = mutableStateOf(SyncType.SEND)
+    val addresses: MutableList<InetAddress> = mutableListOf()
 
     enum class LimitedSyncType {
         RECEIVE, SEND
@@ -85,7 +87,7 @@ class SyncScreen : Screen("SyncScreen") {
                             JSONDatabase(
                                 entries = db.entryDao().getAllEntries(),
                                 cards = db.cardDao().getCards(),
-                                categories = db.categoryDao().getAllCategories().toList().first(),
+                                categories = db.categoryDao().getAllCategoriesAsList(),
                                 selectedCategories = db.selectedCategoryDao().getSelectedCategories()
                             )
                         )
@@ -271,14 +273,14 @@ class SyncScreen : Screen("SyncScreen") {
                 clientSync(host, port, code, LimitedSyncType.RECEIVE)
             }, enabled = enabled
         ) {
-            Text("Receive", color = if (enabled) Color.White else Color.DarkGray)
+            Text("Receive")
         }
         Button(
             onClick = {
                 clientSync(host, port, code, LimitedSyncType.SEND)
             }, enabled = enabled
         ) {
-            Text("Send", color = if (enabled) Color.White else Color.DarkGray)
+            Text("Send")
         }
     }
 
@@ -310,30 +312,38 @@ class SyncScreen : Screen("SyncScreen") {
                         Text("Host(s): $serverAddressText", textAlign = TextAlign.Center)
                     }
                     Text("When syncing data use host where the first 3 numbers match", textAlign = TextAlign.Center)
-                    if (getPlatform() != Platform.WASM_JS) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.Start
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                IconButton(
-                                    onClick = { serverExpanded = !serverExpanded },
-                                    modifier = Modifier.semantics {
-                                        contentDescription =
-                                            when (clientExpanded) {
-                                                true -> "Close"
-                                                false -> "Open"
-                                            } + "Server Menu"
-                                    }
-                                ) {
-                                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = serverExpanded)
+                    TextButton(
+                        onClick = {
+                            addresses.clear()
+                            addresses.addAll(getAddresses())
+                            serverAddressText = addresses.joinToString(" or ") { it.hostAddress }
+                        }
+                    ) {
+                        Text("Refresh addresses")
+                    }
+                    Column(
+                        modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.Start
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(
+                                onClick = { serverExpanded = !serverExpanded },
+                                modifier = Modifier.semantics {
+                                    contentDescription =
+                                        when (clientExpanded) {
+                                            true -> "Close"
+                                            false -> "Open"
+                                        } + "Server Menu"
                                 }
-                                Text("Server Menu")
+                            ) {
+                                ExposedDropdownMenuDefaults.TrailingIcon(expanded = serverExpanded)
                             }
-                            if (serverExpanded) {
-                                serverMenu()
-                            }
+                            Text("Server Menu")
+                        }
+                        if (serverExpanded) {
+                            serverMenu()
                         }
                     }
+
                     Column(
                         modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.Start
                     ) {
@@ -367,6 +377,8 @@ class SyncScreen : Screen("SyncScreen") {
     }
 
     override fun switchTo() {
-        serverAddressText.value = getAddressText()
+        addresses.clear()
+        addresses.addAll(getAddresses())
+        serverAddressText.value = addresses.joinToString(" or ") { it.hostAddress }
     }
 }

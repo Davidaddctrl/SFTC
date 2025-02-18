@@ -72,7 +72,7 @@ fun startServer() {
     server = embeddedServer(CIO, port = syncScreen.portState.value, host = "0.0.0.0") {
         install(ContentNegotiation) {
             json(Json {
-                prettyPrint = true
+                prettyPrint = false
                 isLenient = true
             })
         }
@@ -94,7 +94,7 @@ fun startServer() {
                 val jsonDatabase = JSONDatabase(
                     entries = db.entryDao().getAllEntries(),
                     cards = db.cardDao().getCards(),
-                    categories = db.categoryDao().getAllCategories().toList().first(),
+                    categories = db.categoryDao().getAllCategoriesAsList(),
                     selectedCategories = db.selectedCategoryDao().getSelectedCategories()
                 )
                 AlertManager.openBasicMessageDialog(
@@ -133,12 +133,12 @@ fun stopServer() {
     server?.stop()
 }
 
-fun getAddressText(): String = (NetworkInterface.getNetworkInterfaces()?.toList()
+fun getAddresses() = NetworkInterface.getNetworkInterfaces()?.toList()
     ?.flatMap { it.inetAddresses.toList() }?.filter {
-        it.isSiteLocalAddress && it.hostAddress?.startsWith("192.") == true or (it.hostAddress?.startsWith("127.") == true)
-    } ?: listOf(
-    Inet4Address.getByName("127.0.0.1"),
-)).joinToString(" or ") { it.hostAddress }
+        it.isSiteLocalAddress &&
+                it.hostAddress?.startsWith("192.") == true or
+                (it.hostAddress?.startsWith("127.") == true)
+    } ?: listOf(Inet4Address.getByName("127.0.0.1"))
 
 fun format(number: Double): String = String.format("%.2f", number)
 fun formatMoney(money: Double): String = NumberFormat.getCurrencyInstance(Locale.UK).format(money)

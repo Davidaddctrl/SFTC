@@ -67,6 +67,7 @@ kotlin {
             api(libs.androidx.room.runtime)
             implementation(libs.ktor.client.cio)
             implementation(libs.ktor.server.cors)
+            implementation(libs.logback.classic)
         }
 
         desktopMain.dependencies {

@@ -6,6 +6,7 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.aspectRatio
@@ -52,14 +53,16 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.format.char
+import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.imageResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
+import org.slf4j.LoggerFactory
+import java.util.logging.Logger
 import kotlin.math.cos
 import kotlin.math.sin
 
 
-lateinit var navController: NavHostController // This is global because all the screens need to access it
 val db = getDatabase()
 val bankCardState: MutableState<BankCard?> = mutableStateOf(null)
 var currentBankCard: BankCard? by bankCardState
@@ -121,7 +124,9 @@ fun init() {
 
 val client = HttpClient(CIO) {
     install(ContentNegotiation) {
-        json()
+        json(Json {
+            prettyPrint = false
+        })
     }
 }
 val currentScreen = mutableStateOf<Screen>(cardsScreen)
@@ -176,6 +181,8 @@ fun RowScope.ShortNavigationBarItem(icon: DrawableResource, label: String, scree
         screen = screen
     )
 }
+
+lateinit var navController: NavHostController // This is global because all the screens need to access it
 
 @Composable
 fun NavBar() {
@@ -367,6 +374,8 @@ fun PreviewPieChart() {
 }
 
 
+val logger = LoggerFactory.getLogger("Logger")
+
 //@Composable
 //fun App() {
 //    PreviewPieChart()
@@ -389,7 +398,7 @@ fun App() {
             AnimatedVisibility(visible = !isLargeScreen) {
                 NavBar()
             }
-        }
+        },
     ) { innerPadding ->
         Box(modifier = Modifier.padding(innerPadding)) {
             Row {

@@ -324,11 +324,20 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
         var bankCard by remember { bankCardState }
         val coroutineScope = rememberCoroutineScope()
 
+        if (bankCard == null) {
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text("No Account Opened")
+            }
+            return
+        }
+
         LaunchedEffect(lazyState.canScrollBackward, calculatedLazyState.canScrollForward) {
             if (filteredData.isNotEmpty()) calculatedLazyState.scrollToItem(0)
             isVisible = !lazyState.canScrollBackward || !calculatedLazyState.canScrollForward
-            println("isVisible: $isVisible normalCanBackward: ${lazyState.canScrollBackward} calculatedCanForward: ${calculatedLazyState.canScrollForward}")
-
         }
 
         SubcomposeLayout(modifier = Modifier.fillMaxSize()) { constraints ->
@@ -394,16 +403,7 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
             }
         }
 
-        if (bankCard == null) {
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Text("No Account Opened")
-            }
-            return
-        }
+
         Scaffold(floatingActionButton = {
             ExtendedFloatingActionButton(onClick = {
                 val entry = Entry(
