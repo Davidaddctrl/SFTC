@@ -1,7 +1,7 @@
 package com.davidlukash.bankapp.database
 
 import com.davidlukash.bankapp.BankCard
-import com.davidlukash.bankapp.entry.Entry
+import com.davidlukash.bankapp.database.entry.Entry
 import kotlinx.serialization.Serializable
 
 @Serializable

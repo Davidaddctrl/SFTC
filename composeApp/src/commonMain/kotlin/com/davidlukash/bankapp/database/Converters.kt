@@ -3,12 +3,12 @@ package com.davidlukash.bankapp.database
 import androidx.compose.ui.graphics.Color
 import androidx.room.TypeConverter
 import com.davidlukash.bankapp.predefinedColors
-import com.davidlukash.bankapp.uuid.Uuid
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinLocalDate
 import java.time.Instant
 import java.time.ZoneId
+import java.util.UUID
 
 class Converters {
     @TypeConverter
@@ -22,13 +22,13 @@ class Converters {
     }
 
     @TypeConverter
-    fun fromUUID(uuid: Uuid?): String? {
+    fun fromUUID(uuid: UUID?): String? {
         return uuid?.toString()
     }
 
     @TypeConverter
-    fun toUUID(value: String?): Uuid? {
-        return value?.let { Uuid.Companion.fromString(value) }
+    fun toUUID(value: String?): UUID? {
+        return value?.let { UUID.fromString(value) }
     }
 
     @TypeConverter

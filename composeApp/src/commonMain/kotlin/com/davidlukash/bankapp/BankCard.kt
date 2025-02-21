@@ -5,7 +5,7 @@ import androidx.room.PrimaryKey
 import kotlinx.serialization.Serializable
 
 @Serializable
-@Entity(tableName = "bankCards")
+@Entity(tableName = "bank_cards")
 data class BankCard(
     @PrimaryKey() val name: String,
 )

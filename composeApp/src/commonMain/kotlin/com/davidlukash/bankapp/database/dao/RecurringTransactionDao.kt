@@ -1,0 +1,15 @@
+package com.davidlukash.bankapp.database.dao
+
+import androidx.room.Dao
+import androidx.room.Query
+import com.davidlukash.bankapp.database.RecurringTransaction
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface RecurringTransactionDao : BaseDao<RecurringTransaction> {
+    @Query("SELECT * FROM recurring_transactions")
+    fun getAll(): Flow<List<RecurringTransaction>>
+
+    @Query("SELECT * FROM recurring_transactions WHERE card_name = :cardName")
+    suspend fun getByCardName(cardName: String): List<RecurringTransaction>
+}

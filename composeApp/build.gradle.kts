@@ -19,6 +19,7 @@ plugins {
 
 kotlin {
     androidTarget {
+        room.schemaDirectory("$projectDir/schemas")
         @OptIn(ExperimentalKotlinGradlePluginApi::class)
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_21)
@@ -31,7 +32,9 @@ kotlin {
         }
     }
 
-    jvm("desktop")
+    jvm("desktop") {
+        room.schemaDirectory("$projectDir/schemas")
+    }
     applyDefaultHierarchyTemplate()
 
 
@@ -91,6 +94,7 @@ android {
             targetSdk = libs.versions.android.targetSdk.get().toInt()
             versionCode = 8
             versionName = "0.1.0"
+            room.schemaDirectory("$projectDir/schemas")
         }
         packaging {
             resources {
@@ -122,7 +126,7 @@ debugImplementation(libs.androidx.ui.tooling)
 //    implementation(libs.androidx.room.runtime)
 //    debugImplementation(compose.uiTooling)
 
-    ksp("androidx.room:room-compiler:2.7.0-alpha01")
+    ksp(libs.androidx.room.compiler.v270alpha01)
 }
 
 //compose.resources {

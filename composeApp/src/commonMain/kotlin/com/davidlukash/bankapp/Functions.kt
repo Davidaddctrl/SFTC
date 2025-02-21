@@ -2,8 +2,14 @@ package com.davidlukash.bankapp
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.room.RoomDatabase
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.davidlukash.bankapp.database.Database
 import com.davidlukash.bankapp.database.JSONDatabase
+import com.davidlukash.bankapp.database.migrations.Migration4To5
+import com.davidlukash.bankapp.database.migrations.Migration5To6
+import com.davidlukash.bankapp.database.migrations.Migration6To7
+import com.davidlukash.bankapp.database.migrations.Migration7To8
 import com.davidlukash.bankapp.screens.Screens.syncScreen
 import com.davidlukash.bankapp.screens.SyncScreen.SyncType
 import io.ktor.http.HttpMethod
@@ -22,16 +28,25 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.routing
 import io.ktor.util.reflect.TypeInfo
-import kotlinx.coroutines.flow.toList
 import kotlinx.serialization.json.Json
 import java.net.Inet4Address
+import java.net.InetAddress
 import java.net.NetworkInterface
 import java.net.ServerSocket
 import java.text.NumberFormat
+import java.util.Currency
 import java.util.Locale
 import kotlin.random.Random
 
 expect fun getDatabase(): Database
+
+fun buildDatabase(builder: RoomDatabase.Builder<Database>): Database =
+    builder.addMigrations(
+        Migration4To5,
+        Migration5To6,
+        Migration6To7,
+        Migration7To8
+    ).setDriver(BundledSQLiteDriver()).build()
 
 var server: EmbeddedServer<CIOApplicationEngine, CIOApplicationEngine.Configuration>? = null
 
@@ -92,10 +107,10 @@ fun startServer() {
                     return@get
                 }
                 val jsonDatabase = JSONDatabase(
-                    entries = db.entryDao().getAllEntries(),
-                    cards = db.cardDao().getCards(),
-                    categories = db.categoryDao().getAllCategoriesAsList(),
-                    selectedCategories = db.selectedCategoryDao().getSelectedCategories()
+                    entries = entryDao.getAll(),
+                    cards = cardDao.getAllAsList(),
+                    categories = categoryDao.getAllAsList(),
+                    selectedCategories = selectedCategoryDao.getAll()
                 )
                 AlertManager.openBasicMessageDialog(
                     "Synced",
@@ -133,12 +148,31 @@ fun stopServer() {
     server?.stop()
 }
 
-fun getAddresses() = NetworkInterface.getNetworkInterfaces()?.toList()
-    ?.flatMap { it.inetAddresses.toList() }?.filter {
-        it.isSiteLocalAddress &&
-                it.hostAddress?.startsWith("192.") == true or
-                (it.hostAddress?.startsWith("127.") == true)
-    } ?: listOf(Inet4Address.getByName("127.0.0.1"))
+suspend fun getAddresses(): List<InetAddress> {
+    val allAddressesVisible = settingsDao.getObject()!!.all_ip_addresses_visible
+    var addresses = NetworkInterface
+        .getNetworkInterfaces()
+        ?.toList()
+        ?.flatMap { it.inetAddresses.toList() }
+        ?.filter { it is Inet4Address}
+        ?: listOf(Inet4Address.getByName("127.0.0.1"))
+    if (!allAddressesVisible) {
+        addresses = addresses.filter {
+            it.hostAddress.startsWith("192") or it.hostAddress.startsWith("127.")
+        }
+    }
+    return addresses
+}
 
 fun format(number: Double): String = String.format("%.2f", number)
 fun formatMoney(money: Double): String = NumberFormat.getCurrencyInstance(Locale.UK).format(money)
+
+fun getLocaleAndCurrency(countryCode: String): Pair<Locale?, Currency?> {
+    val locale = Locale("", countryCode) // Create a locale for the country
+    val currency = try {
+        Currency.getInstance(locale)
+    } catch (e: Exception) {
+        null // Some country codes might not have an associated currency
+    }
+    return Pair(locale, currency)
+}

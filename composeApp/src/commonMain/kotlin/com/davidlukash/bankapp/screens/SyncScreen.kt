@@ -21,7 +21,6 @@ import io.ktor.client.call.*
 import io.ktor.client.request.*
 import io.ktor.http.*
 import io.ktor.util.reflect.*
-import kotlinx.coroutines.flow.toList
 import java.net.InetAddress
 
 class SyncScreen : Screen("SyncScreen") {
@@ -44,25 +43,21 @@ class SyncScreen : Screen("SyncScreen") {
     }
 
     suspend fun loadDb(database: JSONDatabase) {
-        db.cardDao().deleteAll()
-        db.entryDao().deleteAll()
-        db.categoryDao().deleteAll()
-        db.selectedCategoryDao().deleteAll()
+        cardDao.deleteAll()
+        entryDao.deleteAll()
+        categoryDao.deleteAll()
+        selectedCategoryDao.deleteAll()
         val entries = database.entries
         val cards = database.cards
         val categories = database.categories
         val selectedCategories = database.selectedCategories
         entries.forEach { entry ->
-            db.entryDao().insertEntry(entry)
+            entryDao.insert(entry)
         }
-        cards.forEach { card ->
-            db.cardDao().insertCard(card)
-        }
-        categories.forEach { category ->
-            db.categoryDao().insert(category)
-        }
+        cardDao.insertAll(cards)
+        categoryDao.insertAll(categories)
         selectedCategories.forEach { selectedCategory ->
-            db.selectedCategoryDao().insert(selectedCategory)
+            selectedCategoryDao.insert(selectedCategory)
         }
         if (!cards.contains(bankCardState.value))
             bankCardState.value = null
@@ -86,10 +81,10 @@ class SyncScreen : Screen("SyncScreen") {
                         contentType(ContentType.Application.Json)
                         setBody(
                             JSONDatabase(
-                                entries = db.entryDao().getAllEntries(),
-                                cards = db.cardDao().getCards(),
-                                categories = db.categoryDao().getAllCategoriesAsList(),
-                                selectedCategories = db.selectedCategoryDao().getSelectedCategories()
+                                entries = entryDao.getAll(),
+                                cards = cardDao.getAllAsList(),
+                                categories = categoryDao.getAllAsList(),
+                                selectedCategories = selectedCategoryDao.getAll()
                             )
                         )
                     }
@@ -298,7 +293,7 @@ class SyncScreen : Screen("SyncScreen") {
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
                         "Sync",
-                        style = MaterialTheme.typography.headlineMedium,
+                        style = MaterialTheme.typography.titleLarge,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -315,9 +310,11 @@ class SyncScreen : Screen("SyncScreen") {
                     Text("When syncing data use host where the first 3 numbers match", textAlign = TextAlign.Center)
                     TextButton(
                         onClick = {
-                            addresses.clear()
-                            addresses.addAll(getAddresses())
-                            serverAddressText = addresses.joinToString(" or ") { it.hostAddress }
+                            dispatchIO {
+                                addresses.clear()
+                                addresses.addAll(getAddresses())
+                                serverAddressText = addresses.joinToString(" or ") { it.hostAddress }
+                            }
                         }
                     ) {
                         Text("Refresh addresses")
@@ -378,8 +375,10 @@ class SyncScreen : Screen("SyncScreen") {
     }
 
     override fun switchTo() {
-        addresses.clear()
-        addresses.addAll(getAddresses())
-        serverAddressText.value = addresses.joinToString(" or ") { it.hostAddress }
+        dispatchIO {
+            addresses.clear()
+            addresses.addAll(getAddresses())
+            serverAddressText.value = addresses.joinToString(" or ") { it.hostAddress }
+        }
     }
 }

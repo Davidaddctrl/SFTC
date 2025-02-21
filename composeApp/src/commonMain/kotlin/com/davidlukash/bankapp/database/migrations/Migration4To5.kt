@@ -1,10 +1,10 @@
-package com.davidlukash.bankapp.database
+package com.davidlukash.bankapp.database.migrations
 
 import androidx.room.migration.Migration
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
 
-object Migration_4_5: Migration(4, 5) {
+object Migration4To5: Migration(4, 5) {
     override fun migrate(connection: SQLiteConnection) {
         // SQL statement to create the new "categories" table
         connection.execSQL(
@@ -15,7 +15,7 @@ object Migration_4_5: Migration(4, 5) {
         connection.execSQL(
             "CREATE TABLE IF NOT EXISTS selectedCategories (" +
                     "name TEXT NOT NULL, " +
-                    "entryUuid TEXT NOT NULL, " +
+                    "entry_uuid TEXT NOT NULL, " +
                     "id TEXT NOT NULL PRIMARY KEY)"
         )
     }

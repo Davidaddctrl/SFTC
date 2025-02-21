@@ -13,6 +13,7 @@ kotlinxDatetime = "0.6.1"
 logbackClassic = "1.5.16"
 navigationCompose = "2.8.0-alpha10"
 roomCompiler = "2.7.0-beta01"
+roomCompilerVersion = "2.7.0-beta01"
 slf4jAndroid = "1.7.36"
 uiAndroid = "1.7.8"
 roomRuntime = "2.6.1"
@@ -24,6 +25,7 @@ androidx-activity-compose = { module = "androidx.activity:activity-compose", ver
 androidx-lifecycle-viewmodel = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-viewmodel", version.ref = "androidx-lifecycle" }
 androidx-lifecycle-runtime-compose = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "androidx-lifecycle" }
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "roomCompiler" }
+androidx-room-compiler-v270alpha01 = { module = "androidx.room:room-compiler", version.ref = "roomCompilerVersion" }
 androidx-sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled" }
 coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coilCompose" }
 kotlinx-coroutines-swing = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-swing", version.ref = "kotlinx-coroutines" }

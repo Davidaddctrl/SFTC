@@ -1,16 +1,20 @@
 package com.davidlukash.bankapp.screens
 
-import com.davidlukash.bankapp.Screen
-
 object Screens {
     val cardsScreen: CardsScreen = CardsScreen()
     val calendarScreen: CalendarScreen = CalendarScreen()
     val transactionsScreen: TransactionsScreen = TransactionsScreen()
     val syncScreen: SyncScreen = SyncScreen()
+    val moreScreen: MoreScreen = MoreScreen()
+    val settingsScreen: SettingsScreen = SettingsScreen()
+    val recurringScreen: RecurringScreen = RecurringScreen()
     val screens = listOf(
         cardsScreen,
         calendarScreen,
         transactionsScreen,
-        syncScreen
+        syncScreen,
+        moreScreen,
+        settingsScreen,
+        recurringScreen
     )
 }

@@ -3,51 +3,31 @@ package com.davidlukash.bankapp
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import bankappcompose.composeapp.generated.resources.Res
 import bankappcompose.composeapp.generated.resources.category
 import com.davidlukash.bankapp.database.Category
+import com.davidlukash.bankapp.database.RecurringTransaction
 import com.davidlukash.bankapp.database.SelectedCategory
-import com.davidlukash.bankapp.entry.Entry
+import com.davidlukash.bankapp.database.entry.Entry
 import com.davidlukash.bankapp.screens.Screens.transactionsScreen
-import org.jetbrains.compose.resources.imageResource
-import java.util.Map.entry
+import org.jetbrains.compose.resources.vectorResource
 
 fun addCategoryDialog(onChange: () -> Unit) {
     AlertManager.show {
-        val categories by remember { db.categoryDao().getAllCategories() }.collectAsState(initial = emptyList())
+        val categories by remember { categoryDao.getAll() }.collectAsState(initial = emptyList())
         var categoryName by remember { mutableStateOf("") }
         AlertDialog(onDismissRequest = { close() }, confirmButton = {
             Button(onClick = {
@@ -63,7 +43,7 @@ fun addCategoryDialog(onChange: () -> Unit) {
                     colors.removeAll(categoriesColors)
                     val color = (colors.firstOrNull() ?: predefinedColors.random())
                     dispatchIO {
-                        db.categoryDao().insert(
+                        categoryDao.insert(
                             Category(
                                 categoryName,
                                 color
@@ -116,7 +96,7 @@ fun changeColorDialog(color: Color, name: String, setColor: (Color) -> Unit) {
                         close()
                         setColor(selectedColor)
                         dispatchIO {
-                            db.categoryDao().update(
+                            categoryDao.update(
                                 Category(
                                     name,
                                     selectedColor
@@ -140,7 +120,7 @@ fun changeColorDialog(color: Color, name: String, setColor: (Color) -> Unit) {
     }
 }
 
-fun confirmDeleteDialog(name: String, onChange: () -> Unit, ) {
+fun confirmDeleteDialog(name: String, onChange: () -> Unit = {}) {
     AlertManager.show {
         AlertDialog(
             onDismissRequest = {
@@ -150,8 +130,7 @@ fun confirmDeleteDialog(name: String, onChange: () -> Unit, ) {
                 Button(
                     onClick = {
                         dispatchIO {
-                            db.categoryDao().delete(name)
-                            db.selectedCategoryDao().deleteByName(name)
+                            categoryDao.deleteByName(name)
                             onChange.invoke()
                             transactionsScreen.categoryOptions.removeIf { it.name == name }
                         }
@@ -176,26 +155,130 @@ fun confirmDeleteDialog(name: String, onChange: () -> Unit, ) {
     }
 }
 
+@Composable
+fun CategoryCheckboxItem(entry: Entry, name: String, colorState: MutableState<Color>, onChange: () -> Unit) {
+    var color by remember { colorState }
+    val selectedCategories by remember {
+        selectedCategoryDao.getByEntryUUID(entry.id)
+    }.collectAsState(initial = emptyList())
+    DropdownMenuItem(
+        leadingIcon = {
+            Checkbox(
+                checked = selectedCategories.any { it.name == name },
+                onCheckedChange = { isChecked ->
+                    if (isChecked) {
+                        if (!selectedCategories.any { it.name == name }) {
+                            val selectedCategory = SelectedCategory(
+                                name = name,
+                                entry_uuid = entry.id
+                            )
+                            dispatchIO {
+                                selectedCategoryDao.insert(
+                                    selectedCategory
+                                )
+                            }
+                        }
+                    } else {
+                        val selectedCategory = selectedCategories.find { it.name == name }
+                        if (selectedCategory != null) {
+                            dispatchIO {
+                                selectedCategoryDao.delete(
+                                    selectedCategory
+                                )
+                            }
+                        }
+                    }
+                    onChange.invoke()
+                }
+            )
+        },
+        text = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(text = name)
+            }
+        },
+        trailingIcon = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = {
+                    confirmDeleteDialog(name, onChange)
+                }) {
+                    Icon(imageVector = Icons.Default.Close, contentDescription = "Remove")
+                }
+                Surface(
+                    modifier = Modifier.size(24.dp).clickable {
+                        changeColorDialog(
+                            color,
+                            name
+                        ) {
+                            color = it
+                        }
+                    },
+                    color = color,
+                    shape = RoundedCornerShape(6.dp)
+                ) {}
+            }
+        },
+        onClick = {
+            dispatchIO {
+                if (!selectedCategories.any { it.name == name }) {
+                    selectedCategoryDao.insert(
+                        SelectedCategory(
+                            name = name,
+                            entry_uuid = entry.id
+                        )
+                    )
+                } else {
+                    selectedCategoryDao.delete(selectedCategories.first { it.name == name })
+                }
+                onChange.invoke()
+            }
+        },
+    )
+}
+
+@Composable
+fun AddCategoryItem(onChange: () -> Unit = {}) {
+    DropdownMenuItem(
+        text = {
+            Text("Add Category")
+        },
+        leadingIcon = {
+            Icon(
+                imageVector = Icons.Default.Add,
+                contentDescription = "Add Category",
+                modifier = Modifier.padding(12.dp)
+            )
+        },
+        onClick = {
+            addCategoryDialog(onChange)
+        }
+    )
+}
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
-fun CheckboxDropdown(entry: Entry, onChange: () -> Unit = {}) {
-    val categories by remember { db.categoryDao().getAllCategories() }.collectAsState(initial = emptyList())
+fun CategoryDropdown(entry: Entry, onChange: () -> Unit = {}) {
+    val categories by remember { categoryDao.getAll() }.collectAsState(initial = emptyList())
     val selectedCategories by remember {
-        db.selectedCategoryDao().getByEntryUuid(entry.id)
+        selectedCategoryDao.getByEntryUUID(entry.id)
     }.collectAsState(initial = emptyList())
     var expanded by remember { mutableStateOf(false) }
+    val focusRequester = remember { FocusRequester() } // Initialize FocusRequester
 
-    Column {
+    ExposedDropdownMenuBox(
+        expanded = expanded,
+        onExpandedChange = { expanded = !expanded },
+    ) {
         val selectedText = selectedCategories.joinToString(", ") { it.name }
 
-        OutlinedTextField(
+        TextField(
             value = if (selectedText.isNotEmpty()) selectedText else "Select Categories",
             readOnly = true,
             onValueChange = {},
             trailingIcon = {
                 IconButton(onClick = { expanded = true }) {
                     Icon(
-                        imageResource(Res.drawable.category),
+                        vectorResource(Res.drawable.category),
                         contentDescription = "Category",
                         modifier = Modifier.size(24.dp)
                     )
@@ -213,109 +296,194 @@ fun CheckboxDropdown(entry: Entry, onChange: () -> Unit = {}) {
                             shape = RoundedCornerShape(3.dp)
                         ) {}
                     }
+                    Text("Categories")
                 }
-            }
+            },
+            modifier = Modifier
+                .menuAnchor(MenuAnchorType.PrimaryEditable)
+                .focusRequester(focusRequester) // Apply the FocusRequester
+                .clickable { focusRequester.requestFocus() } // Ensure focus is requested
         )
 
         // Dropdown Menu
-        DropdownMenu(
+        ExposedDropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
             modifier = Modifier.background(Color.White).width(280.dp)
         ) {
             categories.forEach { (name, thisColor) ->
-                var color by remember { mutableStateOf(thisColor) }
-
-                DropdownMenuItem(
-                    leadingIcon = {
-                        Checkbox(
-                            checked = selectedCategories.any { it.name == name },
-                            onCheckedChange = { isChecked ->
-                                if (isChecked) {
-                                    if (!selectedCategories.any { it.name == name }) {
-                                        val selectedCategory = SelectedCategory(
-                                            name = name,
-                                            entryUuid = entry.id
-                                        )
-                                        dispatchIO {
-                                            db.selectedCategoryDao().insert(
-                                                selectedCategory
-                                            )
-                                        }
-                                    }
-                                } else {
-                                    val selectedCategory = selectedCategories.find { it.name == name }
-                                    if (selectedCategory != null) {
-                                        dispatchIO {
-                                            db.selectedCategoryDao().delete(
-                                                selectedCategory
-                                            )
-                                        }
-                                    }
-                                }
-                                onChange.invoke()
-                            }
-                        )
-                    },
-                    text = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(text = name)
-                        }
-                    },
-                    trailingIcon = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(onClick = {
-                                confirmDeleteDialog(name, onChange)
-                            }) {
-                                Icon(imageVector = Icons.Default.Close, contentDescription = "Remove")
-                            }
-                            Surface(
-                                modifier = Modifier.size(24.dp).clickable {
-                                    changeColorDialog(
-                                        color,
-                                        name
-                                    ) {
-                                        color = it
-                                    }
-                                                                          },
-                                color = color,
-                                shape = RoundedCornerShape(6.dp)
-                            ) {}
-                        }
-                    },
-                    onClick = {
-                        dispatchIO {
-                            if (!selectedCategories.any { it.name == name }) {
-                                db.selectedCategoryDao().insert(
-                                    SelectedCategory(
-                                        name = name,
-                                        entryUuid = entry.id
-                                    )
-                                )
-                            } else {
-                                db.selectedCategoryDao().delete(selectedCategories.first { it.name == name })
-                            }
-                            onChange.invoke()
-                        }
-                    },
-                )
+                CategoryCheckboxItem(entry, name, mutableStateOf(thisColor), onChange)
             }
-            DropdownMenuItem(
-                text = {
-                    Text("Add Category")
-                },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = "Add Category",
-                        modifier = Modifier.padding(12.dp)
-                    )
-                },
-                onClick = {
-                    addCategoryDialog(onChange)
-                }
-            )
+            AddCategoryItem(onChange)
         }
     }
 
+}
+
+@Composable
+fun RecurringCheckboxItem(
+    category: Category,
+    colorState: MutableState<Color>,
+    selectedCategoriesState: MutableState<List<Category>>,
+    onChange: (List<Category>) -> Unit = {},
+) {
+    var color by remember { colorState }
+    var selectedCategories by remember { selectedCategoriesState }
+    DropdownMenuItem(
+        leadingIcon = {
+            Checkbox(
+                checked = selectedCategories.contains(category),
+                onCheckedChange = { isChecked ->
+                    if (isChecked) {
+                        if (!selectedCategories.contains(category)) {
+                            selectedCategories = selectedCategories + category
+                        }
+                    } else {
+                        selectedCategories = selectedCategories - category
+                    }
+                    onChange.invoke(selectedCategories)
+                }
+            )
+        },
+        text = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(text = category.name)
+            }
+        },
+        trailingIcon = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = {
+                    confirmDeleteDialog(category.name)
+                }) {
+                    Icon(imageVector = Icons.Default.Close, contentDescription = "Remove")
+                }
+                Surface(
+                    modifier = Modifier.size(24.dp).clickable {
+                        changeColorDialog(
+                            color,
+                            category.name
+                        ) {
+                            color = it
+                        }
+                    },
+                    color = color,
+                    shape = RoundedCornerShape(6.dp)
+                ) {}
+            }
+        },
+        onClick = {
+            selectedCategories = if (!selectedCategories.contains(category)) {
+                selectedCategories + category
+            } else {
+                selectedCategories - category
+            }
+            onChange.invoke(selectedCategories)
+        },
+    )
+}
+
+@Composable
+fun StaticRecurringCategoryField(transaction: RecurringTransaction) {
+    val categories by remember { categoryDao.getAll() }.collectAsState(initial = emptyList())
+    val selectedCategories by remember {
+        selectedRecurringCategoryDao
+            .getByEntryUUID(transaction.id)
+    }
+        .collectAsState(
+            initial = emptyList()
+        )
+    val selectedText = selectedCategories.joinToString(", ") { it.name }
+    if (selectedCategories.isNotEmpty())
+        TextField(
+            value = if (selectedText.isNotEmpty()) selectedText else "Select Categories",
+            readOnly = true,
+            onValueChange = {},
+            trailingIcon = {
+                Icon(
+                    vectorResource(Res.drawable.category),
+                    contentDescription = "Category",
+                    modifier = Modifier.size(24.dp)
+                )
+            },
+            label = {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    selectedCategories.forEach { category ->
+                        Surface(
+                            modifier = Modifier.size(12.dp),
+                            color = categories.find { it.name == category.name }?.color ?: Color.White,
+                            shape = RoundedCornerShape(3.dp)
+                        ) {}
+                    }
+                    Text("Categories")
+                }
+            },
+        )
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@Composable
+fun RecurringCategoryDropdown(
+    selectedCategoriesState: MutableState<List<Category>>,
+    onChange: (List<Category>) -> Unit = {},
+) {
+    val categories by remember { categoryDao.getAll() }.collectAsState(initial = emptyList())
+    var selectedCategories by remember { selectedCategoriesState }
+    var expanded by remember { mutableStateOf(false) }
+    val focusRequester = remember { FocusRequester() } // Initialize FocusRequester
+
+    ExposedDropdownMenuBox(
+        expanded = expanded,
+        onExpandedChange = { expanded = !expanded },
+    ) {
+        val selectedText = selectedCategories.joinToString(", ") { it.name }
+
+        TextField(
+            value = if (selectedText.isNotEmpty()) selectedText else "Select Categories",
+            readOnly = true,
+            onValueChange = {},
+            trailingIcon = {
+                IconButton(onClick = { expanded = true }) {
+                    Icon(
+                        vectorResource(Res.drawable.category),
+                        contentDescription = "Category",
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+            },
+            label = {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    selectedCategories.forEach { category ->
+                        Surface(
+                            modifier = Modifier.size(12.dp),
+                            color = categories.find { it.name == category.name }?.color ?: Color.White,
+                            shape = RoundedCornerShape(3.dp)
+                        ) {}
+                    }
+                    Text("Categories")
+                }
+            },
+            modifier = Modifier
+                .menuAnchor(MenuAnchorType.PrimaryEditable)
+                .focusRequester(focusRequester) // Apply the FocusRequester
+                .clickable { focusRequester.requestFocus() } // Ensure focus is requested
+        )
+
+        // Dropdown Menu
+        ExposedDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            modifier = Modifier.background(Color.White).width(280.dp)
+        ) {
+            categories.forEach { category ->
+                RecurringCheckboxItem(category, mutableStateOf(category.color), selectedCategoriesState, onChange)
+            }
+            AddCategoryItem()
+        }
+    }
 }

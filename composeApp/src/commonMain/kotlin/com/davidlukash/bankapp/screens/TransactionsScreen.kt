@@ -27,13 +27,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.davidlukash.bankapp.*
 import com.davidlukash.bankapp.database.Category
-import com.davidlukash.bankapp.datepicker.DatePicker
-import com.davidlukash.bankapp.entry.Entry
-import com.davidlukash.bankapp.entry.EntryType
+import com.davidlukash.bankapp.datepicker.DatePickerField
+import com.davidlukash.bankapp.database.entry.Entry
+import com.davidlukash.bankapp.database.entry.EntryType
 import com.davidlukash.bankapp.order.OrderOption
 import com.davidlukash.bankapp.order.SortOption
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.Clock
@@ -41,7 +40,6 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format
 import kotlinx.datetime.toLocalDateTime
 import kotlin.math.pow
-import kotlin.uuid.ExperimentalUuidApi
 
 class TransactionsScreen() : Screen("TransactionsScreen") {
     val dataState = mutableStateOf(listOf<Entry>())
@@ -58,7 +56,6 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
     var categoryOptions by categoryOptionsState
 
 
-    @OptIn(ExperimentalUuidApi::class)
     fun update(entry: Entry) {
         for (inEntry in data) {
             if (entry.id == inEntry.id) {
@@ -74,15 +71,14 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
     @Composable
     fun FinanceListItem(entry: Entry, lazyState: LazyListState) {
         FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)
+            horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.fillMaxWidth()
         ) {
             var moneyText by remember { mutableStateOf(format(entry.money)) }
             var descriptionText by remember { mutableStateOf(entry.description) }
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().weight(1f)
-            ) {
-                TextField(
-                    value = moneyText, onValueChange = { oldInput ->
+            TextField(
+                value = moneyText, onValueChange = { oldInput ->
                     // Allow only valid decimal input
                     val (money, value) = moneyField(oldInput, moneyText)
 
@@ -97,88 +93,78 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                                 }
                             }
                         }
-                        db.entryDao().updateEntry(entry)
+                        entryDao.update(entry)
                         update(entry)
                         moneyText = value
                     }
                 }, label = { Text("Money") }, keyboardOptions = KeyboardOptions.Default.copy(
                     keyboardType = KeyboardType.Decimal
                 ), leadingIcon = { Text("£") }, singleLine = true
-                )
-            }
+            )
 
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().weight(1f)
-            ) {
-                DropdownSelection("Type", listOf("SPENT", "EARNED"), entry.type.toString()) { option ->
-                    entry.type = EntryType.valueOf(option)
-                    dispatchIO {
-                        dataScan(entries = data.toMutableList()) {
-                            withContext(Dispatchers.Main) {
-                                try {
-                                    lazyState.scrollToItem(data.indexOf(entry))
-                                } catch (e: IllegalArgumentException) {
-                                    e.printStackTrace()
-                                }
+            DropdownSelection(
+                "Type", mapOf(
+                    "Spent" to EntryType.SPENT,
+                    "Earned" to EntryType.EARNED
+                ), entry.type
+            ) { option ->
+                entry.type = option
+                dispatchIO {
+                    dataScan(entries = data.toMutableList()) {
+                        withContext(Dispatchers.Main) {
+                            try {
+                                lazyState.scrollToItem(data.indexOf(entry))
+                            } catch (e: IllegalArgumentException) {
+                                e.printStackTrace()
                             }
                         }
-                        db.entryDao().updateEntry(entry)
-                        update(entry)
                     }
-                }
-            }
-
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().weight(1f)
-            ) {
-                TextField(value = descriptionText, label = { Text("Description") }, onValueChange = { value ->
-                    descriptionText = value
-                    entry.description = value
+                    entryDao.update(entry)
                     update(entry)
-
-                    dispatchIO {
-                        dataScan(entries = data.toMutableList()) {
-                            withContext(Dispatchers.Main) {
-                                try {
-                                    lazyState.scrollToItem(data.indexOf(entry))
-                                } catch (e: IllegalArgumentException) {
-                                    e.printStackTrace()
-                                }
-                            }
-                        }
-                        db.entryDao().updateEntry(entry)
-                    }
-                })
-            }
-
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().weight(1f)
-            ) {
-                CheckboxDropdown(entry) {
-                    dataScan(data.toMutableList())
                 }
             }
 
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().weight(1f)
-            ) {
-                DatePicker(
-                    entry.date, "Date", { date ->
-                        entry.date = date
-                        update(entry)
-                        dispatchIO {
-                            dataScan(entries = data.toMutableList()) {
-                                withContext(Dispatchers.Main) {
-                                    try {
-                                        lazyState.scrollToItem(data.indexOf(entry))
-                                    } catch (e: IllegalArgumentException) {
-                                        e.printStackTrace()
-                                    }
-                                }
+            TextField(value = descriptionText, label = { Text("Description") }, onValueChange = { value ->
+                descriptionText = value
+                entry.description = value
+                update(entry)
+
+                dispatchIO {
+                    dataScan(entries = data.toMutableList()) {
+                        withContext(Dispatchers.Main) {
+                            try {
+                                lazyState.scrollToItem(data.indexOf(entry))
+                            } catch (e: IllegalArgumentException) {
+                                e.printStackTrace()
                             }
-                            db.entryDao().updateEntry(entry)
                         }
-                    })
+                    }
+                    entryDao.update(entry)
+                }
+            })
+
+
+            CategoryDropdown(entry) {
+                dataScan(data.toMutableList())
+            }
+
+            DatePickerField(
+                entry.date, "Date"
+            ) { date ->
+                entry.date = date
+                update(entry)
+                dispatchIO {
+                    dataScan(entries = data.toMutableList()) {
+                        withContext(Dispatchers.Main) {
+                            try {
+                                lazyState.scrollToItem(data.indexOf(entry))
+                            } catch (e: IllegalArgumentException) {
+                                e.printStackTrace()
+                            }
+                        }
+                    }
+                    entryDao.update(entry)
+                }
             }
         }
         Column(
@@ -192,7 +178,7 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                 onClick = {
                     dispatchIO {
                         dataScan(entries = data.filter { it != entry }.toMutableList())
-                        db.entryDao().deleteEntry(entry)
+                        entryDao.delete(entry)
                     }
                 }) {
                 Text("Delete")
@@ -210,23 +196,20 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    val sortMap = mapOf<SortOption, String>(
-                        SortOption.NONE to "None",
-                        SortOption.MONEY to "Money",
-                        SortOption.DESCRIPTION to "Description",
-                        SortOption.TYPE to "Type",
-                        SortOption.CATEGORY to "Category",
-                        SortOption.DATE to "Date"
-                    )
-
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.fillMaxWidth().weight(1f)
                     ) {
                         DropdownSelection(
-                            "Sort By", sortMap.values.toList(), sortMap[sortOption]!!
+                            "Sort By", mapOf(
+                                "None" to SortOption.NONE,
+                                "Money" to SortOption.MONEY,
+                                "Description" to SortOption.DESCRIPTION,
+                                "Type" to SortOption.TYPE,
+                                "Category" to SortOption.CATEGORY
+                            ), sortOption
                         ) { option ->
-                            this@TransactionsScreen.sortOption = SortOption.valueOf(option.uppercase())
+                            this@TransactionsScreen.sortOption = option
                             dataScan(entries = data.toMutableList())
                         }
                     }
@@ -241,9 +224,12 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                         modifier = Modifier.fillMaxWidth().weight(1f)
                     ) {
                         DropdownSelection(
-                            "Order By", orderMap.values.toList(), orderMap[orderOption]!!
+                            "Order By", mapOf(
+                                "Ascending" to OrderOption.ASCENDING,
+                                "Descending" to OrderOption.DESCENDING,
+                            ), orderOption
                         ) { option ->
-                            this@TransactionsScreen.orderOption = OrderOption.valueOf(option.uppercase())
+                            this@TransactionsScreen.orderOption = option
                             dataScan(entries = data.toMutableList())
                         }
                     }
@@ -285,7 +271,7 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                 }, label = { Text(label) })
             }
             Spacer(modifier = Modifier.weight(1f))
-            val categories by db.categoryDao().getAllCategories().collectAsState(initial = emptyList())
+            val categories by categoryDao.getAll().collectAsState(initial = emptyList())
             categories.forEach { category ->
                 var selected by remember { mutableStateOf(categoryOptions.contains(category)) }
 
@@ -312,7 +298,7 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
         }
     }
 
-    @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class, ExperimentalUuidApi::class)
+    @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
     @Composable
     override fun buildUI() {
         var sortExpanded by remember { mutableStateOf(false) }
@@ -322,8 +308,8 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
         val lazyState = rememberLazyListState()
         var isVisible by remember { mutableStateOf(true) }
         val calculatedLazyState = rememberLazyListState()
-        var bankCard by remember { bankCardState }
         val coroutineScope = rememberCoroutineScope()
+        var bankCard by remember { bankCardState }
 
         if (bankCard == null) {
             Column(
@@ -354,7 +340,7 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                     ) {
                         Text(
                             "Transactions of ${bankCard?.name}",
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.titleLarge,
                             textAlign = TextAlign.Center
                         )
                     }
@@ -416,7 +402,7 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                 )
                 dispatchIO {
                     dataScan(entries = (data + entry).toMutableList())
-                    db.entryDao().insertEntry(entry)
+                    entryDao.insert(entry)
                 }
             }, text = { Text("Add Entry") }, icon = { Icon(Icons.Default.Add, contentDescription = "Add Entry") })
         }, topBar = {
@@ -427,7 +413,7 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
             ) {
                 Text(
                     "Transactions of ${bankCard?.name}",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleLarge,
                     textAlign = TextAlign.Center
                 )
                 AnimatedVisibility(
@@ -539,7 +525,7 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
 
     fun dataScan(
         entriesFunc: suspend () -> MutableList<Entry> = {
-            db.entryDao().getEntriesByCard(currentBankCard!!.name).toMutableList()
+            entryDao.getByCardName(currentBankCard!!.name).toMutableList()
         },
         after: suspend () -> Unit = {},
     ) {
@@ -582,9 +568,9 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
 
             if (categoryOptions.isNotEmpty()) {
                 entries = entries.filter { entry ->
-                    val selectedCategories = db.selectedCategoryDao().getByEntryUuidAsList(entry.id).map { it.name }
+                    val selectedCategories = selectedCategoryDao.getByEntryUUIDAsList(entry.id).map { it.name }
                     val categories =
-                        db.categoryDao().getAllCategoriesAsList().filter { selectedCategories.contains(it.name) }
+                        categoryDao.getAllAsList().filter { selectedCategories.contains(it.name) }
                             .toSet()
 
 
@@ -594,8 +580,8 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                 }.toMutableList()
             }
 
-            val allCategories = db.categoryDao().getAllCategoriesAsList()
-            val allSelectedCategories = db.selectedCategoryDao().getSelectedCategories()
+            val allCategories = categoryDao.getAllAsList()
+            val allSelectedCategories = selectedCategoryDao.getAll()
 
             val categoryNumberMap: MutableMap<String, Int> = mutableMapOf()
 
@@ -604,7 +590,8 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
             }
 
             fun findCategories(entry: Entry): List<Category> {
-                val categories = allSelectedCategories.filter { it.entryUuid == entry.id }.mapNotNull { selectedCategory ->
+                val categories =
+                    allSelectedCategories.filter { it.entry_uuid == entry.id }.mapNotNull { selectedCategory ->
                         allCategories.find { it.name == selectedCategory.name }
                     }
                 return categories
