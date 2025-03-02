@@ -17,9 +17,18 @@ import kotlinx.coroutines.runBlocking
 
 class CardsScreen : Screen("CardsScreen") {
     fun delete(bankCard: BankCard) {
-        dispatchIO {
-            if (currentBankCard == bankCard) currentBankCard = null
-            cardDao.delete(bankCard)
+        LocalAlertManager.openConfirmDismissDialog("Are you sure?", "Are you sure you want to delete this account?") {
+            Button(
+                onClick = {
+                    close()
+                    dispatchIO {
+                        if (currentBankCard == bankCard) currentBankCard = null
+                        cardDao.delete(bankCard)
+                    }
+                }
+            ) {
+                Text("Delete")
+            }
         }
     }
 
