@@ -2,6 +2,7 @@ package com.davidlukash.bankapp.category
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.padding
@@ -14,12 +15,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.davidlukash.bankapp.isDarkTheme
 
-val Red = Color(0xFFE57373)
+val Red: Color = Color(0xFFE57373)
+
+@Composable
+fun getSpecificRed() = if (isDarkTheme) Color(0xFFE57373) else Color(220, 20, 60)
+
 val DarkRed = Color(0xFFC62828)
 val LightRed = Color(0xFFFFCDD2)
 
-val Green = Color(0xFF81C784)
+val Green: Color = Color(0xFF388E3C)
+
+@Composable
+fun getSpecificGreen() = if (isDarkTheme) Color(0xFF81C784) else Color(0xFF388E3C)
+
 val DarkGreen = Color(0xFF2E7D32)
 val LightGreen = Color(0xFFC8E6C9)
 
@@ -47,7 +57,6 @@ val LightBrown = Color(0xFFD7CCC8)
 
 val Gray = Color(0xFFBDBDBD)
 val DarkGray = Color(0xFF757575)
-
 
 val predefinedColors = listOf(
     Red, DarkRed, LightRed,
@@ -79,7 +88,14 @@ fun SimpleColorPicker(selectedColor: Color, onColorSelected: (Color) -> Unit) {
                         .aspectRatio(1f),
                     color = color,
                     shape = RoundedCornerShape(8.dp),
-                    border = BorderStroke(2.dp, if (color == selectedColor) Color.White else Color.Transparent)
+                    border = BorderStroke(
+                        2.dp, if (color == selectedColor) {
+                            if (isSystemInDarkTheme()) {
+                                Color.White
+                            } else Color.Black
+                        } else
+                            Color.Transparent
+                    )
                 ) {}
             }
         }

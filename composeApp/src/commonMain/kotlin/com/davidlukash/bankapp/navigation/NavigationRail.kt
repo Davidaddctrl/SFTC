@@ -7,13 +7,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -55,7 +57,6 @@ fun ShortNavigationDrawerItem(icon: ImageVector, label: String, screen: Screen) 
             Icon(
                 icon,
                 contentDescription = label,
-                tint = Color.White,
                 modifier = Modifier.size(24.dp)
             )
         },
@@ -71,7 +72,6 @@ fun ShortNavigationDrawerItem(icon: DrawableResource, label: String, screen: Scr
             Icon(
                 vectorResource(icon),
                 contentDescription = label,
-                tint = Color.White,
                 modifier = Modifier.size(24.dp)
             )
         },

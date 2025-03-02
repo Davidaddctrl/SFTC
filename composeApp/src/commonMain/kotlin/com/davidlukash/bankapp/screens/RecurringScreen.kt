@@ -25,9 +25,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.davidlukash.bankapp.*
-import com.davidlukash.bankapp.category.Green
 import com.davidlukash.bankapp.category.RawCategoryDropdown
-import com.davidlukash.bankapp.category.Red
+import com.davidlukash.bankapp.category.getSpecificGreen
+import com.davidlukash.bankapp.category.getSpecificRed
 import com.davidlukash.bankapp.database.Category
 import com.davidlukash.bankapp.database.RecurringOverride
 import com.davidlukash.bankapp.database.RecurringTransaction
@@ -71,17 +71,20 @@ class RecurringScreen : Screen("RecurringScreen") {
                 ) {
                     Text(
                         formatMoney(transaction.money),
-                        color = if (transaction.type == EntryType.SPENT) Red else Green,
+                        color = if (transaction.type == EntryType.SPENT) getSpecificRed() else getSpecificGreen(),
                         style = MaterialTheme.typography.headlineMedium.copy(
                             fontWeight = FontWeight.Normal,
                         )
                     )
                     Icon(
-                        Icons.Filled.ArrowDropDown, null, Modifier.rotate(
+                        Icons.Filled.ArrowDropDown,
+                        null,
+                        Modifier.rotate(
                             if (
                                 transaction.type == EntryType.EARNED
                             ) 180f else 0f
-                        ).size(24.dp), tint = if (transaction.type == EntryType.SPENT) Red else Green
+                        ).size(24.dp),
+                        tint = if (transaction.type == EntryType.SPENT) getSpecificRed() else getSpecificGreen()
                     )
                 }
                 Row(
@@ -144,7 +147,7 @@ class RecurringScreen : Screen("RecurringScreen") {
                                 Icons.Default.Refresh,
                                 contentDescription = null,
                                 modifier = Modifier.size(12.dp),
-                                tint = Color.Gray
+                                tint = if (isDarkTheme) Color.LightGray else Color.DarkGray
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
@@ -152,8 +155,8 @@ class RecurringScreen : Screen("RecurringScreen") {
                                 style = MaterialTheme.typography.labelLarge.copy(
                                     fontWeight = FontWeight.Normal
                                 ),
-                                color = Color.LightGray
-                            )
+
+                                )
                         }
                     }
                     items(selectedCategories) { category ->
@@ -168,9 +171,11 @@ class RecurringScreen : Screen("RecurringScreen") {
                             ) {}
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                category.name, style = MaterialTheme.typography.labelLarge.copy(
+                                category.name,
+                                style = MaterialTheme.typography.labelLarge.copy(
                                     fontWeight = FontWeight.Normal
-                                ), modifier = Modifier, color = Color.LightGray
+                                ),
+                                modifier = Modifier,
                             )
                         }
                     }
@@ -180,7 +185,7 @@ class RecurringScreen : Screen("RecurringScreen") {
                             horizontalArrangement = Arrangement.End
                         ) {
                             Text(
-                                "Starts On ${dateFormat.format(transaction.date)}", color = Color.LightGray,
+                                "Starts On ${dateFormat.format(transaction.date)}",
                                 style = MaterialTheme.typography.labelLarge.copy(
                                     fontWeight = FontWeight.Normal
                                 )
@@ -194,7 +199,7 @@ class RecurringScreen : Screen("RecurringScreen") {
                                 horizontalArrangement = Arrangement.End
                             ) {
                                 Text(
-                                    "Ends On ${dateFormat.format(transaction.end_date)}", color = Color.LightGray,
+                                    "Ends On ${dateFormat.format(transaction.end_date)}",
                                     style = MaterialTheme.typography.labelLarge.copy(
                                         fontWeight = FontWeight.Normal
                                     )

@@ -1,10 +1,6 @@
-import com.google.devtools.ksp.gradle.KspExtension
-import org.gradle.kotlin.dsl.support.kotlinCompilerOptions
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpackConfig
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -144,7 +140,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Exe)
             packageName = "Simple Finance - Take Control"
-            packageVersion = "0.1.0"
+            packageVersion = "0.2.0"
             windows {
                 iconFile = File("D:\\IdeaProjects\\BankAppCompose\\composeApp\\src\\commonMain\\composeResources\\drawable\\ic_launcher_foreground.ico")
                 menu = true

@@ -10,7 +10,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -95,18 +94,18 @@ val client = HttpClient(CIO) {
 }
 val currentScreen = mutableStateOf<Screen>(cardsScreen)
 
-val Color.light: Boolean
-    get() {
-        val intColor = toArgb() // Convert Compose Color to ARGB Int
-        val red = (intColor shr 16) and 0xFF
-        val green = (intColor shr 8) and 0xFF
-        val blue = intColor and 0xFF
-
-        // Compute luminance
-        val luminance = (0.299 * red + 0.587 * green + 0.114 * blue)
-
-        return luminance > 128 // Threshold for light/dark distinction
-    }
+//val Color.light: Boolean
+//    get() {
+//        val intColor = toArgb() // Convert Compose Color to ARGB Int
+//        val red = (intColor shr 16) and 0xFF
+//        val green = (intColor shr 8) and 0xFF
+//        val blue = intColor and 0xFF
+//
+//        // Compute luminance
+//        val luminance = (0.299 * red + 0.587 * green + 0.114 * blue)
+//
+//        return luminance > 128 // Threshold for light/dark distinction
+//    }
 
 fun NavGraphBuilder.registerScreen(screen: Screen) {
     var currentScreen by currentScreen
@@ -118,16 +117,12 @@ fun NavGraphBuilder.registerScreen(screen: Screen) {
 }
 
 
-val logger = LoggerFactory.getLogger("Logger")
-
-//@Composable
-//fun App() {
-//    PreviewPieChart()
-//}
+//val logger = LoggerFactory.getLogger("Logger")
 
 @Composable
 inline fun Theme(crossinline content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = darkColorScheme(), typography = MaterialTheme.typography) {
+
+    MaterialTheme(colorScheme = if (isDarkTheme) darkColorScheme() else lightColorScheme(), typography = MaterialTheme.typography) {
         content()
     }
 }
@@ -172,8 +167,10 @@ fun App() {
             ) { innerPadding ->
                 Box(modifier = Modifier.padding(innerPadding)) {
                     if (currentExperiment == CurrentExperiment.NONE)
-                        Box(contentAlignment = Alignment.TopStart,
-                            modifier = Modifier.fillMaxSize().zIndex(999f)) {
+                        Box(
+                            contentAlignment = Alignment.TopStart,
+                            modifier = Modifier.fillMaxSize().zIndex(999f)
+                        ) {
                             IconButton(onClick = {
                                 coroutineScope.launch {
                                     drawerState.open()
@@ -188,6 +185,7 @@ fun App() {
                                 PieChartExperiment()
                                 return@Row
                             }
+
                             CurrentExperiment.NONE -> {}
                         }
 //                    AnimatedVisibility(visible = isLargeScreen) {

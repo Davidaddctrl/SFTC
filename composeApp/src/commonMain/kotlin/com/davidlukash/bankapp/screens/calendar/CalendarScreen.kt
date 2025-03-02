@@ -24,9 +24,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.davidlukash.bankapp.*
-import com.davidlukash.bankapp.category.Green
+import com.davidlukash.bankapp.category.getSpecificGreen
+import com.davidlukash.bankapp.category.getSpecificRed
 import com.davidlukash.bankapp.category.RawCategoryDropdown
-import com.davidlukash.bankapp.category.Red
 import com.davidlukash.bankapp.database.Category
 import com.davidlukash.bankapp.database.RecurringOverride
 import com.davidlukash.bankapp.database.RecurringTransaction
@@ -35,9 +35,6 @@ import com.davidlukash.bankapp.database.entry.Entry
 import com.davidlukash.bankapp.database.entry.EntryType
 import com.davidlukash.bankapp.datepicker.DatePickerField
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Clock
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import java.util.*
 
 class CalendarScreen() : Screen("CalendarScreen") {
@@ -73,7 +70,7 @@ class CalendarScreen() : Screen("CalendarScreen") {
                 ) {
                     Text(
                         formatMoney(entry.money),
-                        color = if (entry.type == EntryType.SPENT) Red else Green,
+                        color = if (entry.type == EntryType.SPENT) getSpecificRed() else getSpecificGreen(),
                         style = MaterialTheme.typography.headlineMedium.copy(
                             fontWeight = FontWeight.Normal,
                         )
@@ -83,7 +80,7 @@ class CalendarScreen() : Screen("CalendarScreen") {
                             if (
                                 entry.type == EntryType.EARNED
                             ) 180f else 0f
-                        ).size(24.dp), tint = if (entry.type == EntryType.SPENT) Red else Green
+                        ).size(24.dp), tint = if (entry.type == EntryType.SPENT) getSpecificRed() else getSpecificGreen()
                     )
                 }
                 Row(
@@ -153,13 +150,13 @@ class CalendarScreen() : Screen("CalendarScreen") {
                             Text(
                                 category.name, style = MaterialTheme.typography.labelLarge.copy(
                                     fontWeight = FontWeight.Normal
-                                ), modifier = Modifier, color = Color.LightGray
+                                ), modifier = Modifier, 
                             )
                         }
                     }
 //                    item {
 //                        Text(
-//                            "Date ${dateFormat.format(entry.date)}", color = Color.LightGray,
+//                            "Date ${dateFormat.format(entry.date)}", ,
 //                            style = MaterialTheme.typography.labelLarge.copy(
 //                                fontWeight = FontWeight.Normal
 //                            )
@@ -200,7 +197,7 @@ class CalendarScreen() : Screen("CalendarScreen") {
                 ) {
                     Text(
                         formatMoney(transaction.money),
-                        color = if (transaction.type == EntryType.SPENT) Red else Green,
+                        color = if (transaction.type == EntryType.SPENT) getSpecificRed() else getSpecificGreen(),
                         style = MaterialTheme.typography.headlineMedium.copy(
                             fontWeight = FontWeight.Normal,
                         )
@@ -210,7 +207,7 @@ class CalendarScreen() : Screen("CalendarScreen") {
                             if (
                                 transaction.type == EntryType.EARNED
                             ) 180f else 0f
-                        ).size(24.dp), tint = if (transaction.type == EntryType.SPENT) Red else Green
+                        ).size(24.dp), tint = if (transaction.type == EntryType.SPENT) getSpecificRed() else getSpecificGreen()
                     )
                 }
                 Row(
@@ -251,7 +248,7 @@ class CalendarScreen() : Screen("CalendarScreen") {
                                 Icons.Default.Refresh,
                                 contentDescription = null,
                                 modifier = Modifier.size(12.dp),
-                                tint = Color.Gray
+                                tint = if (isDarkTheme) Color.LightGray else Color.DarkGray
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
@@ -259,7 +256,7 @@ class CalendarScreen() : Screen("CalendarScreen") {
                                 style = MaterialTheme.typography.labelLarge.copy(
                                     fontWeight = FontWeight.Normal
                                 ),
-                                color = Color.LightGray
+                                
                             )
                         }
                     }
@@ -277,7 +274,7 @@ class CalendarScreen() : Screen("CalendarScreen") {
                             Text(
                                 category.name, style = MaterialTheme.typography.labelLarge.copy(
                                     fontWeight = FontWeight.Normal
-                                ), modifier = Modifier, color = Color.LightGray
+                                ), modifier = Modifier, 
                             )
                         }
                     }
@@ -287,7 +284,7 @@ class CalendarScreen() : Screen("CalendarScreen") {
                             horizontalArrangement = Arrangement.End
                         ) {
                             Text(
-                                "Starts On ${dateFormat.format(transaction.date)}", color = Color.LightGray,
+                                "Starts On ${dateFormat.format(transaction.date)}",
                                 style = MaterialTheme.typography.labelLarge.copy(
                                     fontWeight = FontWeight.Normal
                                 )
@@ -302,7 +299,6 @@ class CalendarScreen() : Screen("CalendarScreen") {
                             ) {
                                 Text(
                                     "Ends On ${dateFormat.format(transaction.end_date)}",
-                                    color = Color.LightGray,
                                     style = MaterialTheme.typography.labelLarge.copy(
                                         fontWeight = FontWeight.Normal
                                     )
@@ -507,8 +503,12 @@ class CalendarScreen() : Screen("CalendarScreen") {
                         )
                         Text(
                             "Transaction Enabled", color =
-                                if (override != null)
-                                    Color.White else Color.LightGray
+                                if (isDarkTheme)
+                                    if (override != null)
+                                        Color.White else Color.LightGray
+                                else
+                                    if (override != null)
+                                        Color.Black else Color.Gray
                         )
                         if (override == null) return@Row
                         if (override?.enabled == null)

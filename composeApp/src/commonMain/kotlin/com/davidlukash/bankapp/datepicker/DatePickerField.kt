@@ -10,14 +10,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.toSize
 import com.davidlukash.bankapp.dateFormat
-import com.davidlukash.bankapp.logger
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.format
-import kotlin.math.log2
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -27,7 +23,7 @@ fun DatePickerField(
     iconEnabled: Boolean = true,
     fieldEnabled: Boolean = true,
     trailingIcon: @Composable () -> Unit = {},
-    onDateSelected: (LocalDate) -> Unit = {}
+    onDateSelected: (LocalDate) -> Unit = {},
 ) {
     var showDatePicker by remember { mutableStateOf(false) } // Variable for the visibility of the date picker
     var date by remember { mutableStateOf(initialDate) } // Variable for the current date

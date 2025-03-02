@@ -1,15 +1,20 @@
 package com.davidlukash.bankapp
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.room.RoomDatabase
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.davidlukash.bankapp.database.Database
 import com.davidlukash.bankapp.database.JSONDatabase
+import com.davidlukash.bankapp.database.Settings
 import com.davidlukash.bankapp.database.migrations.Migration4To5
 import com.davidlukash.bankapp.database.migrations.Migration5To6
 import com.davidlukash.bankapp.database.migrations.Migration6To7
 import com.davidlukash.bankapp.database.migrations.Migration7To8
+import com.davidlukash.bankapp.database.migrations.Migration8To9
 import com.davidlukash.bankapp.screens.Screens.syncScreen
 import com.davidlukash.bankapp.screens.SyncScreen.SyncType
 import io.ktor.http.HttpMethod
@@ -45,10 +50,16 @@ fun buildDatabase(builder: RoomDatabase.Builder<Database>): Database =
         Migration4To5,
         Migration5To6,
         Migration6To7,
-        Migration7To8
+        Migration7To8,
+        Migration8To9,
     ).setDriver(BundledSQLiteDriver()).build()
 
 var server: EmbeddedServer<CIOApplicationEngine, CIOApplicationEngine.Configuration>? = null
+
+val isDarkTheme: Boolean @Composable get() {
+    val settings by remember { settingsDao.get() }.collectAsState(initial = Settings())
+    return settings.dark_theme_enabled
+}
 
 fun getRandomAvailablePort(): Int {
     var port: Int
@@ -163,13 +174,3 @@ suspend fun getAddresses(): List<InetAddress> {
 
 fun format(number: Double): String = String.format("%.2f", number)
 fun formatMoney(money: Double): String = NumberFormat.getCurrencyInstance(Locale.UK).format(money)
-
-fun getLocaleAndCurrency(countryCode: String): Pair<Locale?, Currency?> {
-    val locale = Locale("", countryCode) // Create a locale for the country
-    val currency = try {
-        Currency.getInstance(locale)
-    } catch (e: Exception) {
-        null // Some country codes might not have an associated currency
-    }
-    return Pair(locale, currency)
-}

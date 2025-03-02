@@ -28,9 +28,9 @@ import androidx.compose.ui.unit.dp
 import bankappcompose.composeapp.generated.resources.Res
 import bankappcompose.composeapp.generated.resources.tune
 import com.davidlukash.bankapp.*
-import com.davidlukash.bankapp.category.Green
 import com.davidlukash.bankapp.category.RawCategoryDropdown
-import com.davidlukash.bankapp.category.Red
+import com.davidlukash.bankapp.category.getSpecificGreen
+import com.davidlukash.bankapp.category.getSpecificRed
 import com.davidlukash.bankapp.database.Category
 import com.davidlukash.bankapp.database.SelectedCategory
 import com.davidlukash.bankapp.database.entry.Entry
@@ -90,17 +90,20 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                 ) {
                     Text(
                         formatMoney(entry.money),
-                        color = if (entry.type == EntryType.SPENT) Red else Green,
+                        color = if (entry.type == EntryType.SPENT) getSpecificRed() else getSpecificGreen(),
                         style = MaterialTheme.typography.headlineMedium.copy(
                             fontWeight = FontWeight.Normal,
                         )
                     )
                     Icon(
-                        Icons.Filled.ArrowDropDown, null, Modifier.rotate(
+                        Icons.Filled.ArrowDropDown,
+                        null,
+                        Modifier.rotate(
                             if (
                                 entry.type == EntryType.EARNED
                             ) 180f else 0f
-                        ).size(24.dp), tint = if (entry.type == EntryType.SPENT) Red else Green
+                        ).size(24.dp),
+                        tint = if (entry.type == EntryType.SPENT) getSpecificRed() else getSpecificGreen()
                     )
                 }
                 Row(
@@ -169,9 +172,11 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                             ) {}
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                category.name, style = MaterialTheme.typography.labelLarge.copy(
+                                category.name,
+                                style = MaterialTheme.typography.labelLarge.copy(
                                     fontWeight = FontWeight.Normal
-                                ), modifier = Modifier, color = Color.LightGray
+                                ),
+                                modifier = Modifier,
                             )
                         }
                     }
@@ -181,7 +186,7 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                             horizontalArrangement = Arrangement.End
                         ) {
                             Text(
-                                "Date ${dateFormat.format(entry.date)}", color = Color.LightGray,
+                                "Date ${dateFormat.format(entry.date)}",
                                 style = MaterialTheme.typography.labelLarge.copy(
                                     fontWeight = FontWeight.Normal
                                 )

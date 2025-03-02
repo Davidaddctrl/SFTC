@@ -8,5 +8,6 @@ import kotlinx.serialization.Serializable
 @Entity(tableName = "settings")
 data class Settings(
     val all_ip_addresses_visible: Boolean = false,
+    val dark_theme_enabled: Boolean = false,
     @PrimaryKey val id: Int = 1, // Ensures only one row exists
 )

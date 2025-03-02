@@ -20,14 +20,6 @@ import com.davidlukash.bankapp.settingsDao
 import java.util.*
 
 class SettingsScreen : Screen("SettingsScreen") {
-    val countryMap: SortedMap<String, String> by lazy {
-        Locale.getISOCountries().associateWith { code ->
-            Locale("", code).displayCountry
-        }
-            .entries.associate { (key, value) -> value to key }
-            .toSortedMap()
-    }
-
     @Composable
     override fun buildUI() {
         Scaffold(
@@ -68,6 +60,20 @@ class SettingsScreen : Screen("SettingsScreen") {
                         },
                     )
                     Text(text = "All IP Addresses Visible")
+                }
+                Spacer(modifier = Modifier.height(4.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(
+                        checked = settings.dark_theme_enabled,
+                        onCheckedChange = {
+                            dispatchIO {
+                                settingsDao.update(
+                                    settings.copy(dark_theme_enabled = it)
+                                )
+                            }
+                        },
+                    )
+                    Text(text = "Dark Theme")
                 }
             }
         }
