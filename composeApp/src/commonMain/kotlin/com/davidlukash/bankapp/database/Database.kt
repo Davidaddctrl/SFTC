@@ -24,7 +24,7 @@ import com.davidlukash.bankapp.database.entry.Entry
     SelectedRecurringCategory::class,
     RecurringOverride::class
                      ],
-    version = 9, exportSchema = true)
+    version = 10, exportSchema = true)
 @TypeConverters(Converters::class)
 abstract class Database : RoomDatabase() {
     abstract fun cardDao(): CardDao

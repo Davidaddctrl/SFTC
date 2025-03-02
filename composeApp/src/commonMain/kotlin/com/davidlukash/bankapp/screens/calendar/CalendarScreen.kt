@@ -444,50 +444,6 @@ class CalendarScreen() : Screen("CalendarScreen") {
                         singleLine = true, enabled = override != null,
                         readOnly = override?.money == null
                     )
-                    DatePickerField(
-                        date,
-                        "New Date",
-                        iconEnabled = override?.new_date != null,
-                        fieldEnabled = override != null,
-                        trailingIcon = {
-                            if (override == null) return@DatePickerField
-                            if (override?.new_date == null)
-                                IconButton(onClick = {
-                                    override?.new_date = currentDate
-                                    dispatchIO {
-                                        recurringOverrideDao.update(override!!)
-                                        viewModel.fetchTransactions()
-                                    }
-                                }) {
-                                    Icon(
-                                        imageVector = Icons.Default.Add,
-                                        contentDescription = "Override Date",
-                                        tint = Color.White
-                                    )
-                                }
-                            else
-                                IconButton(onClick = {
-                                    override?.new_date = null
-                                    dispatchIO {
-                                        recurringOverrideDao.update(override!!)
-                                        viewModel.fetchTransactions()
-                                    }
-                                }) {
-                                    Icon(
-                                        imageVector = Icons.Default.Close,
-                                        contentDescription = "Remove Date Override",
-                                        tint = Color.White
-                                    )
-                                }
-                        }
-                    ) { newDate ->
-                        date = newDate
-                        override?.new_date = newDate
-                        dispatchIO {
-                            recurringOverrideDao.update(override!!)
-                            viewModel.fetchTransactions()
-                        }
-                    }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(
                             checked = enabled,

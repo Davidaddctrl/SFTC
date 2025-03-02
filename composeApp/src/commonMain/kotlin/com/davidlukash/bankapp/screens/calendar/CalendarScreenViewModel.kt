@@ -74,11 +74,8 @@ class CalendarScreenViewModel : ViewModel() {
                         var currentDateHasOverride = false
                         overrides.forEach { override ->
                             if (override.date == currentDate.value) currentDateHasOverride = true
-                            override.new_date?.takeIf { it > currentDate.value }?.let {
-                                return@forEach
-                            }
                             if ((override.enabled == false)) {
-                                if ((override.new_date ?: override.date) == currentDate.value)
+                                if (override.date == currentDate.value)
                                     recurringTransactions += transaction.copy(
                                         money = 0.0,
                                     )
@@ -92,7 +89,7 @@ class CalendarScreenViewModel : ViewModel() {
                                 EntryType.EARNED -> 1
                             } * money)
 
-                            if ((override.new_date ?: override.date) == currentDate.value) {
+                            if (override.date == currentDate.value) {
                                 totaledTransactions.add(
                                     transaction.copy(
                                         money = money,

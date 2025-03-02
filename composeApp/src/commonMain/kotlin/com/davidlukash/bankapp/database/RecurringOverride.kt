@@ -30,8 +30,6 @@ class RecurringOverride(
     var money: Double? = null,
     @Serializable(with = LocalDateSerializer::class)
     val date: LocalDate,
-    @Serializable(with = LocalDateSerializer::class)
-    var new_date: LocalDate? = null,
     var enabled: Boolean? = null,
     @Serializable(with = UUIDSerializer::class)
     val transaction_uuid: UUID,

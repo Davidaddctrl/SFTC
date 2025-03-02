@@ -15,6 +15,7 @@ import com.davidlukash.bankapp.database.migrations.Migration5To6
 import com.davidlukash.bankapp.database.migrations.Migration6To7
 import com.davidlukash.bankapp.database.migrations.Migration7To8
 import com.davidlukash.bankapp.database.migrations.Migration8To9
+import com.davidlukash.bankapp.database.migrations.Migration9To10
 import com.davidlukash.bankapp.screens.Screens.syncScreen
 import com.davidlukash.bankapp.screens.SyncScreen.SyncType
 import io.ktor.http.HttpMethod
@@ -52,6 +53,7 @@ fun buildDatabase(builder: RoomDatabase.Builder<Database>): Database =
         Migration6To7,
         Migration7To8,
         Migration8To9,
+        Migration9To10
     ).setDriver(BundledSQLiteDriver()).build()
 
 var server: EmbeddedServer<CIOApplicationEngine, CIOApplicationEngine.Configuration>? = null
