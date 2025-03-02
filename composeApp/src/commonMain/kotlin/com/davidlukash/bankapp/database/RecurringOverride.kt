@@ -10,6 +10,7 @@ import java.util.UUID
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
 
+@Serializable
 @Entity(
     tableName = "recurring_overrides",
     foreignKeys = [ForeignKey(
@@ -26,12 +27,12 @@ import kotlinx.serialization.Serializable
     )]
 )
 class RecurringOverride(
-    val money: Double?,
+    var money: Double? = null,
     @Serializable(with = LocalDateSerializer::class)
     val date: LocalDate,
     @Serializable(with = LocalDateSerializer::class)
-    val new_date: LocalDate?,
-    val enabled: Boolean?,
+    var new_date: LocalDate? = null,
+    var enabled: Boolean? = null,
     @Serializable(with = UUIDSerializer::class)
     val transaction_uuid: UUID,
     val bank_card: String,

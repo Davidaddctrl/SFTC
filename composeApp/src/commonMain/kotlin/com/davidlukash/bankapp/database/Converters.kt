@@ -2,7 +2,7 @@ package com.davidlukash.bankapp.database
 
 import androidx.compose.ui.graphics.Color
 import androidx.room.TypeConverter
-import com.davidlukash.bankapp.predefinedColors
+import com.davidlukash.bankapp.category.predefinedColors
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinLocalDate
@@ -13,7 +13,7 @@ import java.util.UUID
 class Converters {
     @TypeConverter
     fun fromLocalDate(date: LocalDate?): Long? {
-        return date!!.toJavaLocalDate().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        return date?.toJavaLocalDate()?.atStartOfDay(ZoneId.systemDefault())?.toInstant()?.toEpochMilli()
     }
 
     @TypeConverter

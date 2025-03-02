@@ -1,9 +1,17 @@
 package com.davidlukash.bankapp
 
-import java.io.File
 import com.davidlukash.bankapp.database.Database
 
 actual fun getDatabase(): Database {
     return MainActivity.db!!
 }
 
+actual fun getLicense(type: License): String =
+
+    try {
+        MainActivity.assets!!.open(type.name.toList().joinToString(separator = "") { it.lowercase() } + ".txt").reader()
+            .use { it.readText() }
+    } catch (e: Exception) {
+        e.printStackTrace()
+        "License not found"
+    }

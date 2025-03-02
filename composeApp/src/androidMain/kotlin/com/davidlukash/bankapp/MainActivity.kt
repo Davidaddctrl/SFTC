@@ -1,5 +1,6 @@
 package com.davidlukash.bankapp
 
+import android.content.res.AssetManager
 import android.net.wifi.WifiManager
 import android.os.Bundle
 import android.util.Log
@@ -23,6 +24,7 @@ class MainActivity : ComponentActivity() {
             )
         )
         wifiManager = applicationContext.getSystemService(WIFI_SERVICE) as WifiManager
+        Companion.assets = applicationContext.assets
         init()
         setContent {
             App()
@@ -70,5 +72,6 @@ class MainActivity : ComponentActivity() {
     companion object {
         var db: Database? = null
         var wifiManager: WifiManager? = null
+        var assets: AssetManager? = null
     }
 }

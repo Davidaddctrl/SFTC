@@ -18,6 +18,9 @@ interface SelectedRecurringCategoryDao : BaseDao<SelectedRecurringCategory> {
     @Query("SELECT * FROM selected_recurring_categories")
     suspend fun getAll(): List<SelectedRecurringCategory>
 
+    @Query("DELETE FROM selected_recurring_categories WHERE entry_uuid = :uuid")
+    suspend fun deleteByEntryUUID(uuid: UUID)
+
     @Query("DELETE FROM selected_recurring_categories")
     suspend fun deleteAll()
 }

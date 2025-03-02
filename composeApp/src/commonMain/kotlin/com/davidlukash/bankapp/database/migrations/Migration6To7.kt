@@ -11,9 +11,9 @@ object Migration6To7 : Migration(6, 7) {
             CREATE TABLE IF NOT EXISTS selectedCategories_new (
                 id TEXT NOT NULL PRIMARY KEY,
                 name TEXT NOT NULL,
-                entry_uuid TEXT NOT NULL,
+                entryUuid TEXT NOT NULL,
                 FOREIGN KEY(name) REFERENCES categories(name) ON DELETE CASCADE,
-                FOREIGN KEY(entry_uuid) REFERENCES entries(id) ON DELETE CASCADE
+                FOREIGN KEY(entryUuid) REFERENCES entries(id) ON DELETE CASCADE
             )
         """.trimIndent()
         )
@@ -21,7 +21,7 @@ object Migration6To7 : Migration(6, 7) {
         connection.execSQL(
             """
             INSERT INTO selectedCategories_new (id, name, entryUuid)
-            SELECT id, name, entry_uuid FROM selectedCategories
+            SELECT id, name, entryUuid FROM selectedCategories
         """.trimIndent()
         )
 
@@ -78,10 +78,10 @@ object Migration6To7 : Migration(6, 7) {
             """
             CREATE TABLE IF NOT EXISTS selectedRecurringCategories (
                 name TEXT NOT NULL,
-                entry_uuid TEXT NOT NULL,
+                entryUuid TEXT NOT NULL,
                 id TEXT NOT NULL PRIMARY KEY,
                 FOREIGN KEY(name) REFERENCES categories(name) ON DELETE CASCADE,
-                FOREIGN KEY(entry_uuid) REFERENCES recurringTransactions(id) ON DELETE CASCADE
+                FOREIGN KEY(entryUuid) REFERENCES recurringTransactions(id) ON DELETE CASCADE
             )
             """.trimIndent()
         )

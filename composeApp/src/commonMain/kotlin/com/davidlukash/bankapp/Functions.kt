@@ -71,6 +71,8 @@ fun getRandomAvailablePort(): Int {
     return port
 }
 
+expect fun getLicense(type: License): String
+
 fun startServer() {
     var code: String by (syncScreen.codeState)
     var port: Int by (syncScreen.portState)
@@ -106,12 +108,7 @@ fun startServer() {
                     )
                     return@get
                 }
-                val jsonDatabase = JSONDatabase(
-                    entries = entryDao.getAll(),
-                    cards = cardDao.getAllAsList(),
-                    categories = categoryDao.getAllAsList(),
-                    selectedCategories = selectedCategoryDao.getAll()
-                )
+                val jsonDatabase = JSONDatabase.create()
                 AlertManager.openBasicMessageDialog(
                     "Synced",
                     "Sync Successful",
@@ -129,7 +126,7 @@ fun startServer() {
                     return@post
                 }
                 val jsonDatabase = call.receive(JSONDatabase::class)
-                syncScreen.loadDb(jsonDatabase)
+                jsonDatabase.load()
                 AlertManager.openBasicMessageDialog(
                     "Synced",
                     "Sync Successful",

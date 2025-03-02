@@ -10,6 +10,12 @@ interface RecurringTransactionDao : BaseDao<RecurringTransaction> {
     @Query("SELECT * FROM recurring_transactions")
     fun getAll(): Flow<List<RecurringTransaction>>
 
+    @Query("DELETE FROM recurring_transactions")
+    suspend fun deleteAll()
+
+    @Query("SELECT * FROM recurring_transactions")
+    suspend fun getAllAsList(): List<RecurringTransaction>
+
     @Query("SELECT * FROM recurring_transactions WHERE card_name = :cardName")
     suspend fun getByCardName(cardName: String): List<RecurringTransaction>
 }

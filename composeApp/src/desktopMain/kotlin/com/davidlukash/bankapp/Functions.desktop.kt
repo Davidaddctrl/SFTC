@@ -1,14 +1,13 @@
 package com.davidlukash.bankapp
 
 import androidx.room.Room
-import androidx.room.RoomDatabase
-import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.davidlukash.bankapp.database.Database
-import com.davidlukash.bankapp.database.migrations.Migration4To5
-import com.davidlukash.bankapp.database.migrations.Migration5To6
-import com.davidlukash.bankapp.database.migrations.Migration6To7
 import java.io.File
 import java.nio.file.Paths
+
+actual fun getLicense(type: License): String =
+    object {}.javaClass.getResourceAsStream("/" + type.name.toList().joinToString(separator = "") { it.lowercase() } + ".txt")
+        ?.bufferedReader()?.use { it.readText() } ?: "License not found"
 
 actual fun getPlatform(): Platform {
     val osName = System.getProperty("os.name")
@@ -40,9 +39,11 @@ fun getFilesFolder(): String {
 }
 
 actual fun getDatabase(): Database {
-    return buildDatabase(Room.databaseBuilder<Database>(
-        getDatabasePath().absolutePath
-    ))
+    return buildDatabase(
+        Room.databaseBuilder<Database>(
+            getDatabasePath().absolutePath
+        )
+    )
 }
 
 fun getDatabasePath(): File {

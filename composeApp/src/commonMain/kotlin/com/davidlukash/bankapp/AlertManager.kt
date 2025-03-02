@@ -1,26 +1,22 @@
 package com.davidlukash.bankapp
 
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.window.DialogProperties
 
-object AlertManager {
+open class AlertManager {
     private val openState = mutableStateOf(false)
     private var open by openState
     private var contentState: MutableState<@Composable AlertManager.() -> Unit> = mutableStateOf({})
     private var content by contentState
 
     fun show(content: @Composable AlertManager.() -> Unit) {
-        this.content = content
+        this.content = {
+            content.invoke(this)
+        }
         open = true
     }
 
@@ -38,7 +34,47 @@ object AlertManager {
         )
     }
 
-    fun openBasicMessageDialog(title: String, text: String, hasDismiss: Boolean, canDismiss: Boolean = true, color: Color = Color.Black, onDismiss: () -> Unit = {}) {
+    fun openConfirmDismissDialog(
+        title: String,
+        text: String,
+        dismissText: String = "Dismiss",
+        confirmButton: @Composable AlertManager.() -> Unit,
+    ) {
+        show {
+            AlertDialog(
+                onDismissRequest = {
+                    close()
+                },
+                properties = DialogProperties(
+                    dismissOnBackPress = true,
+                    dismissOnClickOutside = true
+                ),
+                confirmButton = {
+                    confirmButton.invoke(this)
+                },
+                title = { Text(text = title) },
+                text = { Text(text = text) },
+                dismissButton = {
+                    TextButton(
+                        onClick = {
+                            close()
+                        }
+                    ) {
+                        Text(text = dismissText)
+                    }
+                }
+            )
+        }
+    }
+
+    fun openBasicMessageDialog(
+        title: String,
+        text: String,
+        hasDismiss: Boolean,
+        canDismiss: Boolean = true,
+        color: Color = Color.White,
+        onDismiss: () -> Unit = {},
+    ) {
         show {
             AlertDialog(
                 onDismissRequest = {
@@ -69,11 +105,11 @@ object AlertManager {
     }
 
     @Composable
-    operator fun invoke() {
+    fun Display() {
         var open by remember { openState }
         var content by remember { contentState }
-        if (open) {
-            content()
-        }
+        if (open) content()
     }
+
+    companion object : AlertManager()
 }

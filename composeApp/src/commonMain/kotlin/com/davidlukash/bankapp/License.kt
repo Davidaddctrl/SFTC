@@ -1,0 +1,10 @@
+package com.davidlukash.bankapp
+
+enum class License {
+    KOTLIN_X_DATETIME_LICENSE,
+    KOTLIN_X_COROUTINE_LICENSE,
+    COMPOSE_MULTIPLATFORM_LICENSE,
+    ANDROID_X_LICENSE,
+    KTOR_LICENSE,
+    SL4J_LICENSE,
+}

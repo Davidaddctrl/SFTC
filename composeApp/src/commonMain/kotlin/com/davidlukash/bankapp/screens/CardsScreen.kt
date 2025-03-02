@@ -35,7 +35,7 @@ class CardsScreen : Screen("CardsScreen") {
     }
 
     fun openCardDialog() {
-        AlertManager.show {
+        LocalAlertManager.show {
             var cardName by remember { mutableStateOf("") }
             AlertDialog(onDismissRequest = { close() }, confirmButton = {
                 Button(onClick = {
@@ -68,7 +68,7 @@ class CardsScreen : Screen("CardsScreen") {
     }
 
     fun openCardExistsDialog() {
-        AlertManager.openBasicMessageDialog(
+        LocalAlertManager.openBasicMessageDialog(
             "Already Exists",
             "This account already exists",
             hasDismiss = true,
@@ -82,7 +82,7 @@ class CardsScreen : Screen("CardsScreen") {
 
         Scaffold(modifier = Modifier.fillMaxSize(), topBar = {
             Column(
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 4.dp, top = 16.dp).fillMaxWidth(),
+                modifier = Modifier.padding(16.dp).fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Top
             ) {

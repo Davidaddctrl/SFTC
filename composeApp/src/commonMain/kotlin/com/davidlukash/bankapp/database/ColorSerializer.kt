@@ -1,9 +1,7 @@
 package com.davidlukash.bankapp.database
 
 import androidx.compose.ui.graphics.Color
-import com.davidlukash.bankapp.predefinedColors
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.format
+import com.davidlukash.bankapp.category.predefinedColors
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor

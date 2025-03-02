@@ -18,6 +18,9 @@ interface SelectedCategoryDao : BaseDao<SelectedCategory> {
     @Query("SELECT * FROM selected_categories")
     suspend fun getAll(): List<SelectedCategory>
 
+    @Query("DELETE FROM selected_categories WHERE entry_uuid = :uuid")
+    suspend fun deleteByEntryUUID(uuid: UUID)
+
     @Query("DELETE FROM selected_categories")
     suspend fun deleteAll()
 }

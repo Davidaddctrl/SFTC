@@ -1,6 +1,8 @@
 package com.davidlukash.bankapp.datepicker
 
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
@@ -22,7 +24,9 @@ import kotlin.math.log2
 fun DatePickerField(
     initialDate: LocalDate,
     label: String,
-    enabled: Boolean = true,
+    iconEnabled: Boolean = true,
+    fieldEnabled: Boolean = true,
+    trailingIcon: @Composable () -> Unit = {},
     onDateSelected: (LocalDate) -> Unit = {}
 ) {
     var showDatePicker by remember { mutableStateOf(false) } // Variable for the visibility of the date picker
@@ -36,16 +40,19 @@ fun DatePickerField(
             label = { Text(label) },
             readOnly = true,
             trailingIcon = {
-                IconButton(onClick = {
-                    showDatePicker = !showDatePicker
-                }, enabled = enabled) {
-                    Icon(
-                        imageVector = Icons.Default.DateRange, contentDescription = "Select date"
-                    )
+                Row {
+                    IconButton(onClick = {
+                        showDatePicker = !showDatePicker
+                    }, enabled = iconEnabled) {
+                        Icon(
+                            imageVector = Icons.Default.DateRange, contentDescription = "Select date"
+                        )
+                    }
+                    trailingIcon.invoke()
                 }
             },
-            enabled = enabled,
-            modifier = Modifier.width(280.dp)
+            enabled = fieldEnabled,
+            modifier = Modifier.width(280.dp).focusable(),
         )
 
         if (showDatePicker)

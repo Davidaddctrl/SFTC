@@ -71,6 +71,7 @@ kotlin {
             implementation(libs.ktor.client.cio)
             implementation(libs.ktor.server.cors)
             implementation(libs.slf4j.android)
+            implementation(libs.compose.charts)
         }
 
         desktopMain.dependencies {
@@ -79,6 +80,8 @@ kotlin {
             implementation(libs.logback.classic)
             //implementation(libs.coil.svg)
         }
+
+        desktopMain.resources.srcDirs("composeApp/src/desktopMain/resources")
     }
 }
 
@@ -92,8 +95,8 @@ android {
             targetCompatibility = JavaVersion.VERSION_1_8
             minSdk = libs.versions.android.minSdk.get().toInt()
             targetSdk = libs.versions.android.targetSdk.get().toInt()
-            versionCode = 8
-            versionName = "0.1.0"
+            versionCode = 9
+            versionName = "0.2.0"
             room.schemaDirectory("$projectDir/schemas")
         }
         packaging {

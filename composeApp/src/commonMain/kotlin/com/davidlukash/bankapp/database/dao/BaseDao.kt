@@ -5,9 +5,10 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
+import androidx.room.Upsert
 
 interface BaseDao<T> {
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun insert(entity: T)
 
     @Update
@@ -16,6 +17,9 @@ interface BaseDao<T> {
     @Delete
     suspend fun delete(entity: T)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Delete
+    suspend fun deleteAll(entities: List<T>)
+
+    @Upsert
     suspend fun insertAll(entities: List<T>)
 }

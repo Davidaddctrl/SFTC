@@ -3,490 +3,459 @@ package com.davidlukash.bankapp.screens
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.SubcomposeLayout
-import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import bankappcompose.composeapp.generated.resources.Res
+import bankappcompose.composeapp.generated.resources.tune
 import com.davidlukash.bankapp.*
+import com.davidlukash.bankapp.category.Green
+import com.davidlukash.bankapp.category.RawCategoryDropdown
+import com.davidlukash.bankapp.category.Red
 import com.davidlukash.bankapp.database.Category
-import com.davidlukash.bankapp.datepicker.DatePickerField
+import com.davidlukash.bankapp.database.SelectedCategory
 import com.davidlukash.bankapp.database.entry.Entry
 import com.davidlukash.bankapp.database.entry.EntryType
+import com.davidlukash.bankapp.datepicker.DatePickerField
 import com.davidlukash.bankapp.order.OrderOption
 import com.davidlukash.bankapp.order.SortOption
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlinx.datetime.Clock
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.format
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.vectorResource
+import java.util.*
 import kotlin.math.pow
 
 class TransactionsScreen() : Screen("TransactionsScreen") {
+    object LocalSheetManager : SheetManager()
+
     val dataState = mutableStateOf(listOf<Entry>())
     var data by dataState
     val filteredDataState = mutableStateOf(listOf<Entry>())
     var filteredData by filteredDataState
-    var sortOption = SortOption.NONE
-    var orderOption = OrderOption.ASCENDING
+    val sortOptionState = mutableStateOf(SortOption.NONE)
+    var sortOption by sortOptionState
+    val orderOptionState = mutableStateOf(OrderOption.ASCENDING)
+    var orderOption by orderOptionState
     val queryState = mutableStateOf("")
     var query by queryState
-    val searchOptionsState = mutableStateOf(mutableSetOf<SearchOption>())
-    var searchOptions by searchOptionsState
-    val categoryOptionsState = mutableStateOf(mutableSetOf<Category>())
+    val categoryOptionsState = mutableStateOf(setOf<Category>())
     var categoryOptions by categoryOptionsState
 
 
-    fun update(entry: Entry) {
-        for (inEntry in data) {
-            if (entry.id == inEntry.id) {
-                inEntry.money = entry.money
-                inEntry.type = entry.type
-                inEntry.date = entry.date
-                inEntry.description = entry.description
-            }
-        }
-    }
-
     @OptIn(ExperimentalLayoutApi::class)
     @Composable
-    fun FinanceListItem(entry: Entry, lazyState: LazyListState) {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier.fillMaxWidth()
+    fun FinanceListItem(entry: Entry) {
+        val categories by remember { categoryDao.getAll() }.collectAsState(initial = emptyList())
+        val selectedCategories by remember {
+            selectedCategoryDao
+                .getByEntryUUID(entry.id)
+        }
+            .collectAsState(
+                initial = emptyList()
+            )
+        val coroutineScope = rememberCoroutineScope()
+        Row(
+            modifier = Modifier
+                .height(90.dp)
+                .heightIn(max = 90.dp)
+                .padding(horizontal = 4.dp),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            var moneyText by remember { mutableStateOf(format(entry.money)) }
-            var descriptionText by remember { mutableStateOf(entry.description) }
-            TextField(
-                value = moneyText, onValueChange = { oldInput ->
-                    // Allow only valid decimal input
-                    val (money, value) = moneyField(oldInput, moneyText)
-
-                    entry.money = money
-                    dispatchIO {
-                        dataScan(entries = data.toMutableList()) {
-                            withContext(Dispatchers.Main) {
-                                try {
-                                    lazyState.scrollToItem(data.indexOf(entry))
-                                } catch (e: IllegalArgumentException) {
-                                    e.printStackTrace()
+            Column {
+                Text(entry.description)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        formatMoney(entry.money),
+                        color = if (entry.type == EntryType.SPENT) Red else Green,
+                        style = MaterialTheme.typography.headlineMedium.copy(
+                            fontWeight = FontWeight.Normal,
+                        )
+                    )
+                    Icon(
+                        Icons.Filled.ArrowDropDown, null, Modifier.rotate(
+                            if (
+                                entry.type == EntryType.EARNED
+                            ) 180f else 0f
+                        ).size(24.dp), tint = if (entry.type == EntryType.SPENT) Red else Green
+                    )
+                }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    IconButton(
+                        onClick = {
+                            LocalAlertManager.openConfirmDismissDialog(
+                                "Are you sure?",
+                                "Are you sure you want to delete this transaction?",
+                            ) {
+                                Button(
+                                    onClick = {
+                                        close()
+                                        dispatchIO {
+                                            dataScan(
+                                                entries = data.filter { it != entry }.toMutableList()
+                                            )
+                                            entryDao.delete(entry)
+                                        }
+                                    }
+                                ) {
+                                    Text("Delete")
                                 }
                             }
-                        }
-                        entryDao.update(entry)
-                        update(entry)
-                        moneyText = value
+                        },
+                        modifier = Modifier.size(28.dp).offset(x = (-4).dp)
+                    ) {
+                        Icon(Icons.Default.Delete, contentDescription = null)
                     }
-                }, label = { Text("Money") }, keyboardOptions = KeyboardOptions.Default.copy(
-                    keyboardType = KeyboardType.Decimal
-                ), leadingIcon = { Text("£") }, singleLine = true
-            )
 
-            DropdownSelection(
-                "Type", mapOf(
-                    "Spent" to EntryType.SPENT,
-                    "Earned" to EntryType.EARNED
-                ), entry.type
-            ) { option ->
-                entry.type = option
-                dispatchIO {
-                    dataScan(entries = data.toMutableList()) {
-                        withContext(Dispatchers.Main) {
-                            try {
-                                lazyState.scrollToItem(data.indexOf(entry))
-                            } catch (e: IllegalArgumentException) {
-                                e.printStackTrace()
+                    IconButton(
+                        onClick = {
+                            coroutineScope.launch {
+                                openEntrySheet(
+                                    entry,
+                                )
                             }
-                        }
+                        },
+                        modifier = Modifier.size(28.dp).offset(x = (-4).dp)
+                    ) {
+                        Icon(Icons.Default.Edit, contentDescription = null)
                     }
-                    entryDao.update(entry)
-                    update(entry)
                 }
             }
 
-            TextField(value = descriptionText, label = { Text("Description") }, onValueChange = { value ->
-                descriptionText = value
-                entry.description = value
-                update(entry)
+            Spacer(modifier = Modifier.weight(1f))
 
-                dispatchIO {
-                    dataScan(entries = data.toMutableList()) {
-                        withContext(Dispatchers.Main) {
-                            try {
-                                lazyState.scrollToItem(data.indexOf(entry))
-                            } catch (e: IllegalArgumentException) {
-                                e.printStackTrace()
-                            }
+            Column(
+                horizontalAlignment = Alignment.End,
+            ) {
+                LazyHorizontalGrid(
+                    rows = GridCells.Adaptive(18.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.height(90.dp)
+                ) {
+                    items(selectedCategories) { category ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.End
+                        ) {
+                            Surface(
+                                modifier = Modifier.size(12.dp),
+                                color = categories.find { it.name == category.name }?.color ?: Color.White,
+                                shape = RoundedCornerShape(3.dp)
+                            ) {}
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                category.name, style = MaterialTheme.typography.labelLarge.copy(
+                                    fontWeight = FontWeight.Normal
+                                ), modifier = Modifier, color = Color.LightGray
+                            )
                         }
                     }
-                    entryDao.update(entry)
+                    item {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.End
+                        ) {
+                            Text(
+                                "Date ${dateFormat.format(entry.date)}", color = Color.LightGray,
+                                style = MaterialTheme.typography.labelLarge.copy(
+                                    fontWeight = FontWeight.Normal
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @OptIn(ExperimentalLayoutApi::class)
+    @Composable
+    fun SortMenu(sortOptionState: MutableState<SortOption>, orderOptionState: MutableState<OrderOption>) {
+        var sortOption by remember { sortOptionState }
+        var orderOption by remember { orderOptionState }
+        DropdownSelection(
+            "Sort By", mapOf(
+                "None" to SortOption.NONE,
+                "Money" to SortOption.MONEY,
+                "Description" to SortOption.DESCRIPTION,
+                "Date" to SortOption.DATE,
+                "Type" to SortOption.TYPE,
+                "Category" to SortOption.CATEGORY
+            ), sortOption
+        ) { option ->
+            sortOption = option
+        }
+
+
+        DropdownSelection(
+            "Order By", mapOf(
+                "Ascending" to OrderOption.ASCENDING,
+                "Descending" to OrderOption.DESCENDING,
+            ), orderOption
+        ) { option ->
+            orderOption = option
+        }
+
+    }
+
+    @OptIn(ExperimentalLayoutApi::class)
+    @Composable
+    fun FilterMenu(categoryOptionsState: MutableState<Set<Category>>) {
+        var categoryOptions by remember { categoryOptionsState }
+
+        val categories by categoryDao.getAll().collectAsState(initial = emptyList())
+        categories.forEach { category ->
+            var selected by remember { mutableStateOf(categoryOptions.contains(category)) }
+
+            FilterChip(selected = selected, onClick = {
+                selected = !selected
+                if (selected) {
+                    categoryOptions += category
+                } else {
+                    categoryOptions = categoryOptions.filter { it != category }.toSet()
+                }
+            }, label = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(category.name)
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Surface(
+                        modifier = Modifier.size(16.dp),
+                        color = category.color,
+                        shape = RoundedCornerShape(4.dp)
+                    ) {}
                 }
             })
-
-
-            CategoryDropdown(entry) {
-                dataScan(data.toMutableList())
-            }
-
-            DatePickerField(
-                entry.date, "Date"
-            ) { date ->
-                entry.date = date
-                update(entry)
-                dispatchIO {
-                    dataScan(entries = data.toMutableList()) {
-                        withContext(Dispatchers.Main) {
-                            try {
-                                lazyState.scrollToItem(data.indexOf(entry))
-                            } catch (e: IllegalArgumentException) {
-                                e.printStackTrace()
-                            }
-                        }
-                    }
-                    entryDao.update(entry)
-                }
-            }
-        }
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Spacer(modifier = Modifier.height(16.dp))
-            Button(
-                onClick = {
-                    dispatchIO {
-                        dataScan(entries = data.filter { it != entry }.toMutableList())
-                        entryDao.delete(entry)
-                    }
-                }) {
-                Text("Delete")
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-        }
-    }
-
-    @OptIn(ExperimentalLayoutApi::class)
-    @Composable
-    fun SortMenu() {
-        LazyColumn(modifier = Modifier.padding(16.dp).fillMaxWidth()) {
-            item {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.fillMaxWidth().weight(1f)
-                    ) {
-                        DropdownSelection(
-                            "Sort By", mapOf(
-                                "None" to SortOption.NONE,
-                                "Money" to SortOption.MONEY,
-                                "Description" to SortOption.DESCRIPTION,
-                                "Type" to SortOption.TYPE,
-                                "Category" to SortOption.CATEGORY
-                            ), sortOption
-                        ) { option ->
-                            this@TransactionsScreen.sortOption = option
-                            dataScan(entries = data.toMutableList())
-                        }
-                    }
-
-                    val orderMap = mapOf<OrderOption, String>(
-                        OrderOption.ASCENDING to "Ascending",
-                        OrderOption.DESCENDING to "Descending",
-                    )
-
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.fillMaxWidth().weight(1f)
-                    ) {
-                        DropdownSelection(
-                            "Order By", mapOf(
-                                "Ascending" to OrderOption.ASCENDING,
-                                "Descending" to OrderOption.DESCENDING,
-                            ), orderOption
-                        ) { option ->
-                            this@TransactionsScreen.orderOption = option
-                            dataScan(entries = data.toMutableList())
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    @OptIn(ExperimentalLayoutApi::class)
-    @Composable
-    fun SearchMenu() {
-        var searchOptions by remember { searchOptionsState }
-        var categoryOptions by remember { categoryOptionsState }
-        val options = listOf(
-            SearchOption.DESCRIPTION to "Description",
-            SearchOption.DATE to "Date",
-            SearchOption.MONEY to "Money",
-            SearchOption.TYPE to "Type",
-        )
-
-        FlowRow(
-            verticalArrangement = Arrangement.spacedBy(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            options.forEach { (option, label) ->
-                var selected by remember { mutableStateOf(searchOptions.contains(option)) }
-
-                FilterChip(selected = selected, leadingIcon = {
-                    if (selected) Icon(
-                        Icons.Default.Check, contentDescription = null
-                    )
-                }, onClick = {
-                    selected = !selected
-                    if (selected) {
-                        searchOptions.add(option)
-                    } else {
-                        searchOptions.remove(option)
-                    }
-                    dataScan(data.toMutableList())
-                }, label = { Text(label) })
-            }
-            Spacer(modifier = Modifier.weight(1f))
-            val categories by categoryDao.getAll().collectAsState(initial = emptyList())
-            categories.forEach { category ->
-                var selected by remember { mutableStateOf(categoryOptions.contains(category)) }
-
-                FilterChip(selected = selected, onClick = {
-                    selected = !selected
-                    if (selected) {
-                        categoryOptions.add(category)
-                    } else {
-                        categoryOptions.remove(category)
-                    }
-                    dataScan(data.toMutableList())
-                }, label = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(category.name)
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Surface(
-                            modifier = Modifier.size(16.dp),
-                            color = category.color,
-                            shape = RoundedCornerShape(4.dp)
-                        ) {}
-                    }
-                })
-            }
         }
     }
 
     @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+    suspend fun openFilterSheet() {
+        LocalSheetManager.show {
+            var thisQuery by remember { mutableStateOf(query) }
+            val sortOptionState = remember { mutableStateOf(sortOption) }
+            val orderOptionState = remember { mutableStateOf(orderOption) }
+            val categoryOptionsState = remember { mutableStateOf(categoryOptions) }
+            val coroutineScope = rememberCoroutineScope()
+
+            Scaffold(
+                topBar = {
+                    Text(
+                        "Filter and Sort",
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().background(BottomSheetDefaults.ContainerColor)
+                            .padding(16.dp),
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                },
+                bottomBar = {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                        modifier = Modifier.fillMaxWidth().background(BottomSheetDefaults.ContainerColor)
+                    ) {
+                        TextButton(
+                            onClick = {
+                                LocalSheetManager.hide(coroutineScope)
+                            },
+                        ) {
+                            Text("Close")
+                        }
+                        Spacer(Modifier.weight(1f))
+                        Button(
+                            onClick = {
+                                LocalSheetManager.hide(coroutineScope)
+                                query = thisQuery
+                                sortOption = sortOptionState.value
+                                orderOption = orderOptionState.value
+                                this@TransactionsScreen.categoryOptionsState.value = categoryOptionsState.value
+                                dataScan(data.toMutableList())
+                            }
+                        ) {
+                            Text("Filter and Sort")
+                        }
+                    }
+                },
+                modifier = Modifier.background(BottomSheetDefaults.ContainerColor).padding(16.dp).fillMaxSize()
+            ) { innerPadding ->
+                Column(
+                    modifier = Modifier.background(BottomSheetDefaults.ContainerColor).padding(innerPadding)
+                        .fillMaxSize(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    TextField(
+                        value = thisQuery,
+                        onValueChange = {
+                            thisQuery = it
+                        },
+                        singleLine = true,
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Search, contentDescription = null
+                            )
+
+                        },
+                        label = { Text("Search") },
+                        shape = CircleShape,
+                        colors = TextFieldDefaults.colors().copy(
+                            errorIndicatorColor = Color.Transparent,
+                            focusedIndicatorColor = Color.Transparent,
+                            unfocusedIndicatorColor = Color.Transparent,
+                            disabledIndicatorColor = Color.Transparent,
+                        ),
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth().weight(1f),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            SortMenu(sortOptionState, orderOptionState)
+                        }
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth().weight(1f),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            FilterMenu(categoryOptionsState)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @OptIn(ExperimentalLayoutApi::class)
     @Composable
-    override fun buildUI() {
-        var sortExpanded by remember { mutableStateOf(false) }
-        var searchExpanded by remember { mutableStateOf(false) }
-        var data by remember { dataState }
+    fun MainContent() {
         var filteredData by remember { filteredDataState }
         val lazyState = rememberLazyListState()
-        var isVisible by remember { mutableStateOf(true) }
-        val calculatedLazyState = rememberLazyListState()
         val coroutineScope = rememberCoroutineScope()
         var bankCard by remember { bankCardState }
-
-        if (bankCard == null) {
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Text("No Account Opened")
-            }
-            return
-        }
-
-        LaunchedEffect(lazyState.canScrollBackward, calculatedLazyState.canScrollForward) {
-            if (filteredData.isNotEmpty()) calculatedLazyState.scrollToItem(0)
-            isVisible = !lazyState.canScrollBackward || !calculatedLazyState.canScrollForward
-        }
-
-        SubcomposeLayout(modifier = Modifier.fillMaxSize()) { constraints ->
-            val measurables = subcompose("measurement") {
-                var topBarHeight by remember { mutableStateOf(0) }
-
-                Scaffold(topBar = {
-                    Column(
-                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 4.dp, top = 16.dp)
-                            .fillMaxWidth().onSizeChanged { size ->
-                                topBarHeight = size.height
-                            }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Top
-                    ) {
-                        Text(
-                            "Transactions of ${bankCard?.name}",
-                            style = MaterialTheme.typography.titleLarge,
-                            textAlign = TextAlign.Center
-                        )
+        var categoryOptions by remember { categoryOptionsState }
+        var sortOption by remember { sortOptionState }
+        var orderOption by remember { orderOptionState }
+        Scaffold(
+            floatingActionButton = {
+                ExtendedFloatingActionButton(onClick = {
+                    coroutineScope.launch {
+                        openEntrySheet()
                     }
-                }) { innerPadding ->
-                    Row(
-                        horizontalArrangement = Arrangement.Center,
-                        modifier = Modifier.fillMaxWidth().padding(innerPadding).padding(start = 16.dp, end = 16.dp)
-                    ) {
-                        LazyColumn(
-                            modifier = Modifier.weight(1f),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            state = calculatedLazyState
-                        ) {
-                            items(filteredData.size, key = { index ->
-                                filteredData[index].id.toString()
-                            }) { index ->
-                                val entry = filteredData[index]
-                                ListItem {
-                                    FinanceListItem(entry, calculatedLazyState)
-                                }
-                                Spacer(modifier = Modifier.height(16.dp))
-                            }
-                        }
-                    }
-                }
-            }
-
-            if (measurables.isNotEmpty()) {
-                val placeables = measurables.mapNotNull {
-                    try {
-                        it.measure(constraints)
-                    } catch (e: IllegalArgumentException) {
-                        null
-                    }
-                }
-
-                val width = placeables.maxOfOrNull { it.width } ?: 0
-                val height = placeables.sumOf { it.height }
-
-                layout(width, height) {
-                    placeables.forEach { placeable ->
-                        placeable.place(0, 0)
-                    }
-                }
-            } else {
-                layout(0, 0) {}
-            }
-        }
-
-
-        Scaffold(floatingActionButton = {
-            ExtendedFloatingActionButton(onClick = {
-                val entry = Entry(
-                    0.0,
-                    "None",
-                    EntryType.SPENT,
-                    Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date,
-                    bankCard!!.name
-                )
-                dispatchIO {
-                    dataScan(entries = (data + entry).toMutableList())
-                    entryDao.insert(entry)
-                }
-            }, text = { Text("Add Entry") }, icon = { Icon(Icons.Default.Add, contentDescription = "Add Entry") })
-        }, topBar = {
-            Column(
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 4.dp, top = 16.dp).fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Top
-            ) {
-                Text(
-                    "Transactions of ${bankCard?.name}",
-                    style = MaterialTheme.typography.titleLarge,
-                    textAlign = TextAlign.Center
-                )
-                AnimatedVisibility(
-                    visible = isVisible,
+                }, text = { Text("Add Entry") }, icon = { Icon(Icons.Default.Add, contentDescription = "Add Entry") })
+            },
+            topBar = {
+                Column(
+                    modifier = Modifier.padding(16.dp).fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Top
                 ) {
-                    Column(
+                    Text(
+                        "All Transactions of ${bankCard?.name}",
+                        style = MaterialTheme.typography.titleLarge,
+                        textAlign = TextAlign.Center
+                    )
+                    Row(
+                        horizontalArrangement = Arrangement.Start,
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        var query by remember { queryState }
-                        TextField(
-                            value = query,
-                            onValueChange = {
-                                query = it
-                                dataScan(entries = data.toMutableList())
-                            },
-                            singleLine = true,
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Default.Search, contentDescription = null
-                                )
-
-                            },
-                            label = { Text("Search") },
-                            shape = CircleShape,
-                            colors = TextFieldDefaults.colors().copy(
-                                errorIndicatorColor = Color.Transparent,
-                                focusedIndicatorColor = Color.Transparent,
-                                unfocusedIndicatorColor = Color.Transparent,
-                                disabledIndicatorColor = Color.Transparent,
-                            ),
-                        )
-                        Column(
-                            modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.Start
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                IconButton(onClick = {
-                                    sortExpanded = !sortExpanded
-                                }) {
-                                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = sortExpanded)
-                                }
-                                Text("Sort Menu")
+                        IconButton(onClick = {
+                            coroutineScope.launch {
+                                openFilterSheet()
                             }
-                            if (sortExpanded) {
-                                SortMenu()
-                            }
+                        }) {
+                            Icon(
+                                imageVector = vectorResource(Res.drawable.tune),
+                                contentDescription = "Filter and Sort"
+                            )
                         }
-
-                        Column(
-                            modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.Start
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                IconButton(onClick = {
-                                    searchExpanded = !searchExpanded
-                                }) {
-                                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = searchExpanded)
-                                }
-                                Text("Filter Menu")
-                            }
-                            if (searchExpanded) {
-                                SearchMenu()
-                            }
+                        Text("Filter and Sort Menu")
+                    }
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.Start),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        if (query.isNotEmpty()) {
+                            FilterChip(
+                                selected = true,
+                                onClick = {},
+                                label = { Text("Description contains ${query.split(' ').joinToString(" or ")}") },
+                            )
+                        }
+                        if (sortOption != SortOption.NONE) {
+                            FilterChip(
+                                selected = true,
+                                onClick = {},
+                                label = {
+                                    Text(
+                                        "Sort by ${
+                                            sortOption.name.lowercase().replaceFirstChar { it.uppercase() }
+                                        }"
+                                    )
+                                },
+                            )
+                            FilterChip(
+                                selected = true,
+                                onClick = {},
+                                label = {
+                                    Text(
+                                        "Order by ${
+                                            orderOption.name.lowercase().replaceFirstChar { it.uppercase() }
+                                        }"
+                                    )
+                                },
+                            )
+                        }
+                        categoryOptions.forEach { category ->
+                            FilterChip(
+                                selected = true, onClick = {},
+                                label = {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(category.name)
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Surface(
+                                            modifier = Modifier.size(16.dp),
+                                            color = category.color,
+                                            shape = RoundedCornerShape(4.dp)
+                                        ) {}
+                                    }
+                                })
                         }
                     }
                 }
-
-            }
-        }) { innerPadding ->
+            }) { innerPadding ->
             Box(
                 contentAlignment = Alignment.TopCenter,
-                modifier = Modifier.fillMaxWidth().padding(innerPadding).padding(start = 16.dp, end = 16.dp)
+                modifier = Modifier.fillMaxWidth().padding(innerPadding).padding(horizontal = 16.dp)
             ) {
                 LazyColumn(
                     horizontalAlignment = Alignment.CenterHorizontally, state = lazyState
@@ -500,14 +469,18 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                             return@items
                         }
                         ListItem {
-                            FinanceListItem(entry, lazyState)
+                            FinanceListItem(entry)
                         }
                         Spacer(modifier = Modifier.height(16.dp))
                     }
+                    if (lazyState.canScrollBackward)
+                        item {
+                            Box(modifier = Modifier.fillMaxWidth().height(90.dp))
+                        }
                 }
                 Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
                     AnimatedVisibility(
-                        visible = !isVisible, enter = slideInVertically(), exit = slideOutVertically()
+                        visible = lazyState.canScrollBackward, enter = slideInVertically(), exit = slideOutVertically()
                     ) {
                         FloatingActionButton(onClick = {
                             coroutineScope.launch {
@@ -520,7 +493,162 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                 }
             }
         }
+    }
 
+    @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+    @Composable
+    override fun buildUI() {
+        var bankCard by remember { bankCardState }
+
+        if (bankCard == null) {
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text("No Account Opened")
+            }
+            return
+        }
+
+        LocalSheetManager {
+            MainContent()
+        }
+    }
+
+    @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+    suspend fun openEntrySheet(existingTransaction: Entry? = null) {
+        LocalSheetManager.show {
+            val transaction by rememberUpdatedState(existingTransaction)
+            val coroutineScope = rememberCoroutineScope()
+            var moneyText by remember { mutableStateOf(format(transaction?.money ?: 0.0)) }
+            var descriptionText by remember { mutableStateOf(transaction?.description ?: "None") }
+            var type by remember { mutableStateOf(transaction?.type ?: EntryType.SPENT) }
+            var date by remember {
+                mutableStateOf(
+                    transaction?.date ?: Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+                )
+            }
+            val selectedCategoriesState: MutableState<List<Category>> = remember { mutableStateOf(listOf()) }
+            var selectedCategories: List<Category> by remember { selectedCategoriesState }
+            Scaffold(
+                topBar = {
+                    Text(
+                        "${if (transaction != null) "Modify" else "Add"} Transaction",
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().background(BottomSheetDefaults.ContainerColor)
+                            .padding(16.dp),
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                },
+                bottomBar = {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                        modifier = Modifier.fillMaxWidth().background(BottomSheetDefaults.ContainerColor)
+                    ) {
+                        TextButton(
+                            onClick = {
+                                LocalSheetManager.hide(coroutineScope)
+                            },
+                        ) {
+                            Text("Close")
+                        }
+                        Spacer(Modifier.weight(1f))
+                        Button(
+                            onClick = {
+                                LocalSheetManager.hide(coroutineScope)
+                                dispatchIO {
+                                    val entry = Entry(
+                                        money = moneyText.toDouble(),
+                                        description = descriptionText,
+                                        type = type,
+                                        date = date,
+                                        card_name = currentBankCard!!.name,
+                                        id = transaction?.id ?: UUID.randomUUID()
+                                    )
+                                    if (existingTransaction == null) {
+                                        entryDao.insert(entry)
+                                        dataScan((data + entry).toMutableList())
+                                    } else {
+                                        entryDao.update(
+                                            entry
+                                        )
+                                        dataScan()
+                                    }
+                                    selectedCategoryDao.deleteByEntryUUID(entry.id)
+                                    selectedCategoryDao.insertAll(
+                                        selectedCategories.map {
+                                            SelectedCategory(
+                                                it.name, entry.id
+                                            )
+                                        }
+                                    )
+                                }
+                            }
+                        ) {
+                            Text(if (transaction != null) "Modify" else "Add")
+                        }
+                    }
+                },
+                modifier = Modifier.background(BottomSheetDefaults.ContainerColor).padding(16.dp).fillMaxSize()
+            ) { innerPadding ->
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    modifier = Modifier.fillMaxSize().background(BottomSheetDefaults.ContainerColor)
+                        .padding(innerPadding)
+                ) {
+                    LaunchedEffect(Unit) {
+                        moneyText = format(existingTransaction?.money ?: 0.0)
+                        descriptionText = existingTransaction?.description ?: "None"
+                        type = existingTransaction?.type ?: EntryType.SPENT
+                        selectedCategories = listOf()
+                        existingTransaction?.let {
+                            dispatchIO {
+                                val categories = categoryDao.getAllAsList()
+                                selectedCategories =
+                                    selectedCategoryDao.getByEntryUUIDAsList(existingTransaction.id)
+                                        .mapNotNull {
+                                            categories.find { category -> category.name == it.name }
+                                        }
+                            }
+                        }
+                    }
+
+                    TextField(
+                        value = moneyText, onValueChange = { oldInput ->
+                            moneyText = moneyField(oldInput, moneyText).second
+                        }, label = { Text("Money") }, keyboardOptions = KeyboardOptions.Default.copy(
+                            keyboardType = KeyboardType.Decimal
+                        ), leadingIcon = { Text("£") }, singleLine = true
+                    )
+
+                    DropdownSelection(
+                        "Type", mapOf(
+                            "Spent" to EntryType.SPENT, "Earned" to EntryType.EARNED
+                        ), type
+                    ) { option ->
+                        type = option
+                    }
+
+                    TextField(
+                        value = descriptionText, label = { Text("Description") }, onValueChange = { value ->
+                            descriptionText = value
+                        },
+                        singleLine = true
+                    )
+
+                    DatePickerField(
+                        initialDate = date,
+                        label = "Date"
+                    ) { date = it }
+
+                    RawCategoryDropdown(selectedCategoriesState) { categories ->
+                        selectedCategories = categories
+                    }
+                }
+            }
+        }
     }
 
     fun dataScan(
@@ -542,24 +670,9 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                 entries = entries.filter { entry ->
 
                     val description = entry.description
-                    val date = entry.date.format(dateFormat)
-                    val money = entry.money.toString()
-                    val type = entry.type.toString()
-
-                    val optionMap = mapOf<SearchOption, String>(
-                        SearchOption.DESCRIPTION to description,
-                        SearchOption.MONEY to money,
-                        SearchOption.DATE to date,
-                        SearchOption.TYPE to type
-                    )
-
                     queries.forEach { query ->
-                        optionMap.forEach { (option, text) ->
-                            if (searchOptions.contains(option)) {
-                                val match = text.contains(Regex("(?i)${Regex.escape(query)}"))
-                                if (match) return@filter true
-                            }
-                        }
+                        val match = description.contains(Regex("(?i)${Regex.escape(query)}"))
+                        if (match) return@filter true
                     }
 
                     false

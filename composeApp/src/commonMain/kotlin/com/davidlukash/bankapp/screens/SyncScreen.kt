@@ -42,31 +42,10 @@ class SyncScreen : Screen("SyncScreen") {
         RECEIVE, SEND, DUAL
     }
 
-    suspend fun loadDb(database: JSONDatabase) {
-        cardDao.deleteAll()
-        entryDao.deleteAll()
-        categoryDao.deleteAll()
-        selectedCategoryDao.deleteAll()
-        val entries = database.entries
-        val cards = database.cards
-        val categories = database.categories
-        val selectedCategories = database.selectedCategories
-        entries.forEach { entry ->
-            entryDao.insert(entry)
-        }
-        cardDao.insertAll(cards)
-        categoryDao.insertAll(categories)
-        selectedCategories.forEach { selectedCategory ->
-            selectedCategoryDao.insert(selectedCategory)
-        }
-        if (!cards.contains(bankCardState.value))
-            bankCardState.value = null
-    }
-
     fun clientSync(host: String, port: String, code: String, type: LimitedSyncType) {
         dispatchIO {
             try {
-                AlertManager.openBasicMessageDialog(
+                LocalAlertManager.openBasicMessageDialog(
                     "Please Wait", "Please Wait Syncing", hasDismiss = false, canDismiss = false
                 )
                 val url = "http://$host:$port/$code/${
@@ -80,12 +59,7 @@ class SyncScreen : Screen("SyncScreen") {
                     LimitedSyncType.SEND -> client.post(url) {
                         contentType(ContentType.Application.Json)
                         setBody(
-                            JSONDatabase(
-                                entries = entryDao.getAll(),
-                                cards = cardDao.getAllAsList(),
-                                categories = categoryDao.getAllAsList(),
-                                selectedCategories = selectedCategoryDao.getAll()
-                            )
+                            JSONDatabase.create()
                         )
                     }
                 }
@@ -94,16 +68,16 @@ class SyncScreen : Screen("SyncScreen") {
                 }
                 if (type == LimitedSyncType.RECEIVE) {
                     val database = response.body<JSONDatabase>(TypeInfo(JSONDatabase::class))
-                    loadDb(database)
+                    database.load()
                 }
-                AlertManager.openBasicMessageDialog(
+                LocalAlertManager.openBasicMessageDialog(
                     "Synced",
                     "Sync Successful",
                     hasDismiss = true,
                 )
             } catch (e: Exception) {
                 e.printStackTrace()
-                AlertManager.openErrorDialog(e)
+                LocalAlertManager.openErrorDialog(e)
             }
         }
     }
@@ -126,7 +100,7 @@ class SyncScreen : Screen("SyncScreen") {
                         startServer()
                     } catch (e: Exception) {
                         e.printStackTrace()
-                        AlertManager.openErrorDialog(e)
+                        LocalAlertManager.openErrorDialog(e)
                     }
                 }
                 serverStarted = !serverStarted
@@ -215,7 +189,7 @@ class SyncScreen : Screen("SyncScreen") {
                     label = {
                         Text("Host")
                     },
-                    placeholder = { Text("123.45.67.89", color = Color.DarkGray) },
+                    placeholder = { Text("123.45.67.89", color = Color.LightGray) },
                     keyboardOptions = KeyboardOptions.Default.copy(
                         keyboardType = KeyboardType.Decimal
                     )
@@ -234,7 +208,7 @@ class SyncScreen : Screen("SyncScreen") {
                     label = {
                         Text("Port")
                     },
-                    placeholder = { Text("12345", color = Color.DarkGray) },
+                    placeholder = { Text("12345", color = Color.LightGray) },
                     keyboardOptions = KeyboardOptions.Default.copy(
                         keyboardType = KeyboardType.Number
                     )
@@ -253,7 +227,7 @@ class SyncScreen : Screen("SyncScreen") {
                     label = {
                         Text("Code")
                     },
-                    placeholder = { Text("1234", color = Color.DarkGray) },
+                    placeholder = { Text("1234", color = Color.LightGray) },
                     keyboardOptions = KeyboardOptions.Default.copy(
                         keyboardType = KeyboardType.Number
                     )
@@ -289,13 +263,15 @@ class SyncScreen : Screen("SyncScreen") {
 
         Scaffold(
             topBar = {
-                Column {
-                    Spacer(modifier = Modifier.height(16.dp))
+                Column(
+                    modifier = Modifier.padding(16.dp).fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Top
+                ) {
                     Text(
                         "Sync",
                         style = MaterialTheme.typography.titleLarge,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
+                        textAlign = TextAlign.Center
                     )
                 }
             }) { innerPadding ->

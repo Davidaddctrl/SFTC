@@ -8,7 +8,10 @@ import com.davidlukash.bankapp.LocalDateSerializer
 import com.davidlukash.bankapp.database.entry.EntryType
 import com.davidlukash.bankapp.RecurringType
 import com.davidlukash.bankapp.uuid.UUIDSerializer
+import kotlinx.datetime.Clock
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.Serializable
 import java.util.UUID
 
@@ -31,11 +34,11 @@ data class RecurringTransaction(
     val description: String, // No Override
     val type: EntryType, // No Override
     @Serializable(with = LocalDateSerializer::class)
-    var date: LocalDate, // No Override
+    val date: LocalDate, // No Override
     val recurring_type: RecurringType, // No Override
     val end_date_enabled: Boolean, // No Override
     @Serializable(with = LocalDateSerializer::class)
-    val end_date: LocalDate, // No Override
+    val end_date: LocalDate = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date, // No Override
     val card_name: String, // No Override
     @PrimaryKey
     @Serializable(with = UUIDSerializer::class)
