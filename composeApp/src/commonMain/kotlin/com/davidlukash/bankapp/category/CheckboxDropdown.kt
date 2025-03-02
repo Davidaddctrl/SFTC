@@ -3,6 +3,8 @@ package com.davidlukash.bankapp.category
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -488,7 +490,9 @@ fun RawCategoryDropdown(
             modifier = Modifier.width(280.dp)
         ) {
             categories.forEach { category ->
-                RecurringCheckboxItem(category, mutableStateOf(category.color), selectedCategoriesState, onChange)
+                key(category.name) {
+                    RecurringCheckboxItem(category, mutableStateOf(category.color), selectedCategoriesState, onChange)
+                }
             }
             AddCategoryItem()
 

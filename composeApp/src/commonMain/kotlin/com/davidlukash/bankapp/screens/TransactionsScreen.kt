@@ -374,7 +374,7 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                     coroutineScope.launch {
                         openEntrySheet()
                     }
-                }, text = { Text("Add Entry") }, icon = { Icon(Icons.Default.Add, contentDescription = "Add Entry") })
+                }, text = { Text("Add Transaction") }, icon = { Icon(Icons.Default.Add, contentDescription = "Add Entry") })
             },
             topBar = {
                 Column(

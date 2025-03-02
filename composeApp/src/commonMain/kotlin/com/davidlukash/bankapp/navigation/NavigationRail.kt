@@ -101,7 +101,7 @@ fun NavDrawer() {
         )
         ShortNavigationDrawerItem(
             icon = Res.drawable.repeat,
-            label = "Auto Transactions",
+            label = "Repeating Transactions",
             screen = recurringScreen
         )
         ShortNavigationDrawerItem(
