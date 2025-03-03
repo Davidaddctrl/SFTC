@@ -765,10 +765,7 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
         dataScan(entriesFunc = { entries }, after = after)
     }
 
-    override fun initialize() {
-        dataScan()
-    }
-
+    override fun initialize() = dataScan()
     override fun switchTo() = dataScan()
 
 }

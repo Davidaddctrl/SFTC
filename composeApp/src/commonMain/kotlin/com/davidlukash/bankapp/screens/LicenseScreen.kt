@@ -140,8 +140,4 @@ class LicenseScreen : Screen("LicenseScreen") {
         licenses["Ktor"] = getLicense(License.KTOR_LICENSE)
         licenses["SLF4J"] = getLicense(License.SL4J_LICENSE)
     }
-
-    override fun switchTo() {
-    }
-
 }

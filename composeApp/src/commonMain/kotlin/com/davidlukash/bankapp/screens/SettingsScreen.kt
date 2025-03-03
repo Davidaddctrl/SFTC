@@ -37,15 +37,6 @@ class SettingsScreen : Screen("SettingsScreen") {
             }
         ) { innerPadding ->
             Column(modifier = Modifier.padding(innerPadding).padding(horizontal = 16.dp)) {
-//                var country by remember { mutableStateOf(Locale.getDefault().country) }
-//                DropdownSelection(
-//                    "Country",
-//                    countryMap,
-//                    country
-//                ) {
-//                    country = it
-//                    logger.info(country)
-//                }
                 val settings by remember { settingsDao.get() }.collectAsState(initial = Settings())
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(
@@ -76,11 +67,5 @@ class SettingsScreen : Screen("SettingsScreen") {
                 }
             }
         }
-    }
-
-    override fun initialize() {
-    }
-
-    override fun switchTo() {
     }
 }

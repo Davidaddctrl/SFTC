@@ -310,7 +310,6 @@ class CalendarScreen() : Screen("CalendarScreen") {
         }
     }
 
-
     @OptIn(ExperimentalMaterial3Api::class)
     suspend fun openOverrideSheet(transaction: RecurringTransaction,
                                   viewModel: CalendarScreenViewModel) {

@@ -347,9 +347,6 @@ class SyncScreen : Screen("SyncScreen") {
 
     }
 
-    override fun initialize() {
-    }
-
     override fun switchTo() {
         dispatchIO {
             addresses.clear()

@@ -561,10 +561,4 @@ class RecurringScreen : Screen("RecurringScreen") {
             MainContent()
         }
     }
-
-    override fun initialize() {
-    }
-
-    override fun switchTo() {
-    }
 }
