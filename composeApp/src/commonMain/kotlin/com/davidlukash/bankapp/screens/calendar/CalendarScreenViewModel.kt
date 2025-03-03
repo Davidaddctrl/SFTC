@@ -41,7 +41,7 @@ class CalendarScreenViewModel : ViewModel() {
             withContext(Dispatchers.IO) {
                 _transactionsState.value = entryDao.getByCardNameAndDate(currentBankCard!!.name, currentDate.value)
 
-                val allRecurringTransactions = recurringTransactionDao.getByCardName(currentBankCard!!.name)
+                val allRecurringTransactions = recurringTransactionDao.getByCardNameAsList(currentBankCard!!.name)
                 val overridesMap =
                     recurringOverrideDao.getByCard(currentBankCard!!.name).groupBy { it.transaction_uuid }
                 _lastTotal.value = 0.0

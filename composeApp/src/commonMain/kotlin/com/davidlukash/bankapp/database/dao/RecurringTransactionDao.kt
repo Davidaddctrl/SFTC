@@ -17,5 +17,8 @@ interface RecurringTransactionDao : BaseDao<RecurringTransaction> {
     suspend fun getAllAsList(): List<RecurringTransaction>
 
     @Query("SELECT * FROM recurring_transactions WHERE card_name = :cardName")
-    suspend fun getByCardName(cardName: String): List<RecurringTransaction>
+    suspend fun getByCardNameAsList(cardName: String): List<RecurringTransaction>
+
+    @Query("SELECT * FROM recurring_transactions WHERE card_name = :cardName")
+    fun getByCardName(cardName: String): Flow<List<RecurringTransaction>>
 }

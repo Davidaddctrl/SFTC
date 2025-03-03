@@ -482,7 +482,9 @@ class RecurringScreen : Screen("RecurringScreen") {
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     fun MainContent() {
-        val recurringTransactions by remember { recurringTransactionDao.getAll() }.collectAsState(emptyList())
+        var bankCard by remember { bankCardState }
+
+        val recurringTransactions by remember { recurringTransactionDao.getByCardName(bankCard!!.name) }.collectAsState(emptyList())
         val scrollState = rememberLazyListState()
         val coroutineScope = rememberCoroutineScope()
         Scaffold(
