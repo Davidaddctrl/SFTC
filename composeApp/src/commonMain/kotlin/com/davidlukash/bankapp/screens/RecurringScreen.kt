@@ -510,7 +510,7 @@ class RecurringScreen : Screen("RecurringScreen") {
                     verticalArrangement = Arrangement.Top
                 ) {
                     Text(
-                        "Repeating Transactions",
+                        "Repeating Transactions of ${bankCard!!.name}",
                         style = MaterialTheme.typography.titleLarge,
                         textAlign = TextAlign.Center
                     )
