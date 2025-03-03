@@ -395,7 +395,6 @@ class CalendarScreen() : Screen("CalendarScreen") {
                         )
                     }
                     var enabled by remember(override?.enabled) { mutableStateOf(override?.enabled != false) }
-                    var date by remember(override?.date) { mutableStateOf(override?.date ?: transaction.date) }
                     TextField(
                         value = moneyText, onValueChange = { oldInput ->
                             val (money, value) = moneyField(oldInput, moneyText)

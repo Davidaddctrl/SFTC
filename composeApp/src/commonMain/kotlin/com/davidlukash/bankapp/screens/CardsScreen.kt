@@ -154,9 +154,4 @@ class CardsScreen : Screen("CardsScreen") {
         }
 
     }
-
-    override fun initialize() {
-    }
-
-    override fun switchTo()  {}
 }

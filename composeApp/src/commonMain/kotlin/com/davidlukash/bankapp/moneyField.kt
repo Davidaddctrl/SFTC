@@ -1,7 +1,5 @@
 package com.davidlukash.bankapp
 
-import androidx.collection.IntIntPair
-
 fun moneyField(text: String, lastText: String): Pair<Double, String> {
     var input = text
     if (input.isBlank()) {

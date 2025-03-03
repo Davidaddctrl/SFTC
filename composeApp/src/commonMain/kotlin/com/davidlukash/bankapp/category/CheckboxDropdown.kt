@@ -3,8 +3,6 @@ package com.davidlukash.bankapp.category
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -262,73 +260,6 @@ fun AddCategoryItem(onChange: () -> Unit = {}) {
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
-@Composable
-fun CategoryDropdown(entry: Entry, onChange: () -> Unit = {}) {
-    val categories by remember { categoryDao.getAll() }.collectAsState(initial = emptyList())
-    val selectedCategories by remember {
-        selectedCategoryDao.getByEntryUUID(entry.id)
-    }.collectAsState(initial = emptyList())
-    var expanded by remember { mutableStateOf(false) }
-    val focusRequester = remember { FocusRequester() } // Initialize FocusRequester
-
-    ExposedDropdownMenuBox(
-        expanded = expanded,
-        onExpandedChange = { expanded = !expanded },
-    ) {
-        val selectedText = selectedCategories.joinToString(", ") { it.name }
-
-        TextField(
-            value = if (selectedText.isNotEmpty()) selectedText else "Select Categories",
-            readOnly = true,
-            onValueChange = {},
-            trailingIcon = {
-                IconButton(onClick = { expanded = true }) {
-                    Icon(
-                        vectorResource(Res.drawable.category),
-                        contentDescription = "Category",
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-            },
-            label = {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    selectedCategories.forEach { category ->
-                        Surface(
-                            modifier = Modifier.size(12.dp),
-                            color = categories.find { it.name == category.name }?.color ?: Color.White,
-                            shape = RoundedCornerShape(3.dp)
-                        ) {}
-                    }
-                    Text("Categories")
-                }
-            },
-            modifier = Modifier
-                .menuAnchor(MenuAnchorType.PrimaryEditable)
-                .focusRequester(focusRequester) // Apply the FocusRequester
-                .clickable { focusRequester.requestFocus() } // Ensure focus is requested
-        )
-
-        // Dropdown Menu
-        ExposedDropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            modifier = Modifier.width(280.dp)
-        ) {
-            Theme {
-                categories.forEach { (name, thisColor) ->
-                    CategoryCheckboxItem(entry, name, mutableStateOf(thisColor), onChange)
-                }
-                AddCategoryItem(onChange)
-            }
-        }
-    }
-
-}
-
 @Composable
 fun RecurringCheckboxItem(
     category: Category,
@@ -389,47 +320,6 @@ fun RecurringCheckboxItem(
             onChange.invoke(selectedCategories)
         },
     )
-}
-
-@Composable
-fun StaticRecurringCategoryField(transaction: RecurringTransaction) {
-    val categories by remember { categoryDao.getAll() }.collectAsState(initial = emptyList())
-    val selectedCategories by remember {
-        selectedRecurringCategoryDao
-            .getByEntryUUID(transaction.id)
-    }
-        .collectAsState(
-            initial = emptyList()
-        )
-    val selectedText = selectedCategories.joinToString(", ") { it.name }
-    if (selectedCategories.isNotEmpty())
-        TextField(
-            value = if (selectedText.isNotEmpty()) selectedText else "Select Categories",
-            readOnly = true,
-            onValueChange = {},
-            trailingIcon = {
-                Icon(
-                    vectorResource(Res.drawable.category),
-                    contentDescription = "Category",
-                    modifier = Modifier.size(24.dp)
-                )
-            },
-            label = {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    selectedCategories.forEach { category ->
-                        Surface(
-                            modifier = Modifier.size(12.dp),
-                            color = categories.find { it.name == category.name }?.color ?: Color.White,
-                            shape = RoundedCornerShape(3.dp)
-                        ) {}
-                    }
-                    Text("Categories")
-                }
-            },
-        )
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)

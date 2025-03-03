@@ -4,7 +4,6 @@ enum class Platform {
     WINDOWS,
     LINUX,
     ANDROID,
-    WASM_JS,
     UNKNOWN,
 }
 

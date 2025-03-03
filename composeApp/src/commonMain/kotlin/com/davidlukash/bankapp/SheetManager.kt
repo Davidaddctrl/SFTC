@@ -22,13 +22,6 @@ open class SheetManager {
     var sheetContent by sheetContentState
 
     @OptIn(ExperimentalMaterial3Api::class)
-    fun show(coroutineScope: CoroutineScope, content: @Composable ColumnScope.() -> Unit) {
-        coroutineScope.launch {
-            show(content)
-        }
-    }
-
-    @OptIn(ExperimentalMaterial3Api::class)
     suspend fun show(content: @Composable ColumnScope.() -> Unit) {
         sheetContent = {
             Column(modifier = Modifier.fillMaxSize().background(BottomSheetDefaults.ContainerColor)) {

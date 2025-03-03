@@ -17,7 +17,6 @@ import com.davidlukash.bankapp.Screen
 import com.davidlukash.bankapp.database.Settings
 import com.davidlukash.bankapp.dispatchIO
 import com.davidlukash.bankapp.settingsDao
-import java.util.*
 
 class SettingsScreen : Screen("SettingsScreen") {
     @Composable

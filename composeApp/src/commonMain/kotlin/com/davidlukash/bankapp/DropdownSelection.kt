@@ -73,22 +73,6 @@ internal fun DropdownSelection(
 @Composable
 fun <T> DropdownSelection(
     label: String,
-    options: SortedMap<String, T>,
-    startingOption: T,
-    onOptionSelected: (T) -> Unit
-) {
-    val reverseOptions = options.entries.associate { (key, value) -> value to key }
-    DropdownSelection(label, options.keys.toList(), reverseOptions[startingOption]!!) { optionText ->
-        onOptionSelected.invoke(
-            options[optionText]!!
-        )
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun <T> DropdownSelection(
-    label: String,
     options: Map<String, T>,
     startingOption: T,
     onOptionSelected: (T) -> Unit

@@ -1,10 +1,8 @@
 package com.davidlukash.bankapp
 
-import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
-import java.time.temporal.TemporalAdjusters
 import kotlin.math.ceil
 
 enum class RecurringType {
