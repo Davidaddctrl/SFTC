@@ -7,6 +7,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.DrawerState
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.NavigationDrawerItem
@@ -14,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -22,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import bankappcompose.composeapp.generated.resources.*
 import com.davidlukash.bankapp.Screen
 import com.davidlukash.bankapp.currentScreen
+import com.davidlukash.bankapp.drawerState
 import com.davidlukash.bankapp.screens.Screens.calendarScreen
 import com.davidlukash.bankapp.screens.Screens.cardsScreen
 import com.davidlukash.bankapp.screens.Screens.licenseScreen
@@ -29,6 +33,7 @@ import com.davidlukash.bankapp.screens.Screens.recurringScreen
 import com.davidlukash.bankapp.screens.Screens.settingsScreen
 import com.davidlukash.bankapp.screens.Screens.syncScreen
 import com.davidlukash.bankapp.screens.Screens.transactionsScreen
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.vectorResource
 
@@ -42,11 +47,15 @@ import org.jetbrains.compose.resources.vectorResource
 @Composable
 fun ShortNavigationDrawerItem(icon: @Composable () -> Unit, label: String, screen: Screen) {
     var currentScreen by remember { currentScreen }
+    val coroutineScope = rememberCoroutineScope()
     NavigationDrawerItem(
         icon = icon,
         label = { Text(text = label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         selected = currentScreen == screen,
-        onClick = { screen.navigateTo() }
+        onClick = {
+            screen.navigateTo()
+            coroutineScope.launch { drawerState.value.close() }
+        }
     )
 }
 

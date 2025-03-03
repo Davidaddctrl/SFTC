@@ -8,8 +8,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.zIndex
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -20,7 +18,6 @@ import com.davidlukash.bankapp.database.Settings
 import com.davidlukash.bankapp.experimental.CurrentExperiment
 import com.davidlukash.bankapp.experimental.PieChartExperiment
 import com.davidlukash.bankapp.experimental.pieChartInit
-import com.davidlukash.bankapp.navigation.NavBar
 import com.davidlukash.bankapp.navigation.NavDrawer
 import com.davidlukash.bankapp.screens.Screens.cardsScreen
 import com.davidlukash.bankapp.screens.Screens.screens
@@ -34,7 +31,6 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.format.char
 import kotlinx.serialization.json.Json
-import org.slf4j.LoggerFactory
 import java.math.BigDecimal
 
 
@@ -122,12 +118,20 @@ fun NavGraphBuilder.registerScreen(screen: Screen) {
 @Composable
 inline fun Theme(crossinline content: @Composable () -> Unit) {
 
-    MaterialTheme(colorScheme = if (isDarkTheme) darkColorScheme() else lightColorScheme(), typography = MaterialTheme.typography) {
+    MaterialTheme(
+        colorScheme = if (isDarkTheme) darkColorScheme() else lightColorScheme(),
+        typography = MaterialTheme.typography
+    ) {
         content()
     }
 }
 
 val currentExperiment = CurrentExperiment.NONE
+val drawerState = mutableStateOf(
+    DrawerState(
+        initialValue = DrawerValue.Closed
+    )
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -144,7 +148,7 @@ fun App() {
         }
         navController = rememberNavController()
         var isLargeScreen by remember { mutableStateOf(true) }
-        val drawerState = rememberDrawerState(DrawerValue.Closed)
+        var drawerState by remember { drawerState }
         val coroutineScope = rememberCoroutineScope()
         BoxWithConstraints(Modifier.fillMaxSize()) {
             //Calculations for the Nav Rail
@@ -158,13 +162,7 @@ fun App() {
                     NavDrawer()
             }
         ) {
-            Scaffold(
-                bottomBar = {
-                    AnimatedVisibility(visible = !isLargeScreen) {
-                        NavBar()
-                    }
-                }
-            ) { innerPadding ->
+            Scaffold { innerPadding ->
                 Box(modifier = Modifier.padding(innerPadding)) {
                     if (currentExperiment == CurrentExperiment.NONE)
                         Box(

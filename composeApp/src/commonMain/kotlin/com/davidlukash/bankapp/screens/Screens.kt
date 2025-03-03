@@ -7,7 +7,6 @@ object Screens {
     val calendarScreen: CalendarScreen = CalendarScreen()
     val transactionsScreen: TransactionsScreen = TransactionsScreen()
     val syncScreen: SyncScreen = SyncScreen()
-    val moreScreen: MoreScreen = MoreScreen()
     val settingsScreen: SettingsScreen = SettingsScreen()
     val recurringScreen: RecurringScreen = RecurringScreen()
     val licenseScreen: LicenseScreen = LicenseScreen()
@@ -16,7 +15,6 @@ object Screens {
         calendarScreen,
         transactionsScreen,
         syncScreen,
-        moreScreen,
         settingsScreen,
         recurringScreen,
         licenseScreen,
