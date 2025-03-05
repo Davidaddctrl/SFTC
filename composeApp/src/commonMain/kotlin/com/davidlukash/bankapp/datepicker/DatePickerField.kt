@@ -52,7 +52,7 @@ fun DatePickerField(
         )
 
         if (showDatePicker)
-            DatePickerModal(date, onDateSelected = { selectedDate ->
+            DatePickerDialog(date, onDateSelected = { selectedDate ->
                 onDateSelected(selectedDate)
                 date = selectedDate
                 dateText = selectedDate.format(dateFormat)
