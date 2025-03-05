@@ -6,20 +6,18 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -29,8 +27,6 @@ import bankappcompose.composeapp.generated.resources.Res
 import bankappcompose.composeapp.generated.resources.tune
 import com.davidlukash.bankapp.*
 import com.davidlukash.bankapp.category.RawCategoryDropdown
-import com.davidlukash.bankapp.category.getSpecificGreen
-import com.davidlukash.bankapp.category.getSpecificRed
 import com.davidlukash.bankapp.database.Category
 import com.davidlukash.bankapp.database.SelectedCategory
 import com.davidlukash.bankapp.database.entry.Entry
@@ -75,127 +71,75 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                 initial = emptyList()
             )
         val coroutineScope = rememberCoroutineScope()
-        Row(
-            modifier = Modifier
-                .height(90.dp)
-                .heightIn(max = 90.dp)
-                .padding(horizontal = 4.dp),
-            verticalAlignment = Alignment.Top,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column {
-                Text(entry.description)
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+        var items: List<Pair<
+                @Composable (() -> Unit)?, @Composable () -> Unit
+                >> = selectedCategories.map { category ->
+            Pair(
+                {
+                    Surface(
+                        modifier = Modifier.size(12.dp),
+                        color = categories.find { it.name == category.name }?.color ?: Color.White,
+                        shape = RoundedCornerShape(3.dp)
+                    ) {}
+                },
+                {
                     Text(
-                        formatMoney(entry.money),
-                        color = if (entry.type == EntryType.SPENT) getSpecificRed() else getSpecificGreen(),
-                        style = MaterialTheme.typography.headlineMedium.copy(
-                            fontWeight = FontWeight.Normal,
-                        )
-                    )
-                    Icon(
-                        Icons.Filled.ArrowDropDown,
-                        null,
-                        Modifier.rotate(
-                            if (
-                                entry.type == EntryType.EARNED
-                            ) 180f else 0f
-                        ).size(24.dp),
-                        tint = if (entry.type == EntryType.SPENT) getSpecificRed() else getSpecificGreen()
+                        category.name,
+                        style = MaterialTheme.typography.labelLarge.copy(
+                            fontWeight = FontWeight.Normal
+                        ),
+                        modifier = Modifier,
                     )
                 }
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    IconButton(
-                        onClick = {
-                            LocalAlertManager.openConfirmDismissDialog(
-                                "Are you sure?",
-                                "Are you sure you want to delete this transaction?",
-                            ) {
-                                Button(
-                                    onClick = {
-                                        close()
-                                        dispatchIO {
-                                            dataScan(
-                                                entries = data.filter { it != entry }.toMutableList()
-                                            )
-                                            entryDao.delete(entry)
-                                        }
-                                    }
-                                ) {
-                                    Text("Delete")
-                                }
-                            }
-                        },
-                        modifier = Modifier.size(28.dp).offset(x = (-4).dp)
-                    ) {
-                        Icon(Icons.Default.Delete, contentDescription = null)
-                    }
-
-                    IconButton(
-                        onClick = {
-                            coroutineScope.launch {
-                                openEntrySheet(
-                                    entry,
-                                )
-                            }
-                        },
-                        modifier = Modifier.size(28.dp).offset(x = (-4).dp)
-                    ) {
-                        Icon(Icons.Default.Edit, contentDescription = null)
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.weight(1f))
-
-            Column(
-                horizontalAlignment = Alignment.End,
-            ) {
-                LazyHorizontalGrid(
-                    rows = GridCells.Adaptive(18.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.height(90.dp)
-                ) {
-                    items(selectedCategories) { category ->
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.End
-                        ) {
-                            Surface(
-                                modifier = Modifier.size(12.dp),
-                                color = categories.find { it.name == category.name }?.color ?: Color.White,
-                                shape = RoundedCornerShape(3.dp)
-                            ) {}
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                category.name,
-                                style = MaterialTheme.typography.labelLarge.copy(
-                                    fontWeight = FontWeight.Normal
-                                ),
-                                modifier = Modifier,
-                            )
-                        }
-                    }
-                    item {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.End
-                        ) {
-                            Text(
-                                "Date ${dateFormat.format(entry.date)}",
-                                style = MaterialTheme.typography.labelLarge.copy(
-                                    fontWeight = FontWeight.Normal
-                                )
-                            )
-                        }
-                    }
-                }
-            }
+            )
         }
+
+        items += Pair(
+            null,
+            {
+                Text(
+                    "Date ${dateFormat.format(entry.date)}",
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        fontWeight = FontWeight.Normal
+                    )
+                )
+            }
+        )
+
+        TransactionItem(
+            entry.description,
+            entry.money,
+            entry.type,
+            itemsList = items,
+            hasDelete = true,
+            onDelete = {
+                LocalAlertManager.openConfirmDismissDialog(
+                    "Are you sure?",
+                    "Are you sure you want to delete this transaction?",
+                ) {
+                    Button(
+                        onClick = {
+                            close()
+                            dispatchIO {
+                                dataScan(
+                                    entries = data.filter { it != entry }.toMutableList()
+                                )
+                                entryDao.delete(entry)
+                            }
+                        }
+                    ) {
+                        Text("Delete")
+                    }
+                }
+            },
+            onEdit = {
+                coroutineScope.launch {
+                    openEntrySheet(
+                        entry,
+                    )
+                }
+            },
+        )
     }
 
     @OptIn(ExperimentalLayoutApi::class)
@@ -370,11 +314,14 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
         var orderOption by remember { orderOptionState }
         Scaffold(
             floatingActionButton = {
-                ExtendedFloatingActionButton(onClick = {
-                    coroutineScope.launch {
-                        openEntrySheet()
-                    }
-                }, text = { Text("Add Transaction") }, icon = { Icon(Icons.Default.Add, contentDescription = "Add Entry") })
+                ExtendedFloatingActionButton(
+                    onClick = {
+                        coroutineScope.launch {
+                            openEntrySheet()
+                        }
+                    },
+                    text = { Text("Add Transaction") },
+                    icon = { Icon(Icons.Default.Add, contentDescription = "Add Entry") })
             },
             topBar = {
                 Column(
