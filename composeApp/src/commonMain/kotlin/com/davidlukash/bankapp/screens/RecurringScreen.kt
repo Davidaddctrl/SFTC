@@ -154,9 +154,8 @@ class RecurringScreen : Screen("RecurringScreen") {
                                 RecurringType.toWords(transaction.recurring_type, transaction.date),
                                 style = MaterialTheme.typography.labelLarge.copy(
                                     fontWeight = FontWeight.Normal
-                                ),
-
                                 )
+                            )
                         }
                     }
                     items(selectedCategories) { category ->
@@ -484,7 +483,9 @@ class RecurringScreen : Screen("RecurringScreen") {
     fun MainContent() {
         var bankCard by remember { bankCardState }
 
-        val recurringTransactions by remember { recurringTransactionDao.getByCardName(bankCard!!.name) }.collectAsState(emptyList())
+        val recurringTransactions by remember { recurringTransactionDao.getByCardName(bankCard!!.name) }.collectAsState(
+            emptyList()
+        )
         val scrollState = rememberLazyListState()
         val coroutineScope = rememberCoroutineScope()
         Scaffold(

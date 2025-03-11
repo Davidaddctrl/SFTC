@@ -18,6 +18,9 @@ import androidx.compose.ui.unit.dp
 import com.davidlukash.bankapp.category.getSpecificGreen
 import com.davidlukash.bankapp.category.getSpecificRed
 import com.davidlukash.bankapp.database.entry.EntryType
+
+typealias ItemPair = Pair<@Composable (() -> Unit)?, @Composable () -> Unit>
+
 @Composable
 fun TransactionItem(
     description: String, money: Double, type: EntryType,

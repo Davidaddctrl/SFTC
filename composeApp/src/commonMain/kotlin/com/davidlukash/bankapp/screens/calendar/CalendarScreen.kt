@@ -55,116 +55,59 @@ class CalendarScreen() : Screen("CalendarScreen") {
                 initial = emptyList()
             )
         val coroutineScope = rememberCoroutineScope()
-        Row(
-            modifier = Modifier
-                .height(90.dp)
-                .heightIn(max = 90.dp)
-                .padding(horizontal = 4.dp),
-            verticalAlignment = Alignment.Top,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column {
-                Text(entry.description)
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+        val items: MutableList<ItemPair> = selectedCategories.map { category ->
+            ItemPair(
+                {
+                    Surface(
+                        modifier = Modifier.size(12.dp),
+                        color = categories.find { it.name == category.name }?.color ?: Color.White,
+                        shape = RoundedCornerShape(3.dp)
+                    ) {}
+                },
+                {
                     Text(
-                        formatMoney(entry.money),
-                        color = if (entry.type == EntryType.SPENT) getSpecificRed() else getSpecificGreen(),
-                        style = MaterialTheme.typography.headlineMedium.copy(
-                            fontWeight = FontWeight.Normal,
-                        )
-                    )
-                    Icon(
-                        Icons.Filled.ArrowDropDown, null, Modifier.rotate(
-                            if (
-                                entry.type == EntryType.EARNED
-                            ) 180f else 0f
-                        ).size(24.dp), tint = if (entry.type == EntryType.SPENT) getSpecificRed() else getSpecificGreen()
+                        category.name,
+                        style = MaterialTheme.typography.labelLarge.copy(
+                            fontWeight = FontWeight.Normal
+                        ),
+                        modifier = Modifier,
                     )
                 }
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
+            )
+        }.toMutableList()
+        TransactionItem(
+            entry.description,
+            entry.money,
+            entry.type,
+            itemsList = items,
+            hasDelete = true,
+            onDelete = {
+                LocalAlertManager.openConfirmDismissDialog(
+                    "Are you sure?",
+                    "Are you sure you want to delete this transaction?",
                 ) {
-                    IconButton(
+                    Button(
                         onClick = {
-                            LocalAlertManager.openConfirmDismissDialog(
-                                "Are you sure?",
-                                "Are you sure you want to delete this transaction?",
-                            ) {
-                                Button(
-                                    onClick = {
-                                        close()
-                                        dispatchIO {
-                                            entryDao.delete(entry)
-                                            viewModel.fetchTransactions()
-                                        }
-                                    }
-                                ) {
-                                    Text("Delete")
-                                }
+                            close()
+                            dispatchIO {
+                                entryDao.delete(entry)
+                                viewModel.fetchTransactions()
                             }
-                        },
-                        modifier = Modifier.size(28.dp).offset(x = (-4).dp)
-                    ) {
-                        Icon(Icons.Default.Delete, contentDescription = null)
-                    }
-
-                    IconButton(
-                        onClick = {
-                            coroutineScope.launch {
-                                openEntrySheet(
-                                    entry,
-                                    viewModel
-                                )
-                            }
-                        },
-                        modifier = Modifier.size(28.dp).offset(x = (-4).dp)
-                    ) {
-                        Icon(Icons.Default.Edit, contentDescription = null)
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.weight(1f))
-
-            Column(
-                horizontalAlignment = Alignment.End,
-            ) {
-                LazyHorizontalGrid(
-                    rows = GridCells.Adaptive(18.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.height(90.dp)
-                ) {
-                    items(selectedCategories) { category ->
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.End
-                        ) {
-                            Surface(
-                                modifier = Modifier.size(12.dp),
-                                color = categories.find { it.name == category.name }?.color ?: Color.White,
-                                shape = RoundedCornerShape(3.dp)
-                            ) {}
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                category.name, style = MaterialTheme.typography.labelLarge.copy(
-                                    fontWeight = FontWeight.Normal
-                                ), modifier = Modifier, 
-                            )
                         }
+                    ) {
+                        Text("Delete")
                     }
-//                    item {
-//                        Text(
-//                            "Date ${dateFormat.format(entry.date)}", ,
-//                            style = MaterialTheme.typography.labelLarge.copy(
-//                                fontWeight = FontWeight.Normal
-//                            )
-//                        )
-//                    }
                 }
-            }
-        }
+            },
+            onEdit = {
+                coroutineScope.launch {
+                    openEntrySheet(
+                        entry,
+                        viewModel
+                    )
+                }
+            },
+        )
     }
 
     @OptIn(ExperimentalLayoutApi::class)

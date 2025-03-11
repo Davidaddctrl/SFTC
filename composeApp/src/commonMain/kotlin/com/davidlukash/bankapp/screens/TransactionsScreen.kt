@@ -71,10 +71,8 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                 initial = emptyList()
             )
         val coroutineScope = rememberCoroutineScope()
-        var items: List<Pair<
-                @Composable (() -> Unit)?, @Composable () -> Unit
-                >> = selectedCategories.map { category ->
-            Pair(
+        val items: MutableList<ItemPair> = selectedCategories.map { category ->
+            ItemPair(
                 {
                     Surface(
                         modifier = Modifier.size(12.dp),
@@ -92,9 +90,9 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                     )
                 }
             )
-        }
+        }.toMutableList()
 
-        items += Pair(
+        items += ItemPair(
             null,
             {
                 Text(
