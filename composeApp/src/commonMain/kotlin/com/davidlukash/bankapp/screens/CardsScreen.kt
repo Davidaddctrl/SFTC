@@ -12,12 +12,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.davidlukash.bankapp.*
-import com.davidlukash.bankapp.screens.Screens.calendarScreen
+import com.davidlukash.bankapp.screens.calendar.CalendarScreen
 import kotlinx.coroutines.runBlocking
 
-class CardsScreen : Screen("CardsScreen") {
+object CardsScreen : Screen("CardsScreen") {
     fun delete(bankCard: BankCard) {
         LocalAlertManager.openConfirmDismissDialog("Are you sure?", "Are you sure you want to delete this account?") {
+            var currentBankCard by remember { bankCardState }
             Button(
                 onClick = {
                     close()
@@ -86,8 +87,9 @@ class CardsScreen : Screen("CardsScreen") {
 
     @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
     @Composable
-    override fun buildUI() {
+    override fun MainContent() {
         val bankCards by remember { cardDao.getAll() }.collectAsState(listOf<BankCard>())
+        var currentBankCard by remember { bankCardState }
 
         Scaffold(modifier = Modifier.fillMaxSize(), topBar = {
             Column(
@@ -133,7 +135,7 @@ class CardsScreen : Screen("CardsScreen") {
                                 ) {
                                     Button(onClick = {
                                         currentBankCard = card
-                                        calendarScreen.navigateTo()
+                                        CalendarScreen.navigateTo()
                                     }) { Text("Open") }
                                 }
 

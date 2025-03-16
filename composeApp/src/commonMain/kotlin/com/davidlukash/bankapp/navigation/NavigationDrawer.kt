@@ -22,15 +22,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import bankappcompose.composeapp.generated.resources.*
 import com.davidlukash.bankapp.Screen
-import com.davidlukash.bankapp.currentScreen
+import com.davidlukash.bankapp.currentScreenState
 import com.davidlukash.bankapp.drawerState
-import com.davidlukash.bankapp.screens.Screens.calendarScreen
-import com.davidlukash.bankapp.screens.Screens.cardsScreen
-import com.davidlukash.bankapp.screens.Screens.licenseScreen
-import com.davidlukash.bankapp.screens.Screens.recurringScreen
-import com.davidlukash.bankapp.screens.Screens.settingsScreen
-import com.davidlukash.bankapp.screens.Screens.syncScreen
-import com.davidlukash.bankapp.screens.Screens.transactionsScreen
+import com.davidlukash.bankapp.screens.CardsScreen
+import com.davidlukash.bankapp.screens.LicenseScreen
+import com.davidlukash.bankapp.screens.RecurringScreen
+import com.davidlukash.bankapp.screens.SettingsScreen
+import com.davidlukash.bankapp.screens.SyncScreen
+import com.davidlukash.bankapp.screens.TransactionsScreen
+import com.davidlukash.bankapp.screens.calendar.CalendarScreen
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.vectorResource
@@ -44,7 +44,7 @@ import org.jetbrains.compose.resources.vectorResource
  */
 @Composable
 fun ShortNavigationDrawerItem(icon: @Composable () -> Unit, label: String, screen: Screen) {
-    var currentScreen by remember { currentScreen }
+    var currentScreen by remember { currentScreenState }
     val coroutineScope = rememberCoroutineScope()
     NavigationDrawerItem(
         icon = icon,
@@ -90,41 +90,41 @@ fun ShortNavigationDrawerItem(icon: DrawableResource, label: String, screen: Scr
 @Composable
 fun NavDrawer() {
     ModalDrawerSheet(Modifier.fillMaxHeight().padding(4.dp)) {
-        Text("Navigation", modifier = Modifier.padding(16.dp))
+        Text("Simple Finance - Take Control", modifier = Modifier.padding(16.dp))
         ShortNavigationDrawerItem(
             icon = Icons.Default.Person,
             label = "Accounts",
-            screen = cardsScreen
+            screen = CardsScreen
         )
         ShortNavigationDrawerItem(
             icon = Icons.Default.DateRange,
             label = "Calendar",
-            screen = calendarScreen
+            screen = CalendarScreen
         )
         ShortNavigationDrawerItem(
             icon = Res.drawable.payments,
             label = "Transactions",
-            screen = transactionsScreen
+            screen = TransactionsScreen
         )
         ShortNavigationDrawerItem(
             icon = Res.drawable.repeat,
             label = "Repeating Transactions",
-            screen = recurringScreen
+            screen = RecurringScreen
         )
         ShortNavigationDrawerItem(
             icon = Res.drawable.sync,
             label = "Sync",
-            screen = syncScreen
+            screen = SyncScreen
         )
         ShortNavigationDrawerItem(
             icon = Icons.Default.Settings,
             label = "Settings",
-            screen = settingsScreen
+            screen = SettingsScreen
         )
         ShortNavigationDrawerItem(
             icon = Res.drawable.description,
             label = "Licenses",
-            screen = licenseScreen
+            screen = LicenseScreen
         )
     }
 }

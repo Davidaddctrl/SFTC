@@ -110,6 +110,4 @@ open class AlertManager {
         var content by remember { contentState }
         if (open) content()
     }
-
-    companion object : AlertManager()
 }

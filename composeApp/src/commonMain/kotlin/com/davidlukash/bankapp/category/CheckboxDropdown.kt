@@ -17,21 +17,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import bankappcompose.composeapp.generated.resources.Res
 import bankappcompose.composeapp.generated.resources.category
-import com.davidlukash.bankapp.AlertManager
-import com.davidlukash.bankapp.Theme
+import com.davidlukash.bankapp.GlobalAlertManager
 import com.davidlukash.bankapp.categoryDao
 import com.davidlukash.bankapp.database.Category
-import com.davidlukash.bankapp.database.RecurringTransaction
 import com.davidlukash.bankapp.database.SelectedCategory
-import com.davidlukash.bankapp.database.entry.Entry
+import com.davidlukash.bankapp.database.entry.Transaction
 import com.davidlukash.bankapp.dispatchIO
-import com.davidlukash.bankapp.screens.Screens.transactionsScreen
+import com.davidlukash.bankapp.screens.TransactionsScreen
 import com.davidlukash.bankapp.selectedCategoryDao
-import com.davidlukash.bankapp.selectedRecurringCategoryDao
 import org.jetbrains.compose.resources.vectorResource
 
 fun addCategoryDialog(onChange: () -> Unit) {
-    AlertManager.Companion.show {
+    GlobalAlertManager.show {
         val categories by remember { categoryDao.getAll() }.collectAsState(initial = emptyList())
         var categoryName by remember { mutableStateOf("") }
         AlertDialog(onDismissRequest = { close() }, confirmButton = {
@@ -80,7 +77,7 @@ fun addCategoryDialog(onChange: () -> Unit) {
 }
 
 fun changeColorDialog(color: Color, name: String, setColor: (Color) -> Unit) {
-    AlertManager.Companion.show {
+    GlobalAlertManager.show {
         var selectedColor by remember { mutableStateOf(color) }
         AlertDialog(
             onDismissRequest = {
@@ -126,7 +123,7 @@ fun changeColorDialog(color: Color, name: String, setColor: (Color) -> Unit) {
 }
 
 fun confirmDeleteDialog(name: String, onChange: () -> Unit = {}) {
-    AlertManager.Companion.show {
+    GlobalAlertManager.show {
         AlertDialog(
             onDismissRequest = {
                 close()
@@ -137,7 +134,7 @@ fun confirmDeleteDialog(name: String, onChange: () -> Unit = {}) {
                         dispatchIO {
                             categoryDao.deleteByName(name)
                             onChange.invoke()
-                            transactionsScreen.categoryOptions = transactionsScreen.categoryOptions.filter { it.name != name }.toSet()
+                            TransactionsScreen.categoryOptions = TransactionsScreen.categoryOptions.filter { it.name != name }.toSet()
                         }
                         close()
                     }
@@ -161,10 +158,10 @@ fun confirmDeleteDialog(name: String, onChange: () -> Unit = {}) {
 }
 
 @Composable
-fun CategoryCheckboxItem(entry: Entry, name: String, colorState: MutableState<Color>, onChange: () -> Unit) {
+fun CategoryCheckboxItem(transaction: Transaction, name: String, colorState: MutableState<Color>, onChange: () -> Unit) {
     var color by remember { colorState }
     val selectedCategories by remember {
-        selectedCategoryDao.getByEntryUUID(entry.id)
+        selectedCategoryDao.getByEntryUUID(transaction.id)
     }.collectAsState(initial = emptyList())
     DropdownMenuItem(
         leadingIcon = {
@@ -175,7 +172,7 @@ fun CategoryCheckboxItem(entry: Entry, name: String, colorState: MutableState<Co
                         if (!selectedCategories.any { it.name == name }) {
                             val selectedCategory = SelectedCategory(
                                 name = name,
-                                entry_uuid = entry.id
+                                entry_uuid = transaction.id
                             )
                             dispatchIO {
                                 selectedCategoryDao.insert(
@@ -229,7 +226,7 @@ fun CategoryCheckboxItem(entry: Entry, name: String, colorState: MutableState<Co
                     selectedCategoryDao.insert(
                         SelectedCategory(
                             name = name,
-                            entry_uuid = entry.id
+                            entry_uuid = transaction.id
                         )
                     )
                 } else {

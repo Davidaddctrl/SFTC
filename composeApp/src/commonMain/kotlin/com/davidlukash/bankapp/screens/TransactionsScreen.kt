@@ -29,8 +29,8 @@ import com.davidlukash.bankapp.*
 import com.davidlukash.bankapp.category.RawCategoryDropdown
 import com.davidlukash.bankapp.database.Category
 import com.davidlukash.bankapp.database.SelectedCategory
-import com.davidlukash.bankapp.database.entry.Entry
 import com.davidlukash.bankapp.database.entry.EntryType
+import com.davidlukash.bankapp.database.entry.Transaction
 import com.davidlukash.bankapp.datepicker.DatePickerField
 import com.davidlukash.bankapp.order.OrderOption
 import com.davidlukash.bankapp.order.SortOption
@@ -42,12 +42,10 @@ import org.jetbrains.compose.resources.vectorResource
 import java.util.*
 import kotlin.math.pow
 
-class TransactionsScreen() : Screen("TransactionsScreen") {
-    object LocalSheetManager : SheetManager()
-
-    val dataState = mutableStateOf(listOf<Entry>())
+object TransactionsScreen : Screen("TransactionsScreen") {
+    val dataState = mutableStateOf(listOf<Transaction>())
     var data by dataState
-    val filteredDataState = mutableStateOf(listOf<Entry>())
+    val filteredDataState = mutableStateOf(listOf<Transaction>())
     var filteredData by filteredDataState
     val sortOptionState = mutableStateOf(SortOption.NONE)
     var sortOption by sortOptionState
@@ -61,11 +59,11 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
 
     @OptIn(ExperimentalLayoutApi::class)
     @Composable
-    fun FinanceListItem(entry: Entry) {
+    fun FinanceListItem(transaction: Transaction) {
         val categories by remember { categoryDao.getAll() }.collectAsState(initial = emptyList())
         val selectedCategories by remember {
             selectedCategoryDao
-                .getByEntryUUID(entry.id)
+                .getByEntryUUID(transaction.id)
         }
             .collectAsState(
                 initial = emptyList()
@@ -96,7 +94,7 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
             null,
             {
                 Text(
-                    "Date ${dateFormat.format(entry.date)}",
+                    "Date ${dateFormat.format(transaction.date)}",
                     style = MaterialTheme.typography.labelLarge.copy(
                         fontWeight = FontWeight.Normal
                     )
@@ -105,9 +103,9 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
         )
 
         TransactionItem(
-            entry.description,
-            entry.money,
-            entry.type,
+            transaction.description,
+            transaction.money,
+            transaction.type,
             itemsList = items,
             hasDelete = true,
             onDelete = {
@@ -120,9 +118,9 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                             close()
                             dispatchIO {
                                 dataScan(
-                                    entries = data.filter { it != entry }.toMutableList()
+                                    entries = data.filter { it != transaction }.toMutableList()
                                 )
-                                entryDao.delete(entry)
+                                entryDao.delete(transaction)
                             }
                         }
                     ) {
@@ -133,7 +131,7 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
             onEdit = {
                 coroutineScope.launch {
                     openEntrySheet(
-                        entry,
+                        transaction,
                     )
                 }
             },
@@ -302,11 +300,22 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
 
     @OptIn(ExperimentalLayoutApi::class)
     @Composable
-    fun MainContent() {
+    override fun MainContent() {
+        var bankCard by remember { bankCardState }
+
+        if (bankCard == null) {
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text("No Account Opened")
+            }
+            return
+        }
         var filteredData by remember { filteredDataState }
         val lazyState = rememberLazyListState()
         val coroutineScope = rememberCoroutineScope()
-        var bankCard by remember { bankCardState }
         var categoryOptions by remember { categoryOptionsState }
         var sortOption by remember { sortOptionState }
         var orderOption by remember { orderOptionState }
@@ -319,7 +328,7 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                         }
                     },
                     text = { Text("Add Transaction") },
-                    icon = { Icon(Icons.Default.Add, contentDescription = "Add Entry") })
+                    icon = { Icon(Icons.Default.Add, contentDescription = "Add Transaction") })
             },
             topBar = {
                 Column(
@@ -414,12 +423,12 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                         val entry = filteredData[index]
                         entry.id.toString()
                     }) { index ->
-                        var entry: Entry? = filteredData[index]
-                        if (entry == null) {
+                        var transaction: Transaction? = filteredData[index]
+                        if (transaction == null) {
                             return@items
                         }
                         ListItem {
-                            FinanceListItem(entry)
+                            FinanceListItem(transaction)
                         }
                         Spacer(modifier = Modifier.height(16.dp))
                     }
@@ -446,28 +455,7 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
     }
 
     @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
-    @Composable
-    override fun buildUI() {
-        var bankCard by remember { bankCardState }
-
-        if (bankCard == null) {
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Text("No Account Opened")
-            }
-            return
-        }
-
-        LocalSheetManager {
-            MainContent()
-        }
-    }
-
-    @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
-    suspend fun openEntrySheet(existingTransaction: Entry? = null) {
+    suspend fun openEntrySheet(existingTransaction: Transaction? = null) {
         LocalSheetManager.show {
             val transaction by rememberUpdatedState(existingTransaction)
             val coroutineScope = rememberCoroutineScope()
@@ -481,6 +469,7 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
             }
             val selectedCategoriesState: MutableState<List<Category>> = remember { mutableStateOf(listOf()) }
             var selectedCategories: List<Category> by remember { selectedCategoriesState }
+            var currentBankCard by remember { bankCardState }
             Scaffold(
                 topBar = {
                     Text(
@@ -508,7 +497,7 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                             onClick = {
                                 LocalSheetManager.hide(coroutineScope)
                                 dispatchIO {
-                                    val entry = Entry(
+                                    val entry = Transaction(
                                         money = moneyText.toDouble(),
                                         description = descriptionText,
                                         type = type,
@@ -602,12 +591,12 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
     }
 
     fun dataScan(
-        entriesFunc: suspend () -> MutableList<Entry> = {
-            entryDao.getByCardName(currentBankCard!!.name).toMutableList()
+        entriesFunc: suspend () -> MutableList<Transaction> = {
+            entryDao.getByCardName(bankCardState.value!!.name).toMutableList()
         },
         after: suspend () -> Unit = {},
     ) {
-        if (currentBankCard == null) {
+        if (bankCardState.value == null) {
             return
         }
         dispatchIO {
@@ -652,9 +641,9 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
                 categoryNumberMap[category.name] = 2f.pow(index.toFloat()).toInt()
             }
 
-            fun findCategories(entry: Entry): List<Category> {
+            fun findCategories(transaction: Transaction): List<Category> {
                 val categories =
-                    allSelectedCategories.filter { it.entry_uuid == entry.id }.mapNotNull { selectedCategory ->
+                    allSelectedCategories.filter { it.entry_uuid == transaction.id }.mapNotNull { selectedCategory ->
                         allCategories.find { it.name == selectedCategory.name }
                     }
                 return categories
@@ -706,7 +695,7 @@ class TransactionsScreen() : Screen("TransactionsScreen") {
         }
     }
 
-    fun dataScan(entries: MutableList<Entry>, after: suspend () -> Unit = {}) {
+    fun dataScan(entries: MutableList<Transaction>, after: suspend () -> Unit = {}) {
         dataScan(entriesFunc = { entries }, after = after)
     }
 

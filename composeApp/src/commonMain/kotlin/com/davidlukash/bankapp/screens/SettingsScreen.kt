@@ -18,9 +18,9 @@ import com.davidlukash.bankapp.database.Settings
 import com.davidlukash.bankapp.dispatchIO
 import com.davidlukash.bankapp.settingsDao
 
-class SettingsScreen : Screen("SettingsScreen") {
+object SettingsScreen : Screen("SettingsScreen") {
     @Composable
-    override fun buildUI() {
+    override fun MainContent() {
         Scaffold(
             topBar = {
                 Column(

@@ -12,11 +12,11 @@ import com.davidlukash.bankapp.database.dao.RecurringTransactionDao
 import com.davidlukash.bankapp.database.dao.SelectedCategoryDao
 import com.davidlukash.bankapp.database.dao.SelectedRecurringCategoryDao
 import com.davidlukash.bankapp.database.dao.SettingsDao
-import com.davidlukash.bankapp.database.entry.Entry
+import com.davidlukash.bankapp.database.entry.Transaction
 
 @Database(entities = [
     BankCard::class,
-    Entry::class,
+    Transaction::class,
     SelectedCategory::class,
     Category::class,
     Settings::class,

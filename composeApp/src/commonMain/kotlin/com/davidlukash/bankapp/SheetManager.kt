@@ -36,8 +36,10 @@ open class SheetManager {
 
     @OptIn(ExperimentalMaterial3Api::class)
     suspend fun hide() {
-        sheetState.bottomSheetState.hide()
-        sheetContent = {}
+        if (::sheetState.isInitialized) {
+            sheetState.bottomSheetState.hide()
+            sheetContent = {}
+        }
     }
 
     @OptIn(ExperimentalMaterial3Api::class)

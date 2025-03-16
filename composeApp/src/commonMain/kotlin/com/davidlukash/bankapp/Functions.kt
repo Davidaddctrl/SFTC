@@ -16,7 +16,7 @@ import com.davidlukash.bankapp.database.migrations.Migration6To7
 import com.davidlukash.bankapp.database.migrations.Migration7To8
 import com.davidlukash.bankapp.database.migrations.Migration8To9
 import com.davidlukash.bankapp.database.migrations.Migration9To10
-import com.davidlukash.bankapp.screens.Screens.syncScreen
+import com.davidlukash.bankapp.screens.SyncScreen
 import com.davidlukash.bankapp.screens.SyncScreen.SyncType
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
@@ -86,10 +86,10 @@ fun getRandomAvailablePort(): Int {
 expect fun getLicense(type: License): String
 
 fun startServer() {
-    var code: String by (syncScreen.codeState)
-    var port: Int by (syncScreen.portState)
-    var serverSyncOption: SyncType by (syncScreen.serverSyncOption)
-    AlertManager.openBasicMessageDialog(
+    var code: String by (SyncScreen.codeState)
+    var port: Int by (SyncScreen.portState)
+    var serverSyncOption: SyncType by (SyncScreen.serverSyncOption)
+    GlobalAlertManager.openBasicMessageDialog(
         "Please Wait",
         "Please Wait Starting Server",
         hasDismiss = false,
@@ -98,7 +98,7 @@ fun startServer() {
     port = getRandomAvailablePort()
     code = IntRange(0, 3).map { Random.nextInt(0, 9) }.joinToString("")
 
-    server = embeddedServer(CIO, port = syncScreen.portState.value, host = "0.0.0.0") {
+    server = embeddedServer(CIO, port = SyncScreen.portState.value, host = "0.0.0.0") {
         install(ContentNegotiation) {
             json(Json {
                 prettyPrint = false
@@ -121,7 +121,7 @@ fun startServer() {
                     return@get
                 }
                 val jsonDatabase = JSONDatabase.create()
-                AlertManager.openBasicMessageDialog(
+                GlobalAlertManager.openBasicMessageDialog(
                     "Synced",
                     "Sync Successful",
                     hasDismiss = true,
@@ -139,7 +139,7 @@ fun startServer() {
                 }
                 val jsonDatabase = call.receive(JSONDatabase::class)
                 jsonDatabase.load()
-                AlertManager.openBasicMessageDialog(
+                GlobalAlertManager.openBasicMessageDialog(
                     "Synced",
                     "Sync Successful",
                     hasDismiss = true,
@@ -150,7 +150,7 @@ fun startServer() {
     }
 
     server?.start(wait = false)
-    AlertManager.close()
+    GlobalAlertManager.close()
 }
 
 fun stopServer() {

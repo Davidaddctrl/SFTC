@@ -34,11 +34,11 @@ import com.davidlukash.bankapp.Screen
 import com.davidlukash.bankapp.getLicense
 
 
-class LicenseScreen : Screen("LicenseScreen") {
+object LicenseScreen : Screen("LicenseScreen") {
     val licenses: MutableMap<String, String> = mutableMapOf()
     @OptIn(ExperimentalLayoutApi::class)
     @Composable
-    override fun buildUI() {
+    override fun MainContent() {
         Scaffold(
             topBar = {
                 Column(

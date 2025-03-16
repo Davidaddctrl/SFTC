@@ -24,6 +24,7 @@ fun DatePickerDialog(
                 val instant = Instant.fromEpochMilliseconds(millis)
                 onDateSelected(instant.toLocalDateTime(TimeZone.currentSystemDefault()).date)
             }
+            onDismiss()
         }) {
             Text("OK")
         }

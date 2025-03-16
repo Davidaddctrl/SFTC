@@ -1,6 +1,5 @@
 package com.davidlukash.bankapp
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
@@ -19,8 +18,13 @@ import com.davidlukash.bankapp.experimental.CurrentExperiment
 import com.davidlukash.bankapp.experimental.PieChartExperiment
 import com.davidlukash.bankapp.experimental.pieChartInit
 import com.davidlukash.bankapp.navigation.NavDrawer
-import com.davidlukash.bankapp.screens.Screens.cardsScreen
-import com.davidlukash.bankapp.screens.Screens.screens
+import com.davidlukash.bankapp.screens.CardsScreen
+import com.davidlukash.bankapp.screens.LicenseScreen
+import com.davidlukash.bankapp.screens.RecurringScreen
+import com.davidlukash.bankapp.screens.SettingsScreen
+import com.davidlukash.bankapp.screens.SyncScreen
+import com.davidlukash.bankapp.screens.TransactionsScreen
+import com.davidlukash.bankapp.screens.calendar.CalendarScreen
 import io.ktor.client.*
 import io.ktor.client.engine.cio.*
 import io.ktor.client.plugins.contentnegotiation.*
@@ -36,7 +40,6 @@ import java.math.BigDecimal
 
 val db = getDatabase()
 val bankCardState: MutableState<BankCard?> = mutableStateOf(null)
-var currentBankCard: BankCard? by bankCardState
 
 /**
  * Runs the given suspend function on the IO dispatcher.
@@ -71,6 +74,15 @@ val settingsDao = db.settingsDao()
 val recurringTransactionDao = db.recurringTransactionDao()
 val selectedRecurringCategoryDao = db.selectedRecurringCategoryDao()
 val recurringOverrideDao = db.recurringOverrideDao()
+val screens = listOf(
+    CalendarScreen,
+    CardsScreen,
+    LicenseScreen,
+    RecurringScreen,
+    SettingsScreen,
+    SyncScreen,
+    TransactionsScreen
+)
 
 
 fun init() {
@@ -88,7 +100,7 @@ val client = HttpClient(CIO) {
         })
     }
 }
-val currentScreen = mutableStateOf<Screen>(cardsScreen)
+val currentScreenState = mutableStateOf<Screen>(CardsScreen)
 
 //val Color.light: Boolean
 //    get() {
@@ -104,11 +116,9 @@ val currentScreen = mutableStateOf<Screen>(cardsScreen)
 //    }
 
 fun NavGraphBuilder.registerScreen(screen: Screen) {
-    var currentScreen by currentScreen
     composable(screen.route) {
-        currentScreen.DisplayAlertManager()
-        currentScreen = screen
-        screen.buildUI()
+        currentScreenState.value = screen
+        screen.Display()
     }
 }
 
@@ -137,7 +147,7 @@ val drawerState = mutableStateOf(
 @Composable
 fun App() {
     Theme {
-        AlertManager.Display()
+        GlobalAlertManager.Display()
         LaunchedEffect(Unit) {
             dispatchIO {
                 if (settingsDao.getObject() == null)
@@ -147,18 +157,18 @@ fun App() {
             }
         }
         navController = rememberNavController()
-        var isLargeScreen by remember { mutableStateOf(true) }
         var drawerState by remember { drawerState }
         val coroutineScope = rememberCoroutineScope()
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            //Calculations for the Nav Rail
-//            isLargeScreen = maxWidth > 800.dp
+        var currentScreen by remember { currentScreenState }
+        LaunchedEffect(currentScreen) {
+            coroutineScope.launch {
+                currentScreen.clearManagers()
+            }
         }
-        var currentScreen by remember { currentScreen }
         ModalNavigationDrawer(
             drawerState = drawerState,
             drawerContent = {
-                if (isLargeScreen && currentExperiment == CurrentExperiment.NONE)
+                if (currentExperiment == CurrentExperiment.NONE)
                     NavDrawer()
             }
         ) {
@@ -186,9 +196,6 @@ fun App() {
 
                             CurrentExperiment.NONE -> {}
                         }
-//                    AnimatedVisibility(visible = isLargeScreen) {
-//                        NavDrawer()
-//                    }
                         NavHost(
                             navController = navController,
                             startDestination = currentScreen.route

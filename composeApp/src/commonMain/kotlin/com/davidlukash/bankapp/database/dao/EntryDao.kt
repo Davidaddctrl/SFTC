@@ -2,23 +2,23 @@ package com.davidlukash.bankapp.database.dao
 
 import androidx.room.Dao
 import androidx.room.Query
-import com.davidlukash.bankapp.database.entry.Entry
+import com.davidlukash.bankapp.database.entry.Transaction
 import kotlinx.datetime.LocalDate
 
 
 @Dao
-interface EntryDao : BaseDao<Entry> {
+interface EntryDao : BaseDao<Transaction> {
     @Query("SELECT * from entries WHERE card_name = :cardName")
-    suspend fun getByCardName(cardName: String): List<Entry>
+    suspend fun getByCardName(cardName: String): List<Transaction>
 
     @Query("SELECT * from entries WHERE card_name = :cardName and date = :date")
-    suspend fun getByCardNameAndDate(cardName: String, date: LocalDate): List<Entry>
+    suspend fun getByCardNameAndDate(cardName: String, date: LocalDate): List<Transaction>
 
     @Query("SELECT * FROM entries WHERE date < :endDate and card_name = :cardName")
-    suspend fun getBeforeDateByCardName(cardName: String, endDate: LocalDate): List<Entry>
+    suspend fun getBeforeDateByCardName(cardName: String, endDate: LocalDate): List<Transaction>
 
     @Query("SELECT * FROM entries")
-    suspend fun getAll(): List<Entry>
+    suspend fun getAll(): List<Transaction>
 
     @Query("DELETE FROM entries")
     suspend fun deleteAll()

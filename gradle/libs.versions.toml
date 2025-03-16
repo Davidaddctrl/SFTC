@@ -8,6 +8,8 @@ androidx-lifecycle = "2.8.4"
 coilCompose = "2.7.0"
 compose-multiplatform = "1.7.0"
 composeCharts = "0.1.2"
+hiltAndroid = "2.51.1"
+hiltAndroidCompiler = "2.51.1"
 kotlin = "2.0.21"
 kotlinx-coroutines = "1.10.1"
 kotlinxDatetime = "0.6.1"
@@ -30,6 +32,8 @@ androidx-room-compiler-v270alpha01 = { module = "androidx.room:room-compiler", v
 androidx-sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled" }
 coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coilCompose" }
 compose-charts = { module = "io.github.ehsannarmani:compose-charts", version.ref = "composeCharts" }
+hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hiltAndroid" }
+hilt-android-compiler = { module = "com.google.dagger:hilt-android-compiler", version.ref = "hiltAndroidCompiler" }
 kotlinx-coroutines-swing = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-swing", version.ref = "kotlinx-coroutines" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinxDatetime" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version = "1.8.0" }

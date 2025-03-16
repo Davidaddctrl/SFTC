@@ -17,7 +17,7 @@ import java.util.UUID
     childColumns = ["card_name"],
     onDelete = ForeignKey.CASCADE
 )])
-data class Entry(
+data class Transaction(
     var money: Double,
     var description: String,
     var type: EntryType,

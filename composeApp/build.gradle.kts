@@ -120,10 +120,9 @@ android {
 }
 
 dependencies {
-debugImplementation(libs.androidx.ui.tooling)
+    debugImplementation(libs.androidx.ui.tooling)
     //    implementation(libs.androidx.ui.android)
 //    implementation(libs.androidx.room.runtime)
-//    debugImplementation(compose.uiTooling)
 
     ksp(libs.androidx.room.compiler.v270alpha01)
 }
@@ -142,7 +141,8 @@ compose.desktop {
             packageName = "Simple Finance - Take Control"
             packageVersion = "0.2.1"
             windows {
-                iconFile = File("D:\\IdeaProjects\\BankAppCompose\\composeApp\\src\\commonMain\\composeResources\\drawable\\ic_launcher_foreground.ico")
+                iconFile =
+                    File("D:\\IdeaProjects\\BankAppCompose\\composeApp\\src\\commonMain\\composeResources\\drawable\\ic_launcher_foreground.ico")
                 menu = true
                 menuGroup = "Simple Finance - Take Control"
                 shortcut = true

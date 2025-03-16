@@ -23,7 +23,7 @@ import io.ktor.http.*
 import io.ktor.util.reflect.*
 import java.net.InetAddress
 
-class SyncScreen : Screen("SyncScreen") {
+object SyncScreen : Screen("SyncScreen") {
     val serverStartedState = mutableStateOf(false)
     var serverAddressText = mutableStateOf("N/A at this moment")
     val portState = mutableStateOf(0)
@@ -256,7 +256,7 @@ class SyncScreen : Screen("SyncScreen") {
 
     @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
     @Composable
-    override fun buildUI() {
+    override fun MainContent() {
         var serverAddressText: String by remember { this@SyncScreen.serverAddressText }
         var serverExpanded by remember { mutableStateOf(false) }
         var clientExpanded by remember { mutableStateOf(false) }

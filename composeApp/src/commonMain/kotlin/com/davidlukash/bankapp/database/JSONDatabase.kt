@@ -4,7 +4,7 @@ import com.davidlukash.bankapp.BankCard
 import com.davidlukash.bankapp.bankCardState
 import com.davidlukash.bankapp.cardDao
 import com.davidlukash.bankapp.categoryDao
-import com.davidlukash.bankapp.database.entry.Entry
+import com.davidlukash.bankapp.database.entry.Transaction
 import com.davidlukash.bankapp.entryDao
 import com.davidlukash.bankapp.recurringOverrideDao
 import com.davidlukash.bankapp.recurringTransactionDao
@@ -15,7 +15,7 @@ import kotlin.collections.contains
 
 @Serializable
 data class JSONDatabase(
-    val entries: List<Entry> = listOf(),
+    val entries: List<Transaction> = listOf(),
     val cards: List<BankCard> = listOf(),
     val categories: List<Category> = listOf(),
     val selectedCategories: List<SelectedCategory> = listOf(),

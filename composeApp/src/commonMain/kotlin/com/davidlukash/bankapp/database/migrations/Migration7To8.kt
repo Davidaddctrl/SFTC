@@ -150,7 +150,7 @@ object Migration7To8 : Migration(7, 8) {
         connection.execSQL("ALTER TABLE selected_recurring_categories_new RENAME TO selected_recurring_categories")
 
 
-        // Entry
+        // Transaction
         connection.execSQL(
             """
             CREATE TABLE IF NOT EXISTS entries_new (

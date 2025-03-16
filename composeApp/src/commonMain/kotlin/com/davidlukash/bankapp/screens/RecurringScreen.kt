@@ -41,9 +41,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import java.util.*
 
-class RecurringScreen : Screen("RecurringScreen") {
-    object LocalSheetManager : SheetManager()
-
+object RecurringScreen : Screen("RecurringScreen") {
     @OptIn(ExperimentalLayoutApi::class)
     @Composable
     fun RecurringTransactionItem(transaction: RecurringTransaction) {
@@ -480,8 +478,19 @@ class RecurringScreen : Screen("RecurringScreen") {
 
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
-    fun MainContent() {
+    override fun MainContent() {
         var bankCard by remember { bankCardState }
+
+        if (bankCard == null) {
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text("No Account Opened")
+            }
+            return
+        }
 
         val recurringTransactions by remember { recurringTransactionDao.getByCardName(bankCard!!.name) }.collectAsState(
             emptyList()
@@ -540,26 +549,6 @@ class RecurringScreen : Screen("RecurringScreen") {
                         }
                 }
             }
-        }
-    }
-
-    @Composable
-    override fun buildUI() {
-        var bankCard by remember { bankCardState }
-
-        if (bankCard == null) {
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Text("No Account Opened")
-            }
-            return
-        }
-
-        LocalSheetManager {
-            MainContent()
         }
     }
 }
