@@ -3,12 +3,19 @@ package com.davidlukash.bankapp.screens
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.davidlukash.bankapp.*
@@ -47,6 +54,7 @@ object CardsScreen : Screen("CardsScreen") {
     fun openCardDialog() {
         LocalAlertManager.show {
             var cardName by remember { mutableStateOf("") }
+            val createFocusRequester = remember { FocusRequester() }
             AlertDialog(onDismissRequest = { close() }, confirmButton = {
                 Button(onClick = {
                     if (add(cardName)) {
@@ -56,7 +64,7 @@ object CardsScreen : Screen("CardsScreen") {
                         close()
                     }
                     cardName = ""
-                }) {
+                }, modifier = Modifier.focusRequester(createFocusRequester)) {
                     Text("Create")
                 }
             }, dismissButton = {
@@ -72,7 +80,16 @@ object CardsScreen : Screen("CardsScreen") {
                     value = cardName,
                     onValueChange = { cardName = it.replace("\n", "").replace("\r", "") },
                     singleLine = true,
-                    label = { Text("Account Name") })
+                    label = { Text("Account Name") },
+                    keyboardOptions = KeyboardOptions.Default.copy(
+                        imeAction = ImeAction.Done
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            createFocusRequester.requestFocus()
+                        }
+                    )
+                )
             })
         }
     }
@@ -107,8 +124,8 @@ object CardsScreen : Screen("CardsScreen") {
         }, floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = {
-                openCardDialog()
-            }, icon = { Icon(Icons.Default.Add, contentDescription = "Add Account") },
+                    openCardDialog()
+                }, icon = { Icon(Icons.Default.Add, contentDescription = "Add Account") },
                 text = { Text("Add Account") })
         }) { innerPadding ->
             LazyColumn(

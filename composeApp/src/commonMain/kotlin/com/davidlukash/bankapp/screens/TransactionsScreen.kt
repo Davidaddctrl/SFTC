@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -18,8 +19,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -206,6 +211,7 @@ object TransactionsScreen : Screen("TransactionsScreen") {
             val orderOptionState = remember { mutableStateOf(orderOption) }
             val categoryOptionsState = remember { mutableStateOf(categoryOptions) }
             val coroutineScope = rememberCoroutineScope()
+            val keyboardController = LocalSoftwareKeyboardController.current
 
             Scaffold(
                 topBar = {
@@ -271,22 +277,30 @@ object TransactionsScreen : Screen("TransactionsScreen") {
                             unfocusedIndicatorColor = Color.Transparent,
                             disabledIndicatorColor = Color.Transparent,
                         ),
+                        keyboardOptions = KeyboardOptions.Default.copy(
+                            imeAction = ImeAction.Done
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onDone = {
+                                keyboardController?.hide() // Hide keyboard
+                            }
+                        )
                     )
                     Spacer(modifier = Modifier.height(16.dp))
-                    FlowRow(
+                    Column(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+                        horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         FlowRow(
-                            modifier = Modifier.fillMaxWidth().weight(1f),
+                            modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
                             verticalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
                             SortMenu(sortOptionState, orderOptionState)
                         }
                         FlowRow(
-                            modifier = Modifier.fillMaxWidth().weight(1f),
+                            modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
                             verticalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
@@ -470,6 +484,7 @@ object TransactionsScreen : Screen("TransactionsScreen") {
             val selectedCategoriesState: MutableState<List<Category>> = remember { mutableStateOf(listOf()) }
             var selectedCategories: List<Category> by remember { selectedCategoriesState }
             var currentBankCard by remember { bankCardState }
+            val focusManager = LocalFocusManager.current
             Scaffold(
                 topBar = {
                     Text(
@@ -558,8 +573,14 @@ object TransactionsScreen : Screen("TransactionsScreen") {
                         value = moneyText, onValueChange = { oldInput ->
                             moneyText = moneyField(oldInput, moneyText).second
                         }, label = { Text("Money") }, keyboardOptions = KeyboardOptions.Default.copy(
-                            keyboardType = KeyboardType.Decimal
-                        ), leadingIcon = { Text("£") }, singleLine = true
+                            keyboardType = KeyboardType.Decimal,
+                            imeAction = ImeAction.Next
+                        ), leadingIcon = { Text("£") }, singleLine = true,
+                        keyboardActions = KeyboardActions(
+                            onNext = {
+                                focusManager.moveFocus(FocusDirection.Next)
+                            }
+                        )
                     )
 
                     DropdownSelection(
@@ -574,7 +595,14 @@ object TransactionsScreen : Screen("TransactionsScreen") {
                         value = descriptionText, label = { Text("Description") }, onValueChange = { value ->
                             descriptionText = value
                         },
-                        singleLine = true
+                        singleLine = true, keyboardOptions = KeyboardOptions.Default.copy(
+                            imeAction = ImeAction.Next
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onNext = {
+                                focusManager.moveFocus(FocusDirection.Next)
+                            }
+                        )
                     )
 
                     DatePickerField(

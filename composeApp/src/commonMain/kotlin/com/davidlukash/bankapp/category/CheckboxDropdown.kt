@@ -4,6 +4,8 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
@@ -14,23 +16,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import bankappcompose.composeapp.generated.resources.Res
 import bankappcompose.composeapp.generated.resources.category
 import com.davidlukash.bankapp.GlobalAlertManager
 import com.davidlukash.bankapp.categoryDao
 import com.davidlukash.bankapp.database.Category
-import com.davidlukash.bankapp.database.SelectedCategory
-import com.davidlukash.bankapp.database.entry.Transaction
 import com.davidlukash.bankapp.dispatchIO
 import com.davidlukash.bankapp.screens.TransactionsScreen
-import com.davidlukash.bankapp.selectedCategoryDao
 import org.jetbrains.compose.resources.vectorResource
 
 fun addCategoryDialog(onChange: () -> Unit) {
     GlobalAlertManager.show {
         val categories by remember { categoryDao.getAll() }.collectAsState(initial = emptyList())
         var categoryName by remember { mutableStateOf("") }
+        val createDialogRequester = remember { FocusRequester() }
         AlertDialog(onDismissRequest = { close() }, confirmButton = {
             Button(onClick = {
                 if (categories.any { it.name == categoryName }) {
@@ -55,7 +56,7 @@ fun addCategoryDialog(onChange: () -> Unit) {
                     onChange.invoke()
                     close()
                 }
-            }) {
+            }, modifier = Modifier.focusRequester(createDialogRequester)) {
                 Text("Add")
             }
         }, dismissButton = {
@@ -71,7 +72,16 @@ fun addCategoryDialog(onChange: () -> Unit) {
                 value = categoryName,
                 onValueChange = { categoryName = it.replace("\n", "").replace("\r", "") },
                 singleLine = true,
-                label = { Text("Category Name") })
+                label = { Text("Category Name") },
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        createDialogRequester.requestFocus()
+                    }
+                ),
+                keyboardOptions = KeyboardOptions.Default.copy(
+                    imeAction = ImeAction.Done
+                )
+            )
         })
     }
 }
@@ -134,7 +144,8 @@ fun confirmDeleteDialog(name: String, onChange: () -> Unit = {}) {
                         dispatchIO {
                             categoryDao.deleteByName(name)
                             onChange.invoke()
-                            TransactionsScreen.categoryOptions = TransactionsScreen.categoryOptions.filter { it.name != name }.toSet()
+                            TransactionsScreen.categoryOptions =
+                                TransactionsScreen.categoryOptions.filter { it.name != name }.toSet()
                         }
                         close()
                     }
@@ -157,86 +168,6 @@ fun confirmDeleteDialog(name: String, onChange: () -> Unit = {}) {
     }
 }
 
-@Composable
-fun CategoryCheckboxItem(transaction: Transaction, name: String, colorState: MutableState<Color>, onChange: () -> Unit) {
-    var color by remember { colorState }
-    val selectedCategories by remember {
-        selectedCategoryDao.getByEntryUUID(transaction.id)
-    }.collectAsState(initial = emptyList())
-    DropdownMenuItem(
-        leadingIcon = {
-            Checkbox(
-                checked = selectedCategories.any { it.name == name },
-                onCheckedChange = { isChecked ->
-                    if (isChecked) {
-                        if (!selectedCategories.any { it.name == name }) {
-                            val selectedCategory = SelectedCategory(
-                                name = name,
-                                entry_uuid = transaction.id
-                            )
-                            dispatchIO {
-                                selectedCategoryDao.insert(
-                                    selectedCategory
-                                )
-                            }
-                        }
-                    } else {
-                        val selectedCategory = selectedCategories.find { it.name == name }
-                        if (selectedCategory != null) {
-                            dispatchIO {
-                                selectedCategoryDao.delete(
-                                    selectedCategory
-                                )
-                            }
-                        }
-                    }
-                    onChange.invoke()
-                }
-            )
-        },
-        text = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(text = name)
-            }
-        },
-        trailingIcon = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = {
-                    confirmDeleteDialog(name, onChange)
-                }) {
-                    Icon(imageVector = Icons.Default.Close, contentDescription = "Remove")
-                }
-                Surface(
-                    modifier = Modifier.size(24.dp).clickable {
-                        changeColorDialog(
-                            color,
-                            name
-                        ) {
-                            color = it
-                        }
-                    },
-                    color = color,
-                    shape = RoundedCornerShape(6.dp)
-                ) {}
-            }
-        },
-        onClick = {
-            dispatchIO {
-                if (!selectedCategories.any { it.name == name }) {
-                    selectedCategoryDao.insert(
-                        SelectedCategory(
-                            name = name,
-                            entry_uuid = transaction.id
-                        )
-                    )
-                } else {
-                    selectedCategoryDao.delete(selectedCategories.first { it.name == name })
-                }
-                onChange.invoke()
-            }
-        },
-    )
-}
 
 @Composable
 fun AddCategoryItem(onChange: () -> Unit = {}) {
@@ -367,7 +298,10 @@ fun RawCategoryDropdown(
             modifier = Modifier
                 .menuAnchor(MenuAnchorType.PrimaryEditable)
                 .focusRequester(focusRequester) // Apply the FocusRequester
-                .clickable { focusRequester.requestFocus() } // Ensure focus is requested
+                .clickable {
+                    focusRequester.requestFocus()
+                    expanded = true
+                } // Ensure focus is requested
         )
 
         // Dropdown Menu

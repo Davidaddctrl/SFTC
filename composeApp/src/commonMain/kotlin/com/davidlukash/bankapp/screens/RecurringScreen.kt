@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -19,8 +20,11 @@ import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -366,6 +370,7 @@ object RecurringScreen : Screen("RecurringScreen") {
         }
         val selectedCategoriesState: MutableState<List<Category>> = remember { mutableStateOf(listOf()) }
         var selectedCategories: List<Category> by remember { selectedCategoriesState }
+        val focusManager = LocalFocusManager.current
 
         fun calculateMap(map: SnapshotStateMap<String, RecurringType>) {
             map.clear()
@@ -419,8 +424,14 @@ object RecurringScreen : Screen("RecurringScreen") {
                         val (money, _) = moneyField(oldInput, moneyText)
                         moneyText = format(money)
                     }, label = { Text("Money") }, keyboardOptions = KeyboardOptions.Default.copy(
-                        keyboardType = KeyboardType.Decimal
-                    ), leadingIcon = { Text("£") }, singleLine = true
+                        keyboardType = KeyboardType.Decimal,
+                        imeAction = ImeAction.Next
+                    ), leadingIcon = { Text("£") }, singleLine = true,
+                    keyboardActions = KeyboardActions(
+                        onNext = {
+                            focusManager.moveFocus(FocusDirection.Next)
+                        }
+                    )
                 )
                 DropdownSelection(
                     "Type", mapOf(
@@ -430,9 +441,20 @@ object RecurringScreen : Screen("RecurringScreen") {
                 ) { option ->
                     type = option
                 }
-                TextField(value = descriptionText, label = { Text("Description") }, onValueChange = { value ->
-                    descriptionText = value
-                })
+                TextField(
+                    value = descriptionText, label = { Text("Description") }, onValueChange = { value ->
+                        descriptionText = value
+                    },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions.Default.copy(
+                        imeAction = ImeAction.Next
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onNext = {
+                            focusManager.moveFocus(FocusDirection.Next)
+                        }
+                    )
+                )
                 RawCategoryDropdown(selectedCategoriesState) { categories ->
                     selectedCategories = categories
                 }

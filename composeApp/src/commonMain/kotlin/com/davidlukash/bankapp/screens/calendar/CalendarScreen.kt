@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -17,12 +18,17 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.davidlukash.bankapp.*
 import com.davidlukash.bankapp.category.RawCategoryDropdown
@@ -32,8 +38,8 @@ import com.davidlukash.bankapp.database.Category
 import com.davidlukash.bankapp.database.RecurringOverride
 import com.davidlukash.bankapp.database.RecurringTransaction
 import com.davidlukash.bankapp.database.SelectedCategory
-import com.davidlukash.bankapp.database.entry.Transaction
 import com.davidlukash.bankapp.database.entry.EntryType
+import com.davidlukash.bankapp.database.entry.Transaction
 import com.davidlukash.bankapp.datepicker.DatePickerField
 import kotlinx.coroutines.launch
 import java.util.*
@@ -45,10 +51,10 @@ object CalendarScreen : Screen("CalendarScreen") {
         var coroutineScope = rememberCoroutineScope()
         ExtendedFloatingActionButton(
             onClick = {
-            coroutineScope.launch {
-                openEntrySheet(viewModel = viewModel)
-            }
-        },
+                coroutineScope.launch {
+                    openEntrySheet(viewModel = viewModel)
+                }
+            },
             icon = { Icon(Icons.Default.Add, contentDescription = "Add Transaction") },
             text = { Text("Add Transaction") })
     }
@@ -308,8 +314,8 @@ object CalendarScreen : Screen("CalendarScreen") {
         val selectedCategories by remember {
             viewModel.getSelectedCategoriesByEntryUUID(transaction.id)
         }.collectAsState(
-                initial = emptyList()
-            )
+            initial = emptyList()
+        )
         val coroutineScope = rememberCoroutineScope()
         val items: MutableList<ItemPair> = selectedCategories.map { category ->
             ItemPair({
@@ -368,8 +374,8 @@ object CalendarScreen : Screen("CalendarScreen") {
         val selectedCategories by remember {
             viewModel.getSelectedRecurringCategoriesByEntryUUID(transaction.id)
         }.collectAsState(
-                initial = emptyList()
-            )
+            initial = emptyList()
+        )
         val coroutineScope = rememberCoroutineScope()
         Row(
             modifier = Modifier.height(90.dp).heightIn(max = 90.dp).padding(horizontal = 4.dp),
@@ -507,55 +513,57 @@ object CalendarScreen : Screen("CalendarScreen") {
             }.collectAsState(initial = null)
             val coroutineScope = rememberCoroutineScope()
             var currentBankCard by remember { bankCardState }
+            val keyboardController = LocalSoftwareKeyboardController.current
             Scaffold(
                 topBar = {
-                Text(
-                    "Override Repeating Transaction",
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().background(BottomSheetDefaults.ContainerColor).padding(16.dp),
-                    style = MaterialTheme.typography.titleLarge,
-                )
-            }, bottomBar = {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                    modifier = Modifier.fillMaxWidth().background(BottomSheetDefaults.ContainerColor)
-                ) {
-                    TextButton(
-                        onClick = {
-                            LocalSheetManager.hide(coroutineScope)
-                        },
+                    Text(
+                        "Override Repeating Transaction",
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().background(BottomSheetDefaults.ContainerColor)
+                            .padding(16.dp),
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                }, bottomBar = {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                        modifier = Modifier.fillMaxWidth().background(BottomSheetDefaults.ContainerColor)
                     ) {
-                        Text("Close")
-                    }
-                    Spacer(Modifier.weight(1f))
-                    if (override == null) {
-                        Button(
+                        TextButton(
                             onClick = {
-                                dispatchIO {
-                                    recurringOverrideDao.insert(
-                                        RecurringOverride(
-                                            date = currentDate,
-                                            transaction_uuid = transaction.id,
-                                            bank_card = currentBankCard?.name!!
+                                LocalSheetManager.hide(coroutineScope)
+                            },
+                        ) {
+                            Text("Close")
+                        }
+                        Spacer(Modifier.weight(1f))
+                        if (override == null) {
+                            Button(
+                                onClick = {
+                                    dispatchIO {
+                                        recurringOverrideDao.insert(
+                                            RecurringOverride(
+                                                date = currentDate,
+                                                transaction_uuid = transaction.id,
+                                                bank_card = currentBankCard?.name!!
+                                            )
                                         )
-                                    )
-                                }
-                            }) {
-                            Text("Add Override")
-                        }
-                    } else {
-                        Button(
-                            onClick = {
-                                dispatchIO {
-                                    recurringOverrideDao.delete(override!!)
-                                    viewModel.fetchTransactions()
-                                }
-                            }) {
-                            Text("Remove Override")
+                                    }
+                                }) {
+                                Text("Add Override")
+                            }
+                        } else {
+                            Button(
+                                onClick = {
+                                    dispatchIO {
+                                        recurringOverrideDao.delete(override!!)
+                                        viewModel.fetchTransactions()
+                                    }
+                                }) {
+                                Text("Remove Override")
+                            }
                         }
                     }
-                }
-            }, modifier = Modifier.background(BottomSheetDefaults.ContainerColor).padding(16.dp).fillMaxSize()
+                }, modifier = Modifier.background(BottomSheetDefaults.ContainerColor).padding(16.dp).fillMaxSize()
             ) { innerPadding ->
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -573,45 +581,56 @@ object CalendarScreen : Screen("CalendarScreen") {
                     var enabled by remember(override?.enabled) { mutableStateOf(override?.enabled != false) }
                     TextField(
                         value = moneyText, onValueChange = { oldInput ->
-                        val (money, value) = moneyField(oldInput, moneyText)
-                        moneyText = value
-                        override?.money = money
-                        dispatchIO {
-                            recurringOverrideDao.update(override!!)
-                            viewModel.fetchTransactions()
-                        }
-                    }, label = { Text("Money") }, keyboardOptions = KeyboardOptions.Default.copy(
-                        keyboardType = KeyboardType.Decimal
-                    ), leadingIcon = { Text("£") }, trailingIcon = {
-                        if (override == null) return@TextField
-                        if (override?.money == null) IconButton(onClick = {
-                            override?.money = transaction.money
+                            val (money, value) = moneyField(oldInput, moneyText)
+                            moneyText = value
+                            override?.money = money
                             dispatchIO {
                                 recurringOverrideDao.update(override!!)
                                 viewModel.fetchTransactions()
                             }
-                        }) {
-                            Icon(
-                                imageVector = Icons.Default.Add,
-                                contentDescription = "Override Money",
-                                tint = Color.White
-                            )
-                        }
-                        else IconButton(onClick = {
-                            override?.money = null
-                            moneyText = format(transaction.money)
-                            dispatchIO {
-                                recurringOverrideDao.update(override!!)
-                                viewModel.fetchTransactions()
+                        }, label = { Text("Money") }, keyboardOptions = KeyboardOptions.Default.copy(
+                            keyboardType = KeyboardType.Decimal,
+                            imeAction = ImeAction.Done,
+                        ),
+                        leadingIcon = { Text("£") },
+                        trailingIcon = {
+                            if (override == null) return@TextField
+                            if (override?.money == null) IconButton(onClick = {
+                                override?.money = transaction.money
+                                dispatchIO {
+                                    recurringOverrideDao.update(override!!)
+                                    viewModel.fetchTransactions()
+                                }
+                            }) {
+                                Icon(
+                                    imageVector = Icons.Default.Add,
+                                    contentDescription = "Override Money",
+                                    tint = Color.White
+                                )
                             }
-                        }) {
-                            Icon(
-                                imageVector = Icons.Default.Close,
-                                contentDescription = "Remove Money Override",
-                                tint = Color.White
-                            )
-                        }
-                    }, singleLine = true, enabled = override != null, readOnly = override?.money == null
+                            else IconButton(onClick = {
+                                override?.money = null
+                                moneyText = format(transaction.money)
+                                dispatchIO {
+                                    recurringOverrideDao.update(override!!)
+                                    viewModel.fetchTransactions()
+                                }
+                            }) {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = "Remove Money Override",
+                                    tint = Color.White
+                                )
+                            }
+                        },
+                        singleLine = true,
+                        enabled = override != null,
+                        readOnly = override?.money == null,
+                        keyboardActions = KeyboardActions(
+                            onDone = {
+                                keyboardController?.hide()
+                            },
+                        )
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(
@@ -677,61 +696,63 @@ object CalendarScreen : Screen("CalendarScreen") {
             var selectedCategories: List<Category> by remember { selectedCategoriesState }
             var currentDate by viewModel.currentDate
             var currentBankCard by remember { bankCardState }
+            val focusManager = LocalFocusManager.current
             Scaffold(
                 topBar = {
-                Text(
-                    "${if (transaction != null) "Modify" else "Add"} Transaction",
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().background(BottomSheetDefaults.ContainerColor).padding(16.dp),
-                    style = MaterialTheme.typography.titleLarge,
-                )
-            }, bottomBar = {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                    modifier = Modifier.fillMaxWidth().background(BottomSheetDefaults.ContainerColor)
-                ) {
-                    TextButton(
-                        onClick = {
-                            LocalSheetManager.hide(coroutineScope)
-                        },
+                    Text(
+                        "${if (transaction != null) "Modify" else "Add"} Transaction",
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().background(BottomSheetDefaults.ContainerColor)
+                            .padding(16.dp),
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                }, bottomBar = {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                        modifier = Modifier.fillMaxWidth().background(BottomSheetDefaults.ContainerColor)
                     ) {
-                        Text("Close")
-                    }
-                    Spacer(Modifier.weight(1f))
-                    Button(
-                        onClick = {
-                            LocalSheetManager.hide(coroutineScope)
-                            dispatchIO {
-                                val entry = Transaction(
-                                    money = moneyText.toDouble(),
-                                    description = descriptionText,
-                                    type = type,
-                                    date = currentDate,
-                                    card_name = currentBankCard!!.name,
-                                    id = transaction?.id ?: UUID.randomUUID()
-                                )
-                                if (existingTransaction == null) {
-                                    entryDao.insert(entry)
-                                    viewModel.fetchTransactions()
-                                } else {
-                                    entryDao.update(
-                                        entry
+                        TextButton(
+                            onClick = {
+                                LocalSheetManager.hide(coroutineScope)
+                            },
+                        ) {
+                            Text("Close")
+                        }
+                        Spacer(Modifier.weight(1f))
+                        Button(
+                            onClick = {
+                                LocalSheetManager.hide(coroutineScope)
+                                dispatchIO {
+                                    val entry = Transaction(
+                                        money = moneyText.toDouble(),
+                                        description = descriptionText,
+                                        type = type,
+                                        date = currentDate,
+                                        card_name = currentBankCard!!.name,
+                                        id = transaction?.id ?: UUID.randomUUID()
                                     )
-                                    viewModel.fetchTransactions()
-                                }
-                                selectedCategoryDao.deleteByEntryUUID(entry.id)
-                                selectedCategoryDao.insertAll(
-                                    selectedCategories.map {
-                                        SelectedCategory(
-                                            it.name, entry.id
+                                    if (existingTransaction == null) {
+                                        entryDao.insert(entry)
+                                        viewModel.fetchTransactions()
+                                    } else {
+                                        entryDao.update(
+                                            entry
                                         )
-                                    })
-                            }
-                        }) {
-                        Text(if (transaction != null) "Modify" else "Add")
+                                        viewModel.fetchTransactions()
+                                    }
+                                    selectedCategoryDao.deleteByEntryUUID(entry.id)
+                                    selectedCategoryDao.insertAll(
+                                        selectedCategories.map {
+                                            SelectedCategory(
+                                                it.name, entry.id
+                                            )
+                                        })
+                                }
+                            }) {
+                            Text(if (transaction != null) "Modify" else "Add")
+                        }
                     }
-                }
-            }, modifier = Modifier.background(BottomSheetDefaults.ContainerColor).padding(16.dp).fillMaxSize()
+                }, modifier = Modifier.background(BottomSheetDefaults.ContainerColor).padding(16.dp).fillMaxSize()
             ) { innerPadding ->
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
@@ -749,18 +770,23 @@ object CalendarScreen : Screen("CalendarScreen") {
                                 val categories = categoryDao.getAllAsList()
                                 selectedCategories =
                                     selectedCategoryDao.getByEntryUUIDAsList(existingTransaction.id).mapNotNull {
-                                            categories.find { category -> category.name == it.name }
-                                        }
+                                        categories.find { category -> category.name == it.name }
+                                    }
                             }
                         }
                     }
 
                     TextField(
                         value = moneyText, onValueChange = { oldInput ->
-                        moneyText = moneyField(oldInput, moneyText).second
-                    }, label = { Text("Money") }, keyboardOptions = KeyboardOptions.Default.copy(
-                        keyboardType = KeyboardType.Decimal
-                    ), leadingIcon = { Text("£") }, singleLine = true
+                            moneyText = moneyField(oldInput, moneyText).second
+                        }, label = { Text("Money") }, keyboardOptions = KeyboardOptions.Default.copy(
+                            keyboardType = KeyboardType.Decimal,
+                            imeAction = ImeAction.Next
+                        ), leadingIcon = { Text("£") }, singleLine = true, keyboardActions = KeyboardActions(
+                            onNext = {
+                                focusManager.moveFocus(FocusDirection.Next)
+                            }
+                        )
                     )
 
                     DropdownSelection(
@@ -773,8 +799,14 @@ object CalendarScreen : Screen("CalendarScreen") {
 
                     TextField(
                         value = descriptionText, label = { Text("Description") }, onValueChange = { value ->
-                        descriptionText = value
-                    }, singleLine = true
+                            descriptionText = value
+                        }, singleLine = true, keyboardOptions = KeyboardOptions.Default.copy(
+                            imeAction = ImeAction.Next
+                        ), keyboardActions = KeyboardActions(
+                            onNext = {
+                                focusManager.moveFocus(FocusDirection.Next)
+                            }
+                        )
                     )
                     RawCategoryDropdown(selectedCategoriesState) { categories ->
                         selectedCategories = categories

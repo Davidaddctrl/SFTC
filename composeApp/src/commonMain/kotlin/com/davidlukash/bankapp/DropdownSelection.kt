@@ -49,7 +49,10 @@ internal fun DropdownSelection(
             modifier = Modifier
                 .menuAnchor(MenuAnchorType.PrimaryEditable)
                 .focusRequester(focusRequester) // Apply the FocusRequester
-                .clickable { focusRequester.requestFocus() } // Ensure focus is requested
+                .clickable {
+                    focusRequester.requestFocus()
+                    expanded = true
+                } // Ensure focus is requested
         )
         ExposedDropdownMenu(
             expanded = expanded,

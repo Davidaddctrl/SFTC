@@ -3,15 +3,20 @@ package com.davidlukash.bankapp.screens
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -173,6 +178,8 @@ object SyncScreen : Screen("SyncScreen") {
         var host by remember { clientHost }
         var port by remember { clientPort }
         var code by remember { clientCode }
+        val focusManager = LocalFocusManager.current
+        val softwareKeyboardController = LocalSoftwareKeyboardController.current
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -189,9 +196,16 @@ object SyncScreen : Screen("SyncScreen") {
                     label = {
                         Text("Host")
                     },
+                    singleLine = true,
                     placeholder = { Text("123.45.67.89", color = Color.LightGray) },
                     keyboardOptions = KeyboardOptions.Default.copy(
-                        keyboardType = KeyboardType.Decimal
+                        keyboardType = KeyboardType.Decimal,
+                        imeAction = ImeAction.Next
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onNext = {
+                            focusManager.moveFocus(FocusDirection.Next)
+                        }
                     )
                 )
             }
@@ -208,9 +222,16 @@ object SyncScreen : Screen("SyncScreen") {
                     label = {
                         Text("Port")
                     },
+                    singleLine = true,
                     placeholder = { Text("12345", color = Color.LightGray) },
                     keyboardOptions = KeyboardOptions.Default.copy(
-                        keyboardType = KeyboardType.Number
+                        keyboardType = KeyboardType.Number,
+                        imeAction = ImeAction.Next
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onNext = {
+                            focusManager.moveFocus(FocusDirection.Next)
+                        }
                     )
                 )
             }
@@ -227,9 +248,16 @@ object SyncScreen : Screen("SyncScreen") {
                     label = {
                         Text("Code")
                     },
+                    singleLine = true,
                     placeholder = { Text("1234", color = Color.LightGray) },
                     keyboardOptions = KeyboardOptions.Default.copy(
-                        keyboardType = KeyboardType.Number
+                        keyboardType = KeyboardType.Number,
+                        imeAction = ImeAction.Done
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            softwareKeyboardController?.hide()
+                        }
                     )
                 )
             }
