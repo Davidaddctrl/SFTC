@@ -91,8 +91,8 @@ android {
             targetCompatibility = JavaVersion.VERSION_1_8
             minSdk = libs.versions.android.minSdk.get().toInt()
             targetSdk = libs.versions.android.targetSdk.get().toInt()
-            versionCode = 10
-            versionName = "0.2.1"
+            versionCode = 11
+            versionName = "0.2.2"
             room.schemaDirectory("$projectDir/schemas")
         }
         packaging {
@@ -139,13 +139,15 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Exe)
             packageName = "Simple Finance - Take Control"
-            packageVersion = "0.2.1"
+            packageVersion = "0.2.2"
             windows {
+                perUserInstall = true
                 iconFile =
                     File("D:\\IdeaProjects\\BankAppCompose\\composeApp\\src\\commonMain\\composeResources\\drawable\\ic_launcher_foreground.ico")
                 menu = true
                 menuGroup = "Simple Finance - Take Control"
                 shortcut = true
+                upgradeUuid = "22334939-020b-4518-b349-39020b9518d0"
             }
         }
     }
