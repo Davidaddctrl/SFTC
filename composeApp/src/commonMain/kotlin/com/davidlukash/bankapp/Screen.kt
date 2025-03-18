@@ -32,6 +32,5 @@ abstract class Screen(val route: String) {
     fun navigateTo() {
         navController.navigate(route)
         switchTo()
-        println(this)
     }
 }
