@@ -67,7 +67,6 @@ kotlin {
             implementation(libs.ktor.client.cio)
             implementation(libs.ktor.server.cors)
             implementation(libs.slf4j.android)
-            implementation(libs.compose.charts)
         }
 
         desktopMain.dependencies {
