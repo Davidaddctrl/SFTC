@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalDrawerSheet
@@ -24,7 +24,7 @@ import bankappcompose.composeapp.generated.resources.*
 import com.davidlukash.bankapp.Screen
 import com.davidlukash.bankapp.currentScreenState
 import com.davidlukash.bankapp.drawerState
-import com.davidlukash.bankapp.screens.CardsScreen
+import com.davidlukash.bankapp.screens.HomeScreen
 import com.davidlukash.bankapp.screens.LicenseScreen
 import com.davidlukash.bankapp.screens.RecurringScreen
 import com.davidlukash.bankapp.screens.SettingsScreen
@@ -92,9 +92,9 @@ fun NavDrawer() {
     ModalDrawerSheet(Modifier.fillMaxHeight().padding(4.dp)) {
         Text("Simple Finance - Take Control", modifier = Modifier.padding(16.dp))
         ShortNavigationDrawerItem(
-            icon = Icons.Default.Person,
-            label = "Accounts",
-            screen = CardsScreen
+            icon = Icons.Default.Home,
+            label = "Home",
+            screen = HomeScreen
         )
         ShortNavigationDrawerItem(
             icon = Icons.Default.DateRange,

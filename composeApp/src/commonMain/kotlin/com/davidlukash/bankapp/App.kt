@@ -7,7 +7,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.window.Popup
 import androidx.compose.ui.zIndex
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -16,10 +15,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.davidlukash.bankapp.database.Settings
 import com.davidlukash.bankapp.experimental.CurrentExperiment
-import com.davidlukash.bankapp.experimental.PieChartExperiment
 import com.davidlukash.bankapp.experimental.pieChartInit
 import com.davidlukash.bankapp.navigation.NavDrawer
-import com.davidlukash.bankapp.screens.CardsScreen
+import com.davidlukash.bankapp.screens.HomeScreen
 import com.davidlukash.bankapp.screens.LicenseScreen
 import com.davidlukash.bankapp.screens.RecurringScreen
 import com.davidlukash.bankapp.screens.SettingsScreen
@@ -77,7 +75,7 @@ val selectedRecurringCategoryDao = db.selectedRecurringCategoryDao()
 val recurringOverrideDao = db.recurringOverrideDao()
 val screens = listOf(
     CalendarScreen,
-    CardsScreen,
+    HomeScreen,
     LicenseScreen,
     RecurringScreen,
     SettingsScreen,
@@ -101,7 +99,7 @@ val client = HttpClient(CIO) {
         })
     }
 }
-val currentScreenState = mutableStateOf<Screen>(CardsScreen)
+val currentScreenState = mutableStateOf<Screen>(HomeScreen)
 val LocalScreen = staticCompositionLocalOf<Screen?> { null }
 
 //val Color.light: Boolean

@@ -6,34 +6,26 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import bankappcompose.composeapp.generated.resources.Res
 import bankappcompose.composeapp.generated.resources.open_in_browser
-import bankappcompose.composeapp.generated.resources.sort
 import com.davidlukash.bankapp.*
+import com.davidlukash.bankapp.category.getSpecificGreen
 import com.davidlukash.bankapp.screens.calendar.CalendarScreen
 import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.json.add
-import kotlinx.serialization.json.addJsonObject
-import kotlinx.serialization.json.buildJsonArray
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
-import kotlinx.serialization.json.putJsonObject
 import org.jetbrains.compose.resources.vectorResource
 
-object CardsScreen : Screen("CardsScreen") {
+object HomeScreen : Screen("HomeScreen") {
     fun delete(bankCard: BankCard) {
         LocalAlertManager.openConfirmDismissDialog("Are you sure?", "Are you sure you want to delete this account?") {
             var currentBankCard by remember { bankCardState }
@@ -147,8 +139,20 @@ object CardsScreen : Screen("CardsScreen") {
                                 modifier = Modifier.padding(16.dp).width(300.dp).heightIn(max = 150.dp),
                                 verticalAlignment = Alignment.Top,
                             ) {
-                                Text(text = card.name, style = MaterialTheme.typography.titleMedium)
-                                Spacer(modifier = Modifier.height(8.dp))
+                                Column {
+                                    Text(
+                                        text = card.name, style = MaterialTheme.typography.headlineSmall.copy(
+                                            fontWeight = FontWeight.Normal,
+                                        )
+                                    )
+//                                    Text(
+//                                        text = formatMoney(789.0),
+//                                        color = getSpecificGreen(),
+//                                        style = MaterialTheme.typography.headlineLarge.copy(
+//                                            fontWeight = FontWeight.Normal,
+//                                        )
+//                                    )
+                                }
 
                                 Spacer(modifier = Modifier.weight(1f))
 
