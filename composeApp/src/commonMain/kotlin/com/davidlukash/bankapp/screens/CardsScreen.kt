@@ -1,26 +1,37 @@
 package com.davidlukash.bankapp.screens
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import bankappcompose.composeapp.generated.resources.Res
+import bankappcompose.composeapp.generated.resources.open_in_browser
+import bankappcompose.composeapp.generated.resources.sort
 import com.davidlukash.bankapp.*
 import com.davidlukash.bankapp.screens.calendar.CalendarScreen
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.addJsonObject
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
+import org.jetbrains.compose.resources.vectorResource
 
 object CardsScreen : Screen("CardsScreen") {
     fun delete(bankCard: BankCard) {
@@ -115,58 +126,56 @@ object CardsScreen : Screen("CardsScreen") {
                 verticalArrangement = Arrangement.Top
             ) {
                 Text(
-                    "Accounts",
+                    "Home",
                     style = MaterialTheme.typography.titleLarge,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth()
                 )
             }
-        }, floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = {
-                    openCardDialog()
-                }, icon = { Icon(Icons.Default.Add, contentDescription = "Add Account") },
-                text = { Text("Add Account") })
         }) { innerPadding ->
-            LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 16.dp),
+            Column(
+                modifier = Modifier.padding(innerPadding).fillMaxSize().padding(16.dp),
             ) {
-                items(bankCards, key = {
-                    it.name
-                }) { card ->
-                    ListItem {
-                        Column(
-                            modifier = Modifier.padding(16.dp).fillMaxWidth(),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(text = card.name, style = MaterialTheme.typography.bodyLarge)
-                            Spacer(modifier = Modifier.height(8.dp))
-
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(16.dp)
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth().height(150.dp),
+                ) {
+                    items(bankCards, key = {
+                        it.name
+                    }) { card ->
+                        ListItem {
+                            Row(
+                                modifier = Modifier.padding(16.dp).width(300.dp).heightIn(max = 150.dp),
+                                verticalAlignment = Alignment.Top,
                             ) {
-                                Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    modifier = Modifier.fillMaxWidth().weight(1f)
-                                ) {
-                                    Button(onClick = {
-                                        currentBankCard = card
-                                        CalendarScreen.navigateTo()
-                                    }) { Text("Open") }
-                                }
+                                Text(text = card.name, style = MaterialTheme.typography.titleMedium)
+                                Spacer(modifier = Modifier.height(8.dp))
+
+                                Spacer(modifier = Modifier.weight(1f))
 
                                 Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    modifier = Modifier.fillMaxWidth().weight(1f)
+                                    verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.Top),
                                 ) {
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        modifier = Modifier.weight(1f).fillMaxHeight()
+                                    ) {
+                                        IconButton(onClick = {
+                                            currentBankCard = card
+                                            CalendarScreen.navigateTo()
+                                        }) { Icon(vectorResource(Res.drawable.open_in_browser), null) }
+                                    }
 
-                                    Button(onClick = { delete(card) }) { Text("Delete") }
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        modifier = Modifier.weight(1f).fillMaxHeight()
+                                    ) {
+                                        IconButton(onClick = { delete(card) }) { Icon(Icons.Default.Delete, null) }
+                                    }
                                 }
                             }
                         }
+                        Spacer(modifier = Modifier.width(16.dp))
                     }
-                    Spacer(modifier = Modifier.height(16.dp))
                 }
             }
 

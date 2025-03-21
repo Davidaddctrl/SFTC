@@ -33,10 +33,17 @@ kotlin {
     }
     applyDefaultHierarchyTemplate()
 
-
     sourceSets {
         val commonMain by getting
         val desktopMain by getting
+        val javaFxVersion = "21.0.4"
+        val platform = org.gradle.internal.os.OperatingSystem.current()
+        val javafxPlatform = when {
+            platform.isWindows -> "win"
+            platform.isMacOsX -> "mac"
+            platform.isLinux -> "linux"
+            else -> throw GradleException("Unsupported OS: $platform")
+        }
 
         androidMain.dependencies {
             implementation(compose.preview)
@@ -67,12 +74,19 @@ kotlin {
             implementation(libs.ktor.client.cio)
             implementation(libs.ktor.server.cors)
             implementation(libs.slf4j.android)
+            implementation(libs.coil3.coil.compose)
         }
 
         desktopMain.dependencies {
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutines.swing)
             implementation(libs.logback.classic)
+            implementation("org.openjfx:javafx-controls:$javaFxVersion:$javafxPlatform")
+            implementation("org.openjfx:javafx-swing:$javaFxVersion:$javafxPlatform")
+            implementation("org.openjfx:javafx-web:$javaFxVersion:$javafxPlatform")
+            implementation("org.openjfx:javafx-base:$javaFxVersion:$javafxPlatform")
+            implementation("org.openjfx:javafx-graphics:$javaFxVersion:$javafxPlatform")
+            implementation("org.openjfx:javafx-media:$javaFxVersion:$javafxPlatform")
             //implementation(libs.coil.svg)
         }
 
@@ -135,6 +149,10 @@ dependencies {
 compose.desktop {
     application {
         mainClass = "com.davidlukash.bankapp.MainKt"
+        jvmArgs += listOf(
+            "-Xms512m",  // Set initial heap size to 512 MB
+            "-Xmx4g"     // Set maximum heap size to 2 GB
+        )
         nativeDistributions {
             targetFormats(TargetFormat.Exe)
             packageName = "Simple Finance - Take Control"

@@ -1,21 +1,22 @@
 [versions]
 agp = "8.6.1"
-android-compileSdk = "34"
-android-minSdk = "24"
-android-targetSdk = "34"
-androidx-activityCompose = "1.9.0"
+android-compileSdk = "35"
+android-minSdk = "26"
+android-targetSdk = "35"
+androidx-activityCompose = "1.10.1"
 androidx-lifecycle = "2.8.4"
 coilCompose = "2.7.0"
+coilComposeVersion = "3.1.0"
 compose-multiplatform = "1.7.0"
 hiltAndroid = "2.51.1"
 hiltAndroidCompiler = "2.51.1"
-kotlin = "2.0.21"
+kotlin = "2.1.10"
 kotlinx-coroutines = "1.10.1"
 kotlinxDatetime = "0.6.1"
 logbackClassic = "1.5.16"
 navigationCompose = "2.8.0-alpha10"
-roomCompiler = "2.7.0-rc01"
-roomCompilerVersion = "2.7.0-rc01"
+roomCompiler = "2.7.0-rc02"
+roomCompilerVersion = "2.7.0-rc02"
 slf4jAndroid = "1.7.36"
 uiAndroid = "1.7.8"
 roomRuntime = "2.6.1"
@@ -30,6 +31,7 @@ androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref =
 androidx-room-compiler-v270alpha01 = { module = "androidx.room:room-compiler", version.ref = "roomCompilerVersion" }
 androidx-sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled" }
 coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coilCompose" }
+coil3-coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coilComposeVersion" }
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hiltAndroid" }
 hilt-android-compiler = { module = "com.google.dagger:hilt-android-compiler", version.ref = "hiltAndroidCompiler" }
 kotlinx-coroutines-swing = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-swing", version.ref = "kotlinx-coroutines" }

@@ -1,46 +1,37 @@
 package com.davidlukash.bankapp
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.room.RoomDatabase
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.davidlukash.bankapp.database.Database
 import com.davidlukash.bankapp.database.JSONDatabase
 import com.davidlukash.bankapp.database.Settings
-import com.davidlukash.bankapp.database.migrations.Migration4To5
-import com.davidlukash.bankapp.database.migrations.Migration5To6
-import com.davidlukash.bankapp.database.migrations.Migration6To7
-import com.davidlukash.bankapp.database.migrations.Migration7To8
-import com.davidlukash.bankapp.database.migrations.Migration8To9
-import com.davidlukash.bankapp.database.migrations.Migration9To10
+import com.davidlukash.bankapp.database.migrations.*
 import com.davidlukash.bankapp.screens.SyncScreen
 import com.davidlukash.bankapp.screens.SyncScreen.SyncType
-import io.ktor.http.HttpMethod
-import io.ktor.http.HttpStatusCode
-import io.ktor.serialization.kotlinx.json.json
-import io.ktor.server.application.install
-import io.ktor.server.cio.CIO
-import io.ktor.server.cio.CIOApplicationEngine
-import io.ktor.server.engine.EmbeddedServer
-import io.ktor.server.engine.embeddedServer
-import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
-import io.ktor.server.plugins.cors.routing.CORS
-import io.ktor.server.request.receive
-import io.ktor.server.response.respond
-import io.ktor.server.routing.get
-import io.ktor.server.routing.post
-import io.ktor.server.routing.routing
-import io.ktor.util.reflect.TypeInfo
+import io.ktor.http.*
+import io.ktor.serialization.kotlinx.json.*
+import io.ktor.server.application.*
+import io.ktor.server.cio.*
+import io.ktor.server.engine.*
+import io.ktor.server.plugins.contentnegotiation.*
+import io.ktor.server.plugins.cors.routing.*
+import io.ktor.server.request.*
+import io.ktor.server.response.*
+import io.ktor.server.routing.*
+import io.ktor.util.reflect.*
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import java.io.File
 import java.net.Inet4Address
 import java.net.InetAddress
 import java.net.NetworkInterface
 import java.net.ServerSocket
 import java.text.NumberFormat
-import java.util.Locale
+import java.util.*
 import kotlin.random.Random
 
 expect fun getDatabase(): Database
@@ -57,10 +48,83 @@ fun buildDatabase(builder: RoomDatabase.Builder<Database>): Database =
 
 var server: EmbeddedServer<CIOApplicationEngine, CIOApplicationEngine.Configuration>? = null
 
-val isDarkTheme: Boolean @Composable get() {
-    val settings by remember { settingsDao.get() }.collectAsState(initial = Settings())
-    return settings.dark_theme_enabled
+val isDarkTheme: Boolean
+    @Composable get() {
+        val settings by remember { settingsDao.get() }.collectAsState(initial = Settings())
+        return settings.dark_theme_enabled
+    }
+
+@Composable
+expect fun JetpackWebChart(
+    configuration: JsonObject,
+    backgroundColor: Color = Color.Transparent,
+    modifier: Modifier = Modifier,
+)
+
+fun Color.toHtmlColor(): String {
+    return "rgba(${(red * 255).toInt()}, ${(green * 255).toInt()}, ${(blue * 255).toInt()}, $alpha)"
 }
+
+fun escapeForJavaScript(input: String): String {
+    return input
+        .replace("\\", "\\\\")  // Escape backslash first
+        .replace("\"", "\\\"")  // Escape double quotes
+        .replace("'", "\\'")    // Escape single quotes
+        .replace("\n", "\\n")   // Escape new lines
+        .replace("\r", "\\r")   // Escape carriage return
+        .replace("\t", "\\t")   // Escape tab
+}
+
+
+fun buildHTMLChart(configuration: JsonObject, chartJsPath: File?, backgroundColor: Color, contentColor: Color) = """
+                        <!DOCTYPE html>
+                        <html lang="en">
+                        <head>
+                            <meta charset="UTF-8">
+                            <style>
+                            html, body {
+                              margin: 0;
+                              padding: 0;
+                              width: 100%;
+                              height: 100%;
+                              background-color: ${backgroundColor.toHtmlColor()};
+                            }
+                            
+                            #chart-container {
+                              width: 100vw;  /* Full width */
+                              height: 100vh; /* Full height */
+                              background-color: ${backgroundColor.toHtmlColor()};
+                            }
+                            
+                            canvas {
+                              width: 100% !important;
+                              height: 100% !important;
+                            }
+                            </style>
+                        </head>
+                        <body>
+                        <div id="chart-container">
+                          <canvas id="chart"></canvas>
+                        </div>
+                        <script src="file://${chartJsPath?.path}"></script>
+                        <script>
+                            contentColor = "${contentColor.toHex()}";
+                            backgroundColor = "${backgroundColor.toHex()}";
+                            Chart.defaults.color = contentColor; // Default text color
+                            Chart.defaults.backgroundColor = backgroundColor; // Background color (for tooltips, etc.)
+                            Chart.defaults.borderColor = contentColor + '33'; // Border color (subtle)
+
+                            // Plugin settings
+                            Chart.defaults.plugins.legend.labels.color = contentColor; // Legend text color
+                            Chart.defaults.plugins.tooltip.backgroundColor = contentColor; // Tooltip background
+                            Chart.defaults.plugins.tooltip.titleColor = backgroundColor; // Tooltip title color
+                            Chart.defaults.plugins.tooltip.bodyColor = backgroundColor; // Tooltip text color
+                            var ctx = document.getElementById('chart').getContext('2d');
+                            var chart = new Chart(ctx, JSON.parse("${escapeForJavaScript(Json.encodeToString(configuration))}"));
+                        </script>
+                        </body>
+                        </html>
+                    """.trimIndent()
 
 fun getRandomAvailablePort(): Int {
     var port: Int
@@ -84,6 +148,11 @@ fun getRandomAvailablePort(): Int {
 }
 
 expect fun getLicense(type: License): String
+
+fun Color.toHex(): String {
+    val argb = this.toArgb()
+    return String.format("#%06X", (argb and 0xFFFFFF))
+}
 
 fun startServer() {
     var code: String by (SyncScreen.codeState)
@@ -163,7 +232,7 @@ suspend fun getAddresses(): List<InetAddress> {
         .getNetworkInterfaces()
         ?.toList()
         ?.flatMap { it.inetAddresses.toList() }
-        ?.filter { it is Inet4Address}
+        ?.filter { it is Inet4Address }
         ?: listOf(Inet4Address.getByName("127.0.0.1"))
     if (!allAddressesVisible) {
         addresses = addresses.filter {

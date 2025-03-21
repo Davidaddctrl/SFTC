@@ -7,6 +7,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.window.Popup
 import androidx.compose.ui.zIndex
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -101,6 +102,7 @@ val client = HttpClient(CIO) {
     }
 }
 val currentScreenState = mutableStateOf<Screen>(CardsScreen)
+val LocalScreen = staticCompositionLocalOf<Screen?> { null }
 
 //val Color.light: Boolean
 //    get() {
@@ -118,7 +120,9 @@ val currentScreenState = mutableStateOf<Screen>(CardsScreen)
 fun NavGraphBuilder.registerScreen(screen: Screen) {
     composable(screen.route) {
         currentScreenState.value = screen
-        screen.Display()
+        CompositionLocalProvider(LocalScreen provides screen) {
+            screen.Display()
+        }
     }
 }
 
@@ -168,7 +172,6 @@ fun App() {
         ModalNavigationDrawer(
             drawerState = drawerState,
             drawerContent = {
-                if (currentExperiment == CurrentExperiment.NONE)
                     NavDrawer()
             }
         ) {
@@ -188,14 +191,6 @@ fun App() {
                             }
                         }
                     Row {
-                        when (currentExperiment) {
-                            CurrentExperiment.PIE_CHART -> {
-                                PieChartExperiment()
-                                return@Row
-                            }
-
-                            CurrentExperiment.NONE -> {}
-                        }
                         NavHost(
                             navController = navController,
                             startDestination = currentScreen.route
