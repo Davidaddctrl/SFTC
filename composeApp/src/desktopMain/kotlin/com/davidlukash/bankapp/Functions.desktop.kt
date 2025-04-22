@@ -1,7 +1,8 @@
 package com.davidlukash.bankapp
 
 import androidx.room.Room
-import com.davidlukash.bankapp.database.Database
+import com.davidlukash.bankapp.legacy.database.Database
+import com.davidlukash.bankapp.legacy.License
 import java.io.File
 import java.nio.file.Paths
 
@@ -23,6 +24,14 @@ actual fun getPlatform(): Platform {
     }
 }
 
+actual fun getDatabase(): Database {
+    return buildDatabase(
+        Room.databaseBuilder<Database>(
+            getDatabasePath().absolutePath
+        )
+    )
+}
+
 
 fun getFilesFolder(): String {
     val platform = getPlatform()
@@ -36,14 +45,6 @@ fun getFilesFolder(): String {
             else -> File(".")
         }
     }.absolutePath
-}
-
-actual fun getDatabase(): Database {
-    return buildDatabase(
-        Room.databaseBuilder<Database>(
-            getDatabasePath().absolutePath
-        )
-    )
 }
 
 fun getDatabasePath(): File {

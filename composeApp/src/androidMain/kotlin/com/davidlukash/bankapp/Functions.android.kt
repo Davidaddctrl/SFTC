@@ -12,7 +12,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.viewinterop.AndroidView
-import com.davidlukash.bankapp.database.Database
+import com.davidlukash.bankapp.legacy.database.Database
+import com.davidlukash.bankapp.legacy.License
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 

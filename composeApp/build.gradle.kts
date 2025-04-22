@@ -104,8 +104,8 @@ android {
             targetCompatibility = JavaVersion.VERSION_1_8
             minSdk = libs.versions.android.minSdk.get().toInt()
             targetSdk = libs.versions.android.targetSdk.get().toInt()
-            versionCode = 11
-            versionName = "0.2.2"
+            versionCode = 12
+            versionName = "0.3.0"
             room.schemaDirectory("$projectDir/schemas")
         }
         packaging {
@@ -156,7 +156,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Exe)
             packageName = "Simple Finance - Take Control"
-            packageVersion = "0.2.2"
+            packageVersion = "0.3.0"
             windows {
                 perUserInstall = true
                 iconFile =
@@ -164,7 +164,7 @@ compose.desktop {
                 menu = true
                 menuGroup = "Simple Finance - Take Control"
                 shortcut = true
-                upgradeUuid = "22334939-020b-4518-b349-39020b9518d0"
+                upgradeUuid = "0e4c9931-8755-4208-8c99-3187556208d2"
             }
         }
     }

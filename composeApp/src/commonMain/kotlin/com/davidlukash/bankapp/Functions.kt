@@ -1,34 +1,27 @@
 package com.davidlukash.bankapp
 
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.room.RoomDatabase
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
-import com.davidlukash.bankapp.database.Database
-import com.davidlukash.bankapp.database.JSONDatabase
-import com.davidlukash.bankapp.database.Settings
-import com.davidlukash.bankapp.database.migrations.*
-import com.davidlukash.bankapp.screens.SyncScreen
-import com.davidlukash.bankapp.screens.SyncScreen.SyncType
-import io.ktor.http.*
-import io.ktor.serialization.kotlinx.json.*
-import io.ktor.server.application.*
-import io.ktor.server.cio.*
-import io.ktor.server.engine.*
-import io.ktor.server.plugins.contentnegotiation.*
-import io.ktor.server.plugins.cors.routing.*
-import io.ktor.server.request.*
-import io.ktor.server.response.*
-import io.ktor.server.routing.*
-import io.ktor.util.reflect.*
+import com.davidlukash.bankapp.legacy.License
+import com.davidlukash.bankapp.legacy.database.Database
+import com.davidlukash.bankapp.legacy.database.entity.Settings
+import com.davidlukash.bankapp.legacy.database.migrations.Migration4To5
+import com.davidlukash.bankapp.legacy.database.migrations.Migration5To6
+import com.davidlukash.bankapp.legacy.database.migrations.Migration6To7
+import com.davidlukash.bankapp.legacy.database.migrations.Migration7To8
+import com.davidlukash.bankapp.legacy.database.migrations.Migration8To9
+import com.davidlukash.bankapp.legacy.database.migrations.Migration9To10
+import com.davidlukash.bankapp.legacy.db
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import java.io.File
-import java.net.Inet4Address
-import java.net.InetAddress
-import java.net.NetworkInterface
 import java.net.ServerSocket
 import java.text.NumberFormat
 import java.util.*
@@ -43,14 +36,12 @@ fun buildDatabase(builder: RoomDatabase.Builder<Database>): Database =
         Migration6To7,
         Migration7To8,
         Migration8To9,
-        Migration9To10
+        Migration9To10,
     ).setDriver(BundledSQLiteDriver()).build()
-
-var server: EmbeddedServer<CIOApplicationEngine, CIOApplicationEngine.Configuration>? = null
 
 val isDarkTheme: Boolean
     @Composable get() {
-        val settings by remember { settingsDao.get() }.collectAsState(initial = Settings())
+        val settings by remember { db.settingsDao().get() }.collectAsState(initial = Settings())
         return settings.dark_theme_enabled
     }
 
@@ -120,7 +111,13 @@ fun buildHTMLChart(configuration: JsonObject, chartJsPath: File?, backgroundColo
                             Chart.defaults.plugins.tooltip.titleColor = backgroundColor; // Tooltip title color
                             Chart.defaults.plugins.tooltip.bodyColor = backgroundColor; // Tooltip text color
                             var ctx = document.getElementById('chart').getContext('2d');
-                            var chart = new Chart(ctx, JSON.parse("${escapeForJavaScript(Json.encodeToString(configuration))}"));
+                            var chart = new Chart(ctx, JSON.parse("${
+    escapeForJavaScript(
+        Json.encodeToString(
+            configuration
+        )
+    )
+}"));
                         </script>
                         </body>
                         </html>
@@ -154,93 +151,6 @@ fun Color.toHex(): String {
     return String.format("#%06X", (argb and 0xFFFFFF))
 }
 
-fun startServer() {
-    var code: String by (SyncScreen.codeState)
-    var port: Int by (SyncScreen.portState)
-    var serverSyncOption: SyncType by (SyncScreen.serverSyncOption)
-    GlobalAlertManager.openBasicMessageDialog(
-        "Please Wait",
-        "Please Wait Starting Server",
-        hasDismiss = false,
-        canDismiss = false
-    )
-    port = getRandomAvailablePort()
-    code = IntRange(0, 3).map { Random.nextInt(0, 9) }.joinToString("")
-
-    server = embeddedServer(CIO, port = SyncScreen.portState.value, host = "0.0.0.0") {
-        install(ContentNegotiation) {
-            json(Json {
-                prettyPrint = false
-                isLenient = true
-            })
-        }
-        install(CORS) {
-            anyHost()
-            allowMethod(HttpMethod.Get)
-            allowMethod(HttpMethod.Post)
-        }
-
-        routing {
-            get("/$code/get") {
-                if (serverSyncOption == SyncType.RECEIVE) {
-                    call.respond<String>(
-                        HttpStatusCode.NotFound,
-                        "The server is in send only mode"
-                    )
-                    return@get
-                }
-                val jsonDatabase = JSONDatabase.create()
-                GlobalAlertManager.openBasicMessageDialog(
-                    "Synced",
-                    "Sync Successful",
-                    hasDismiss = true,
-                )
-                call.respond(jsonDatabase, TypeInfo(JSONDatabase::class))
-            }
-            post("/$code/send") {
-
-                if (serverSyncOption == SyncType.SEND) {
-                    call.respond<String>(
-                        HttpStatusCode.NotFound,
-                        "The server is in receive only mode"
-                    )
-                    return@post
-                }
-                val jsonDatabase = call.receive(JSONDatabase::class)
-                jsonDatabase.load()
-                GlobalAlertManager.openBasicMessageDialog(
-                    "Synced",
-                    "Sync Successful",
-                    hasDismiss = true,
-                )
-                call.respond(HttpStatusCode.OK, "Data sent")
-            }
-        }
-    }
-
-    server?.start(wait = false)
-    GlobalAlertManager.close()
-}
-
-fun stopServer() {
-    server?.stop()
-}
-
-suspend fun getAddresses(): List<InetAddress> {
-    val allAddressesVisible = settingsDao.getObject()!!.all_ip_addresses_visible
-    var addresses = NetworkInterface
-        .getNetworkInterfaces()
-        ?.toList()
-        ?.flatMap { it.inetAddresses.toList() }
-        ?.filter { it is Inet4Address }
-        ?: listOf(Inet4Address.getByName("127.0.0.1"))
-    if (!allAddressesVisible) {
-        addresses = addresses.filter {
-            it.hostAddress.startsWith("192") or it.hostAddress.startsWith("127.")
-        }
-    }
-    return addresses
-}
 
 fun format(number: Double): String = String.format("%.2f", number)
 fun formatMoney(money: Double): String = NumberFormat.getCurrencyInstance(Locale.UK).format(money)

@@ -1,0 +1,18 @@
+package com.davidlukash.bankapp.legacy.database.dao
+
+import com.davidlukash.bankapp.legacy.database.entity.Account
+import androidx.room.Dao
+import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface AccountDao : BaseDao<Account> {
+    @Query("SELECT * FROM bank_cards")
+    suspend fun getAllAsList(): List<Account>
+
+    @Query("SELECT * FROM bank_cards")
+    fun getAll(): Flow<List<Account>>
+
+    @Query("DELETE FROM bank_cards")
+    suspend fun deleteAll()
+}
