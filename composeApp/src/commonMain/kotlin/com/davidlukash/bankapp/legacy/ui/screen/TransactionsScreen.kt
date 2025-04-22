@@ -33,7 +33,7 @@ import bankappcompose.composeapp.generated.resources.tune
 import com.davidlukash.bankapp.legacy.ui.category.RawCategoryDropdown
 import com.davidlukash.bankapp.legacy.database.entity.Category
 import com.davidlukash.bankapp.legacy.database.entity.SelectedCategory
-import com.davidlukash.bankapp.legacy.database.TransactionType
+import com.davidlukash.bankapp.migrated.database.TransactionType
 import com.davidlukash.bankapp.legacy.database.entity.Transaction
 import com.davidlukash.bankapp.legacy.ui.input.datepicker.DatePickerField
 import com.davidlukash.bankapp.legacy.ui.item.ListItem

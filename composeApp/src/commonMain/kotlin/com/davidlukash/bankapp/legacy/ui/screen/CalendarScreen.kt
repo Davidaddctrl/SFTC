@@ -72,7 +72,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.davidlukash.bankapp.legacy.categoryDao
 import com.davidlukash.bankapp.legacy.ui.input.DropdownSelection
 import com.davidlukash.bankapp.legacy.ui.item.ItemPair
-import com.davidlukash.bankapp.legacy.database.RecurringType
+import com.davidlukash.bankapp.migrated.database.RecurringType
 import com.davidlukash.bankapp.legacy.ui.item.TransactionItem
 import com.davidlukash.bankapp.legacy.ui.accountState
 import com.davidlukash.bankapp.legacy.ui.category.RawCategoryDropdown
@@ -83,7 +83,7 @@ import com.davidlukash.bankapp.legacy.database.entity.RecurringOverride
 import com.davidlukash.bankapp.legacy.database.entity.RecurringTransaction
 import com.davidlukash.bankapp.legacy.database.entity.SelectedCategory
 import com.davidlukash.bankapp.legacy.database.entity.Transaction
-import com.davidlukash.bankapp.legacy.database.TransactionType
+import com.davidlukash.bankapp.migrated.database.TransactionType
 import com.davidlukash.bankapp.legacy.dateFormat
 import com.davidlukash.bankapp.legacy.dispatchIO
 import com.davidlukash.bankapp.legacy.ui.input.datepicker.DatePickerField

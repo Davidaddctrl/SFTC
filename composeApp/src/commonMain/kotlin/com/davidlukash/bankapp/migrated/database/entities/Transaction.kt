@@ -4,7 +4,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
 import com.davidlukash.bankapp.legacy.database.serializer.LocalDateSerializer
-import com.davidlukash.bankapp.legacy.database.TransactionType
+import com.davidlukash.bankapp.migrated.database.TransactionType
 import com.davidlukash.bankapp.legacy.database.serializer.UUIDSerializer
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable

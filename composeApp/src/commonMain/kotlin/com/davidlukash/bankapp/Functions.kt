@@ -10,7 +10,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.room.RoomDatabase
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.davidlukash.bankapp.legacy.License
-import com.davidlukash.bankapp.legacy.database.Database
+import com.davidlukash.bankapp.migrated.database.Database
 import com.davidlukash.bankapp.legacy.database.entity.Settings
 import com.davidlukash.bankapp.legacy.database.migrations.Migration4To5
 import com.davidlukash.bankapp.legacy.database.migrations.Migration5To6

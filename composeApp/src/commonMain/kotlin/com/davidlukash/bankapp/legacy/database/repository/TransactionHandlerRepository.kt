@@ -1,8 +1,8 @@
 package com.davidlukash.bankapp.legacy.database.repository
 
 import com.davidlukash.bankapp.legacy.addRound
-import com.davidlukash.bankapp.legacy.database.RecurringType
-import com.davidlukash.bankapp.legacy.database.TransactionType
+import com.davidlukash.bankapp.migrated.database.RecurringType
+import com.davidlukash.bankapp.migrated.database.TransactionType
 import com.davidlukash.bankapp.legacy.database.entity.Account
 import com.davidlukash.bankapp.legacy.database.entity.RecurringTransaction
 import com.davidlukash.bankapp.legacy.database.entity.Transaction

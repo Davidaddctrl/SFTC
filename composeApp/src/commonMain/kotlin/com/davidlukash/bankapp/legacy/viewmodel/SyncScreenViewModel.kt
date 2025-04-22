@@ -4,7 +4,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.davidlukash.bankapp.legacy.client
-import com.davidlukash.bankapp.legacy.database.JSONDatabase
+import com.davidlukash.bankapp.migrated.database.JSONDatabase
 import com.davidlukash.bankapp.legacy.db
 import com.davidlukash.bankapp.getRandomAvailablePort
 import com.davidlukash.bankapp.legacy.database.repository.AccountRepository

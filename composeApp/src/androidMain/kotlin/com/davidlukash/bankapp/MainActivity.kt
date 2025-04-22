@@ -7,7 +7,7 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.room.Room
-import com.davidlukash.bankapp.legacy.database.Database
+import com.davidlukash.bankapp.migrated.database.Database
 import com.davidlukash.bankapp.legacy.init
 import com.davidlukash.bankapp.legacy.ui.App
 import io.ktor.http.ContentType

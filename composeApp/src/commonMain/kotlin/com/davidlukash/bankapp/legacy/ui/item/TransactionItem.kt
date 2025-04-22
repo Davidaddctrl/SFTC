@@ -17,7 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.davidlukash.bankapp.legacy.ui.category.getSpecificGreen
 import com.davidlukash.bankapp.legacy.ui.category.getSpecificRed
-import com.davidlukash.bankapp.legacy.database.TransactionType
+import com.davidlukash.bankapp.migrated.database.TransactionType
 import com.davidlukash.bankapp.formatMoney
 
 typealias ItemPair = Pair<@Composable (() -> Unit)?, @Composable () -> Unit>

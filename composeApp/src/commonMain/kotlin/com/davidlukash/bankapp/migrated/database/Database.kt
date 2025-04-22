@@ -1,4 +1,4 @@
-package com.davidlukash.bankapp.legacy.database
+package com.davidlukash.bankapp.migrated.database
 
 import androidx.room.Database
 import androidx.room.RoomDatabase

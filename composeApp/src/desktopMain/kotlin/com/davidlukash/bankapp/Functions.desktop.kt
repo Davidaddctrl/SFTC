@@ -1,7 +1,7 @@
 package com.davidlukash.bankapp
 
 import androidx.room.Room
-import com.davidlukash.bankapp.legacy.database.Database
+import com.davidlukash.bankapp.migrated.database.Database
 import com.davidlukash.bankapp.legacy.License
 import java.io.File
 import java.nio.file.Paths

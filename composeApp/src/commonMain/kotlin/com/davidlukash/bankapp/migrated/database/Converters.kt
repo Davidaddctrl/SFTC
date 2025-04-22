@@ -1,4 +1,4 @@
-package com.davidlukash.bankapp.legacy.database
+package com.davidlukash.bankapp.migrated.database
 
 import androidx.compose.ui.graphics.Color
 import androidx.room.TypeConverter
