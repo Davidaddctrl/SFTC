@@ -17,6 +17,6 @@ fun HomeScreen() {
         },
         modifier = Modifier.fillMaxSize().padding(16.dp),
     ) { innerPadding ->
-
+        MainContent(innerPadding)
     }
 }
