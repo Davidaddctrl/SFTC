@@ -79,6 +79,6 @@ fun AppDrawerItem(navController: NavController, screen: Any, filledIcon: ImageVe
             )
         },
         modifier =  Modifier
-            .padding(NavigationDrawerItemDefaults.ItemPadding)
+            .padding(NavigationDrawerItemDefaults.ItemPadding).padding(bottom = 8.dp)
     )
 }
