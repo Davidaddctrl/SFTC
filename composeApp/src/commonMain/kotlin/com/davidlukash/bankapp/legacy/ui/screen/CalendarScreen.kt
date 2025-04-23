@@ -86,7 +86,7 @@ import com.davidlukash.bankapp.migrated.database.entities.Transaction
 import com.davidlukash.bankapp.migrated.database.TransactionType
 import com.davidlukash.bankapp.legacy.dateFormat
 import com.davidlukash.bankapp.legacy.dispatchIO
-import com.davidlukash.bankapp.legacy.ui.input.datepicker.DatePickerField
+import com.davidlukash.bankapp.migrated.ui.input.DatePickerField
 import com.davidlukash.bankapp.format
 import com.davidlukash.bankapp.formatMoney
 import com.davidlukash.bankapp.isDarkTheme

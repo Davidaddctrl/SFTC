@@ -35,7 +35,7 @@ import com.davidlukash.bankapp.migrated.database.entities.Category
 import com.davidlukash.bankapp.migrated.database.entities.SelectedCategory
 import com.davidlukash.bankapp.migrated.database.TransactionType
 import com.davidlukash.bankapp.migrated.database.entities.Transaction
-import com.davidlukash.bankapp.legacy.ui.input.datepicker.DatePickerField
+import com.davidlukash.bankapp.migrated.ui.input.DatePickerField
 import com.davidlukash.bankapp.legacy.ui.item.ListItem
 import com.davidlukash.bankapp.legacy.ui.order.OrderOption
 import com.davidlukash.bankapp.legacy.ui.order.SortOption

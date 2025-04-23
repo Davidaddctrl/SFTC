@@ -48,7 +48,7 @@ import com.davidlukash.bankapp.legacy.recurringTransactionDao
 import com.davidlukash.bankapp.legacy.selectedRecurringCategoryDao
 import com.davidlukash.bankapp.legacy.ui.accountState
 import com.davidlukash.bankapp.legacy.ui.input.DropdownSelection
-import com.davidlukash.bankapp.legacy.ui.input.datepicker.DatePickerField
+import com.davidlukash.bankapp.migrated.ui.input.DatePickerField
 import com.davidlukash.bankapp.legacy.ui.input.moneyField
 import com.davidlukash.bankapp.legacy.ui.item.ListItem
 import kotlinx.coroutines.launch

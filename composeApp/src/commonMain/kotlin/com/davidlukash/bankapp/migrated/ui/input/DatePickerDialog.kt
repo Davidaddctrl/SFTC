@@ -1,4 +1,4 @@
-package com.davidlukash.bankapp.legacy.ui.input.datepicker
+package com.davidlukash.bankapp.migrated.ui.input
 
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable

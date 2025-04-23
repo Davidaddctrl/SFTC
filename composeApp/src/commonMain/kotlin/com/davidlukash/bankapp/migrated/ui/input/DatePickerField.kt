@@ -1,4 +1,4 @@
-package com.davidlukash.bankapp.legacy.ui.input.datepicker
+package com.davidlukash.bankapp.migrated.ui.input
 
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Column
