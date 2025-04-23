@@ -1,4 +1,4 @@
-package com.davidlukash.bankapp.legacy.database.repository
+package com.davidlukash.bankapp.migrated.repositories
 
 import com.davidlukash.bankapp.migrated.database.entities.RecurringTransaction
 import com.davidlukash.bankapp.migrated.database.daos.RecurringTransactionDao

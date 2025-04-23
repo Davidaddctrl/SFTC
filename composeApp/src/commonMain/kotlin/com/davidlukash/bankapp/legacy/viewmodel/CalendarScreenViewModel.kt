@@ -6,10 +6,10 @@ import androidx.lifecycle.viewModelScope
 import com.davidlukash.bankapp.legacy.categoryDao
 import com.davidlukash.bankapp.migrated.database.entities.RecurringTransaction
 import com.davidlukash.bankapp.migrated.database.entities.Transaction
-import com.davidlukash.bankapp.legacy.database.repository.RecurringOverrideRepository
-import com.davidlukash.bankapp.legacy.database.repository.RecurringTransactionRepository
-import com.davidlukash.bankapp.legacy.database.repository.TransactionHandlerRepository
-import com.davidlukash.bankapp.legacy.database.repository.TransactionRepository
+import com.davidlukash.bankapp.migrated.repositories.RecurringOverrideRepository
+import com.davidlukash.bankapp.migrated.repositories.RecurringTransactionRepository
+import com.davidlukash.bankapp.migrated.repositories.TransactionHandlerRepository
+import com.davidlukash.bankapp.migrated.repositories.TransactionRepository
 import com.davidlukash.bankapp.legacy.db
 import com.davidlukash.bankapp.legacy.selectedCategoryDao
 import com.davidlukash.bankapp.legacy.selectedRecurringCategoryDao

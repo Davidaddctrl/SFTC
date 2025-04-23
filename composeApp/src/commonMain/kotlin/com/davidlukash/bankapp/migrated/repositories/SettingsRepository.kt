@@ -1,4 +1,4 @@
-package com.davidlukash.bankapp.legacy.database.repository
+package com.davidlukash.bankapp.migrated.repositories
 
 import com.davidlukash.bankapp.migrated.database.entities.Settings
 import com.davidlukash.bankapp.migrated.database.daos.SettingsDao
