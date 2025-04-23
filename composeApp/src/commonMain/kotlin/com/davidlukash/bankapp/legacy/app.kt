@@ -34,13 +34,7 @@ infix fun Number.addRound(other: Number): Double = (
         ).toDouble()
 
 //The date format is needed for the calendar and transaction screens
-val dateFormat = LocalDate.Format {
-    dayOfMonth()
-    char('/')
-    monthNumber()
-    char('/')
-    year()
-}
+
 
 lateinit var navController: NavHostController // This is global because all the screens need to access it
 
