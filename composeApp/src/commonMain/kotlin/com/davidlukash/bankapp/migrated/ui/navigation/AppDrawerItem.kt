@@ -73,7 +73,7 @@ fun AppDrawerItem(navController: NavController, screen: Any, filledIcon: ImageVe
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 style = LocalTextStyle.current.copy(
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                     color = iconTint
                 )
             )
