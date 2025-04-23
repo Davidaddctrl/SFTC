@@ -67,8 +67,7 @@ data class JSONDatabase(
             selectedRecurringCategories
         )
 
-        if (!accounts.contains(accountState.value))
-            accountState.value = null
+        //TODO: SET ACCOUNT TO NULL IF ACCOUNT WAS DELETE
     }
 
     companion object {
