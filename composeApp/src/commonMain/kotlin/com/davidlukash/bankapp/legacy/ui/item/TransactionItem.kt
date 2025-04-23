@@ -23,6 +23,85 @@ import com.davidlukash.bankapp.formatMoney
 typealias ItemPair = Pair<@Composable (() -> Unit)?, @Composable () -> Unit>
 
 @Composable
+fun CategoryView(itemsList: List<ItemPair>) {
+    Column(
+        horizontalAlignment = Alignment.End,
+    ) {
+        LazyHorizontalGrid(
+            rows = GridCells.Adaptive(18.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.height(90.dp)
+        ) {
+            items(itemsList) { (icon, content) ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    icon?.let {
+                        icon()
+                        Spacer(modifier = Modifier.width(4.dp))
+                    }
+                    content()
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun MoneyText(money: Double, type: TransactionType) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            formatMoney(money),
+            color = if (type == TransactionType.SPENT) getSpecificRed() else getSpecificGreen(),
+            style = MaterialTheme.typography.headlineMedium.copy(
+                fontWeight = FontWeight.Normal,
+            )
+        )
+        Icon(
+            Icons.Filled.ArrowDropDown,
+            null,
+            Modifier.rotate(
+                if (
+                    type == TransactionType.EARNED
+                ) 180f else 0f
+            ).size(24.dp),
+            tint = if (type == TransactionType.SPENT) getSpecificRed() else getSpecificGreen()
+        )
+    }
+}
+
+@Composable
+fun Actions(hasDelete: Boolean = true,
+            onDelete: () -> Unit = {},
+            onEdit: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (hasDelete)
+            IconButton(
+                onClick = {
+                    onDelete()
+                },
+                modifier = Modifier.size(28.dp).offset(x = (-4).dp)
+            ) {
+                Icon(Icons.Default.Delete, contentDescription = null)
+            }
+
+        IconButton(
+            onClick = {
+                onEdit()
+            },
+            modifier = Modifier.size(28.dp).offset(x = (-4).dp)
+        ) {
+            Icon(Icons.Default.Edit, contentDescription = null)
+        }
+    }
+}
+
+@Composable
 fun TransactionItem(
     description: String, money: Double, type: TransactionType,
     itemsList: List<ItemPair>,
@@ -33,81 +112,16 @@ fun TransactionItem(
     Row(
         modifier = Modifier
             .height(90.dp)
-            .heightIn(max = 90.dp)
             .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Column {
             Text(description)
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    formatMoney(money),
-                    color = if (type == TransactionType.SPENT) getSpecificRed() else getSpecificGreen(),
-                    style = MaterialTheme.typography.headlineMedium.copy(
-                        fontWeight = FontWeight.Normal,
-                    )
-                )
-                Icon(
-                    Icons.Filled.ArrowDropDown,
-                    null,
-                    Modifier.rotate(
-                        if (
-                            type == TransactionType.EARNED
-                        ) 180f else 0f
-                    ).size(24.dp),
-                    tint = if (type == TransactionType.SPENT) getSpecificRed() else getSpecificGreen()
-                )
-            }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (hasDelete)
-                    IconButton(
-                        onClick = {
-                            onDelete()
-                        },
-                        modifier = Modifier.size(28.dp).offset(x = (-4).dp)
-                    ) {
-                        Icon(Icons.Default.Delete, contentDescription = null)
-                    }
-
-                IconButton(
-                    onClick = {
-                        onEdit()
-                    },
-                    modifier = Modifier.size(28.dp).offset(x = (-4).dp)
-                ) {
-                    Icon(Icons.Default.Edit, contentDescription = null)
-                }
-            }
+            MoneyText(money, type)
+            Actions(hasDelete, onDelete, onEdit)
         }
 
-        Spacer(modifier = Modifier.weight(1f))
-
-        Column(
-            horizontalAlignment = Alignment.End,
-        ) {
-            LazyHorizontalGrid(
-                rows = GridCells.Adaptive(18.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.height(90.dp)
-            ) {
-                items(itemsList) { (icon, content) ->
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.End
-                    ) {
-                        icon?.let {
-                            icon()
-                            Spacer(modifier = Modifier.width(4.dp))
-                        }
-                        content()
-                    }
-                }
-            }
-        }
+        CategoryView(itemsList)
     }
 }
