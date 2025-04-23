@@ -25,6 +25,8 @@ import com.davidlukash.bankapp.legacy.ui.manager.GlobalAlertManager
 import com.davidlukash.bankapp.migrated.database.entities.Category
 import com.davidlukash.bankapp.legacy.dispatchIO
 import com.davidlukash.bankapp.legacy.ui.screen.TransactionsScreen
+import com.davidlukash.bankapp.migrated.ui.input.SimpleColorPicker
+import com.davidlukash.bankapp.migrated.ui.input.predefinedColors
 import org.jetbrains.compose.resources.vectorResource
 import kotlin.collections.find
 import kotlin.collections.forEach

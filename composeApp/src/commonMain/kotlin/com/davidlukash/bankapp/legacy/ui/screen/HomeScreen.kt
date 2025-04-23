@@ -36,8 +36,8 @@ import bankappcompose.composeapp.generated.resources.open_in_browser
 import com.davidlukash.bankapp.migrated.database.entities.Account
 import com.davidlukash.bankapp.formatMoney
 import com.davidlukash.bankapp.legacy.ui.accountState
-import com.davidlukash.bankapp.legacy.ui.category.getSpecificGreen
-import com.davidlukash.bankapp.legacy.ui.category.getSpecificRed
+import com.davidlukash.bankapp.migrated.ui.input.getSpecificGreen
+import com.davidlukash.bankapp.migrated.ui.input.getSpecificRed
 import com.davidlukash.bankapp.legacy.ui.item.ListItem
 import com.davidlukash.bankapp.legacy.ui.item.OutlinedListItem
 import com.davidlukash.bankapp.legacy.viewmodel.HomeScreenViewModel

@@ -1,7 +1,7 @@
 package com.davidlukash.bankapp.migrated.serializers
 
 import androidx.compose.ui.graphics.Color
-import com.davidlukash.bankapp.legacy.ui.category.predefinedColors
+import com.davidlukash.bankapp.migrated.ui.input.predefinedColors
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor

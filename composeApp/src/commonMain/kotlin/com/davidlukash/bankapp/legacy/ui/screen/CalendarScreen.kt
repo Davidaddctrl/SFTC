@@ -76,8 +76,8 @@ import com.davidlukash.bankapp.migrated.database.RecurringType
 import com.davidlukash.bankapp.legacy.ui.item.TransactionItem
 import com.davidlukash.bankapp.legacy.ui.accountState
 import com.davidlukash.bankapp.legacy.ui.category.RawCategoryDropdown
-import com.davidlukash.bankapp.legacy.ui.category.getSpecificGreen
-import com.davidlukash.bankapp.legacy.ui.category.getSpecificRed
+import com.davidlukash.bankapp.migrated.ui.input.getSpecificGreen
+import com.davidlukash.bankapp.migrated.ui.input.getSpecificRed
 import com.davidlukash.bankapp.migrated.database.entities.Category
 import com.davidlukash.bankapp.migrated.database.entities.RecurringOverride
 import com.davidlukash.bankapp.migrated.database.entities.RecurringTransaction

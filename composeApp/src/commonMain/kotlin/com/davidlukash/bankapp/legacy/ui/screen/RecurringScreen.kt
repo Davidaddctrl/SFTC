@@ -29,8 +29,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.davidlukash.bankapp.legacy.ui.category.RawCategoryDropdown
-import com.davidlukash.bankapp.legacy.ui.category.getSpecificGreen
-import com.davidlukash.bankapp.legacy.ui.category.getSpecificRed
+import com.davidlukash.bankapp.migrated.ui.input.getSpecificGreen
+import com.davidlukash.bankapp.migrated.ui.input.getSpecificRed
 import com.davidlukash.bankapp.migrated.database.entities.Category
 import com.davidlukash.bankapp.migrated.database.entities.RecurringOverride
 import com.davidlukash.bankapp.migrated.database.entities.RecurringTransaction

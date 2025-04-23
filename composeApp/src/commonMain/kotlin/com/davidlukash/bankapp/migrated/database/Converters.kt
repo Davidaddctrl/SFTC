@@ -2,7 +2,7 @@ package com.davidlukash.bankapp.migrated.database
 
 import androidx.compose.ui.graphics.Color
 import androidx.room.TypeConverter
-import com.davidlukash.bankapp.legacy.ui.category.predefinedColors
+import com.davidlukash.bankapp.migrated.ui.input.predefinedColors
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinLocalDate
