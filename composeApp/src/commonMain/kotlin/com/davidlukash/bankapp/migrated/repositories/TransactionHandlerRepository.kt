@@ -22,10 +22,7 @@ class TransactionHandlerRepository(
         val lastTotal: Double,
     )
 
-    suspend fun fetchTransactionsUntilDateWithTotal(currentDate: LocalDate, currentAccount: Account? = accountState.value): TransactionsResult {
-        if (currentAccount == null) {
-            return TransactionsResult(listOf(), listOf(), 0.0, 0.0)
-        }
+    suspend fun fetchTransactionsUntilDateWithTotal(currentDate: LocalDate, currentAccount: Account): TransactionsResult {
         val transactions = transactionRepository.getByCardNameAndDate(currentAccount.name, currentDate)
 
         val allRecurringTransactions = recurringTransactionRepository.getByCardNameAsList(currentAccount.name)

@@ -14,6 +14,7 @@ import com.davidlukash.bankapp.legacy.db
 import com.davidlukash.bankapp.legacy.selectedCategoryDao
 import com.davidlukash.bankapp.legacy.selectedRecurringCategoryDao
 import com.davidlukash.bankapp.legacy.transactionDao
+import com.davidlukash.bankapp.legacy.ui.accountState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -51,7 +52,9 @@ class CalendarScreenViewModel : ViewModel() {
 
     suspend fun _fetchTransactions() {
         withContext(Dispatchers.IO) {
-            val response = transactionHandlerRepository.fetchTransactionsUntilDateWithTotal(currentDate.value)
+            val response = transactionHandlerRepository.fetchTransactionsUntilDateWithTotal(currentDate.value,
+                accountState.value!!
+            )
             _transactionsState.value = response.transactions
             _recurringTransactionsState.value = response.recurringTransactions
             _thisTotal.value = response.thisTotal
