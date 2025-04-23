@@ -1,5 +1,6 @@
 package com.davidlukash.bankapp
 
+import android.content.pm.ActivityInfo
 import android.content.res.AssetManager
 import android.net.wifi.WifiManager
 import android.os.Bundle
@@ -9,7 +10,9 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
@@ -22,6 +25,7 @@ import com.davidlukash.bankapp.legacy.init
 import com.davidlukash.bankapp.migrated.database.Database
 import com.davidlukash.bankapp.migrated.ui.App
 import io.ktor.http.*
+import io.ktor.serialization.Configuration
 import io.ktor.server.application.*
 import io.ktor.server.cio.*
 import io.ktor.server.engine.*
@@ -54,6 +58,15 @@ class MainActivity : ComponentActivity() {
         Companion.assets = applicationContext.assets
         init()
         setContent {
+            val windowSizeClass = calculateWindowSizeClass(this@MainActivity)
+
+            // Adjust orientation based on window size class
+            if ((windowSizeClass.widthSizeClass == WindowWidthSizeClass.Compact)) {
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            } else {
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            }
+
             App(
                 calculateWindowSizeClass(this@MainActivity)
             )
