@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.MaterialTheme
@@ -20,7 +21,7 @@ fun ExpandedNavigation(navController: NavController, drawerState: DrawerState, n
     Surface(shape = RoundedCornerShape(32.dp), modifier = Modifier.padding(12.dp).shadow(4.dp, shape = RoundedCornerShape(32.dp))) {
         Row {
             ModalDrawerSheet(
-                Modifier.fillMaxHeight(),
+                Modifier.fillMaxHeight().width(330.dp),
                 drawerContainerColor = MaterialTheme.colorScheme.surface
             ) {
                 Column(modifier = Modifier.fillMaxHeight().padding(6.dp)) {
