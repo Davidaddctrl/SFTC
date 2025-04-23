@@ -1,5 +1,6 @@
 package com.davidlukash.bankapp.migrated.ui.navigation
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.Icon
@@ -44,6 +45,9 @@ fun AppDrawerItem(navController: NavController, screen: Any, filledIcon: ImageVe
     val backStackEntry by navController.currentBackStackEntryAsState()
     val selected = backStackEntry?.destination?.route == screen::class.qualifiedName
     val coroutineScope = rememberCoroutineScope()
+    val iconTint by animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.primary else LocalContentColor.current
+    )
     NavigationDrawerItem(
         selected = selected,
         onClick = {
@@ -59,7 +63,7 @@ fun AppDrawerItem(navController: NavController, screen: Any, filledIcon: ImageVe
                 else
                     outlinedIcon,
                 contentDescription = label,
-                tint = if (selected) MaterialTheme.colorScheme.primary else LocalContentColor.current
+                tint = iconTint
             )
         },
         label = {
@@ -69,7 +73,7 @@ fun AppDrawerItem(navController: NavController, screen: Any, filledIcon: ImageVe
                 overflow = TextOverflow.Ellipsis,
                 style = LocalTextStyle.current.copy(
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
-                    color = if (selected) MaterialTheme.colorScheme.primary else LocalContentColor.current
+                    color = iconTint
                 )
             )
         },
