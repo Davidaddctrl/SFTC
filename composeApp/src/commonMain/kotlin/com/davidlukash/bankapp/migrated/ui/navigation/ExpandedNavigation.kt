@@ -21,7 +21,7 @@ fun ExpandedNavigation(navController: NavController, drawerState: DrawerState, n
     Surface(shape = RoundedCornerShape(32.dp), modifier = Modifier.padding(12.dp).shadow(4.dp, shape = RoundedCornerShape(32.dp))) {
         Row {
             ModalDrawerSheet(
-                Modifier.fillMaxHeight().width(330.dp),
+                Modifier.fillMaxHeight().width(300.dp),
                 drawerContainerColor = MaterialTheme.colorScheme.surface
             ) {
                 Column(modifier = Modifier.fillMaxHeight().padding(6.dp)) {

@@ -14,7 +14,7 @@ import androidx.navigation.NavHostController
 
 @Composable
 fun CompactNavigation(navController: NavController, drawerState: DrawerState, navigationData: List<NavigationItemData>) {
-    ModalDrawerSheet(Modifier.fillMaxHeight().width(330.dp)) {
+    ModalDrawerSheet(Modifier.fillMaxHeight().width(300.dp)) {
         Column(modifier = Modifier.fillMaxHeight().padding(6.dp)) {
             DrawerSheet(navController, drawerState, navigationData)
         }
