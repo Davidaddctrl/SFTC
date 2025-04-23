@@ -9,10 +9,18 @@ import kotlin.reflect.KClass
 import kotlin.reflect.full.createInstance
 import kotlin.reflect.full.isSubclassOf
 
-class ViewModelFactory : ViewModelProvider.Factory {
+object ViewModelFactory : ViewModelProvider.Factory {
+    private val instanceMap = mutableMapOf<KClass<*>, BaseViewModel>()
+
     override fun <T : ViewModel> create(modelClass: KClass<T>, extras: CreationExtras): T {
         if (modelClass.isSubclassOf(BaseViewModel::class)) {
-            return modelClass.createInstance()
+            val savedInstance = instanceMap[modelClass]
+            if (savedInstance != null) {
+                return savedInstance as T
+            }
+            val instance = modelClass.createInstance()
+            instanceMap[modelClass] = instance as BaseViewModel
+            return instance
         }
         throw IllegalArgumentException("Unknown ViewModel class")
     }
