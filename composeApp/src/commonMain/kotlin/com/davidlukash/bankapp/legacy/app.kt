@@ -28,10 +28,7 @@ inline fun dispatchIO(crossinline code: suspend () -> Unit) {
     }
 }
 
-infix fun Number.addRound(other: Number): Double = (
-        BigDecimal(other.toDouble()) +
-                BigDecimal(this.toDouble())
-        ).toDouble()
+
 
 //The date format is needed for the calendar and transaction screens
 

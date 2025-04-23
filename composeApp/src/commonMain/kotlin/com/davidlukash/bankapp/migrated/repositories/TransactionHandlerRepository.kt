@@ -1,12 +1,11 @@
 package com.davidlukash.bankapp.migrated.repositories
 
-import com.davidlukash.bankapp.legacy.addRound
 import com.davidlukash.bankapp.migrated.database.RecurringType
 import com.davidlukash.bankapp.migrated.database.TransactionType
 import com.davidlukash.bankapp.migrated.database.entities.Account
 import com.davidlukash.bankapp.migrated.database.entities.RecurringTransaction
 import com.davidlukash.bankapp.migrated.database.entities.Transaction
-import com.davidlukash.bankapp.legacy.ui.accountState
+import com.davidlukash.bankapp.migrated.ui.addRound
 import kotlinx.datetime.LocalDate
 import kotlin.collections.forEach
 

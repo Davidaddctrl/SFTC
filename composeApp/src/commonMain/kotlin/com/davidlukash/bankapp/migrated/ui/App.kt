@@ -24,6 +24,7 @@ import com.davidlukash.bankapp.migrated.ui.screens.homescreen.HomeScreen
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.format.char
 import org.jetbrains.compose.resources.vectorResource
+import java.math.BigDecimal
 
 val dateFormat = LocalDate.Format {
     dayOfMonth()
@@ -32,6 +33,11 @@ val dateFormat = LocalDate.Format {
     char('/')
     year()
 }
+
+infix fun Number.addRound(other: Number): Double = (
+        BigDecimal(other.toDouble()) +
+                BigDecimal(this.toDouble())
+        ).toDouble()
 
 @Composable
 fun App(windowSizeClass: WindowSizeClass) {

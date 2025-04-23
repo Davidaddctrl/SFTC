@@ -14,7 +14,7 @@ import com.davidlukash.bankapp.migrated.repositories.RecurringTransactionReposit
 import com.davidlukash.bankapp.migrated.repositories.SelectedCategoryRepository
 import com.davidlukash.bankapp.migrated.repositories.SelectedRecurringCategoryRepository
 import com.davidlukash.bankapp.migrated.repositories.TransactionRepository
-import com.davidlukash.bankapp.legacy.ui.accountState
+
 import kotlinx.serialization.Serializable
 import kotlin.collections.contains
 
