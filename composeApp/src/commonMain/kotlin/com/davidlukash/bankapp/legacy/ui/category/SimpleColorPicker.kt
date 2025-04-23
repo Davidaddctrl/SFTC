@@ -10,17 +10,19 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.davidlukash.bankapp.isDarkTheme
+import com.davidlukash.bankapp.isLight
 
 val Red: Color = Color(0xFFE57373)
 
 @Composable
-fun getSpecificRed() = if (isDarkTheme) Color(0xFFE57373) else Color(220, 20, 60)
+fun getSpecificRed() = if (LocalContentColor.current.isLight) Color(0xFFE57373) else Color(220, 20, 60)
 
 val DarkRed = Color(0xFFC62828)
 val LightRed = Color(0xFFFFCDD2)
@@ -28,7 +30,7 @@ val LightRed = Color(0xFFFFCDD2)
 val Green: Color = Color(0xFF388E3C)
 
 @Composable
-fun getSpecificGreen() = if (isDarkTheme) Color(0xFF81C784) else Color(0xFF388E3C)
+fun getSpecificGreen() = if (LocalContentColor.current.isLight) Color(0xFF81C784) else Color(0xFF388E3C)
 
 val DarkGreen = Color(0xFF2E7D32)
 val LightGreen = Color(0xFFC8E6C9)
@@ -71,6 +73,26 @@ val predefinedColors = listOf(
 )
 
 @Composable
+fun ColorSurface(selectedColor: Color, color: Color, onColorSelected: (Color) -> Unit) {
+    Box(modifier = Modifier.padding(2.dp)) {
+        Surface(
+            modifier = Modifier
+                .size(40.dp)
+                .clickable { onColorSelected(color) }
+                .aspectRatio(1f),
+            color = color,
+            shape = RoundedCornerShape(8.dp),
+            border = BorderStroke(
+                2.dp, if (color == selectedColor) {
+                    LocalContentColor.current
+                } else
+                    Color.Transparent
+            )
+        ) {}
+    }
+}
+
+@Composable
 fun SimpleColorPicker(selectedColor: Color, onColorSelected: (Color) -> Unit) {
     val colors = predefinedColors
 
@@ -80,24 +102,7 @@ fun SimpleColorPicker(selectedColor: Color, onColorSelected: (Color) -> Unit) {
     ) {
         items(colors.size) { index ->
             val color = colors[index]
-            Box(modifier = Modifier.padding(2.dp)) {
-                Surface(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clickable { onColorSelected(color) }
-                        .aspectRatio(1f),
-                    color = color,
-                    shape = RoundedCornerShape(8.dp),
-                    border = BorderStroke(
-                        2.dp, if (color == selectedColor) {
-                            if (isSystemInDarkTheme()) {
-                                Color.White
-                            } else Color.Black
-                        } else
-                            Color.Transparent
-                    )
-                ) {}
-            }
+            ColorSurface(selectedColor = selectedColor, color = color, onColorSelected = onColorSelected)
         }
     }
 }
