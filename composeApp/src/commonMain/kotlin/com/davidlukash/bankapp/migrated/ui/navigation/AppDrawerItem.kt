@@ -8,6 +8,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -77,6 +78,7 @@ fun AppDrawerItem(navController: NavController, screen: Any, filledIcon: ImageVe
                 )
             )
         },
-        modifier = Modifier.padding(bottom = 8.dp)
+        modifier =  Modifier
+            .padding(NavigationDrawerItemDefaults.ItemPadding)
     )
 }
