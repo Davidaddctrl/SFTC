@@ -1,5 +1,8 @@
 package com.davidlukash.bankapp.migrated.ui.navigation
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -24,16 +27,29 @@ fun NavigationDrawer(
     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
-            if (windowSizeClass.widthSizeClass == WindowWidthSizeClass.Compact) {
+            AnimatedVisibility(
+                visible = windowSizeClass.widthSizeClass == WindowWidthSizeClass.Compact,
+                enter = slideInHorizontally(initialOffsetX = { -it }),
+                exit = slideOutHorizontally(targetOffsetX = { -it })
+            ) {
                 CompactNavigation(navController, drawerState, navigationData)
             }
         },
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)
     ) {
         Row {
-            if (windowSizeClass.widthSizeClass == WindowWidthSizeClass.Medium) {
+            AnimatedVisibility(
+                visible = windowSizeClass.widthSizeClass == WindowWidthSizeClass.Medium,
+                enter = slideInHorizontally(initialOffsetX = { -it }),
+                exit = slideOutHorizontally(targetOffsetX = { -it })
+            ) {
                 NavigationRail(navController, navigationData)
-            } else if (windowSizeClass.widthSizeClass == WindowWidthSizeClass.Expanded) {
+            }
+            AnimatedVisibility(
+                visible = windowSizeClass.widthSizeClass == WindowWidthSizeClass.Expanded,
+                enter = slideInHorizontally(initialOffsetX = { -it }),
+                exit = slideOutHorizontally(targetOffsetX = { -it })
+            ) {
                 ExpandedNavigation(navController, drawerState, navigationData)
             }
             content()

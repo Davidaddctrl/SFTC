@@ -19,8 +19,7 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TopBar(drawerState: DrawerState) {
-    val coroutineScope = rememberCoroutineScope()
+fun TopBar() {
     TopAppBar(
         title = {
             Text("Home", textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())

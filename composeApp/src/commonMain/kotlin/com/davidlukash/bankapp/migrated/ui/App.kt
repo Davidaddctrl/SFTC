@@ -15,9 +15,13 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.createGraph
+import bankappcompose.composeapp.generated.resources.Res
+import bankappcompose.composeapp.generated.resources.payments
+import bankappcompose.composeapp.generated.resources.payments_filled
 import com.davidlukash.bankapp.migrated.ui.navigation.NavigationDrawer
 import com.davidlukash.bankapp.migrated.ui.navigation.NavigationItemData
 import com.davidlukash.bankapp.migrated.ui.screens.homescreen.HomeScreen
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun App(windowSizeClass: WindowSizeClass) {
@@ -32,7 +36,11 @@ fun App(windowSizeClass: WindowSizeClass) {
     val navGraph = remember(navController) {
         navController.createGraph(startDestination = Screen.HomeScreen) {
             composable<Screen.HomeScreen> {
-                HomeScreen(drawerState)
+                HomeScreen()
+            }
+
+            composable<Screen.TransactionsScreen> {
+
             }
         }
     }
@@ -43,6 +51,12 @@ fun App(windowSizeClass: WindowSizeClass) {
             filledIcon = Icons.Filled.Home,
             outlinedIcon = Icons.Outlined.Home,
             label = "Home"
+        ),
+        NavigationItemData(
+            screen = Screen.TransactionsScreen,
+            filledIcon = vectorResource(Res.drawable.payments_filled),
+            outlinedIcon = vectorResource(Res.drawable.payments),
+            label = "Transactions"
         )
     )
 

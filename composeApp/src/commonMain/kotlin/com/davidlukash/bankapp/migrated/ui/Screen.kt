@@ -6,4 +6,7 @@ import kotlinx.serialization.Serializable
 sealed class Screen() {
     @Serializable
     object HomeScreen
+
+    @Serializable
+    object TransactionsScreen
 }

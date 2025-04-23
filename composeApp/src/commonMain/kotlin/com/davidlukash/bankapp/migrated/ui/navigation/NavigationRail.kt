@@ -26,7 +26,7 @@ import org.jetbrains.compose.resources.painterResource
 fun NavigationRail(navController: NavController, navigationData: List<NavigationItemData>) {
     Surface(shape = CircleShape, modifier = Modifier.padding(12.dp).shadow(4.dp, shape = CircleShape)) {
         Row {
-            NavigationRail(modifier = Modifier.fillMaxHeight().width(80.dp).padding(6.dp)) {
+            NavigationRail(modifier = Modifier.fillMaxHeight().width(100.dp).padding(6.dp)) {
                 Icon(
                     painter = painterResource(Res.drawable.bank),
                     contentDescription = null,

@@ -17,7 +17,7 @@ import androidx.navigation.NavController
 
 @Composable
 fun ExpandedNavigation(navController: NavController, drawerState: DrawerState, navigationData: List<NavigationItemData>) {
-    Surface(shape = RoundedCornerShape(16.dp), modifier = Modifier.padding(12.dp).shadow(4.dp, shape = RoundedCornerShape(16.dp))) {
+    Surface(shape = RoundedCornerShape(32.dp), modifier = Modifier.padding(12.dp).shadow(4.dp, shape = RoundedCornerShape(32.dp))) {
         Row {
             ModalDrawerSheet(
                 Modifier.fillMaxHeight(),
