@@ -71,9 +71,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.davidlukash.bankapp.legacy.categoryDao
 import com.davidlukash.bankapp.legacy.ui.input.DropdownSelection
-import com.davidlukash.bankapp.legacy.ui.item.ItemPair
+import com.davidlukash.bankapp.migrated.ui.ItemPair
 import com.davidlukash.bankapp.migrated.database.RecurringType
-import com.davidlukash.bankapp.legacy.ui.item.TransactionItem
+import com.davidlukash.bankapp.migrated.ui.TransactionItem
 import com.davidlukash.bankapp.legacy.ui.accountState
 import com.davidlukash.bankapp.legacy.ui.category.RawCategoryDropdown
 import com.davidlukash.bankapp.migrated.ui.input.getSpecificGreen
@@ -409,7 +409,7 @@ object CalendarScreen : Screen("CalendarScreen") {
                 ) {
                     Button(
                         onClick = {
-                            LocalAlertManager.close()
+                            close()
                             viewModel.deleteTransactions(transaction)
                         }) {
                         Text("Delete")

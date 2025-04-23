@@ -1,4 +1,4 @@
-package com.davidlukash.bankapp.legacy.ui.item
+package com.davidlukash.bankapp.migrated.ui
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
