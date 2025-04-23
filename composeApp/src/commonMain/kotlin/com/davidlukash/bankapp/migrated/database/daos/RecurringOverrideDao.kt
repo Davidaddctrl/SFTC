@@ -2,7 +2,7 @@ package com.davidlukash.bankapp.migrated.database.daos
 
 import androidx.room.Dao
 import androidx.room.Query
-import com.davidlukash.bankapp.legacy.database.entity.RecurringOverride
+import com.davidlukash.bankapp.migrated.database.entities.RecurringOverride
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
 import java.util.UUID

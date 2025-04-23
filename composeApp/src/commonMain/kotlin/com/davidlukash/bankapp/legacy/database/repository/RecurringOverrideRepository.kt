@@ -1,7 +1,7 @@
 package com.davidlukash.bankapp.legacy.database.repository
 
-import com.davidlukash.bankapp.legacy.database.entity.RecurringOverride
-import com.davidlukash.bankapp.legacy.database.dao.RecurringOverrideDao
+import com.davidlukash.bankapp.migrated.database.entities.RecurringOverride
+import com.davidlukash.bankapp.migrated.database.daos.RecurringOverrideDao
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
 import java.util.UUID

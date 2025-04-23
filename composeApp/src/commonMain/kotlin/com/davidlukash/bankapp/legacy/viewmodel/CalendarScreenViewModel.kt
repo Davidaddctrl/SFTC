@@ -4,8 +4,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.davidlukash.bankapp.legacy.categoryDao
-import com.davidlukash.bankapp.legacy.database.entity.RecurringTransaction
-import com.davidlukash.bankapp.legacy.database.entity.Transaction
+import com.davidlukash.bankapp.migrated.database.entities.RecurringTransaction
+import com.davidlukash.bankapp.migrated.database.entities.Transaction
 import com.davidlukash.bankapp.legacy.database.repository.RecurringOverrideRepository
 import com.davidlukash.bankapp.legacy.database.repository.RecurringTransactionRepository
 import com.davidlukash.bankapp.legacy.database.repository.TransactionHandlerRepository

@@ -31,10 +31,10 @@ import androidx.compose.ui.unit.dp
 import bankappcompose.composeapp.generated.resources.Res
 import bankappcompose.composeapp.generated.resources.tune
 import com.davidlukash.bankapp.legacy.ui.category.RawCategoryDropdown
-import com.davidlukash.bankapp.legacy.database.entity.Category
-import com.davidlukash.bankapp.legacy.database.entity.SelectedCategory
+import com.davidlukash.bankapp.migrated.database.entities.Category
+import com.davidlukash.bankapp.migrated.database.entities.SelectedCategory
 import com.davidlukash.bankapp.migrated.database.TransactionType
-import com.davidlukash.bankapp.legacy.database.entity.Transaction
+import com.davidlukash.bankapp.migrated.database.entities.Transaction
 import com.davidlukash.bankapp.legacy.ui.input.datepicker.DatePickerField
 import com.davidlukash.bankapp.legacy.ui.item.ListItem
 import com.davidlukash.bankapp.legacy.ui.order.OrderOption

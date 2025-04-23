@@ -14,7 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.davidlukash.bankapp.legacy.database.entity.Settings
+import com.davidlukash.bankapp.migrated.database.entities.Settings
 import com.davidlukash.bankapp.legacy.viewmodel.SettingsScreenViewModel
 
 object SettingsScreen : Screen("SettingsScreen") {

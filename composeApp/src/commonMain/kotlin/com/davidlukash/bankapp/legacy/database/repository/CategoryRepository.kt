@@ -1,7 +1,7 @@
 package com.davidlukash.bankapp.legacy.database.repository
 
-import com.davidlukash.bankapp.legacy.database.entity.Category
-import com.davidlukash.bankapp.legacy.database.dao.CategoryDao
+import com.davidlukash.bankapp.migrated.database.entities.Category
+import com.davidlukash.bankapp.migrated.database.daos.CategoryDao
 import kotlinx.coroutines.flow.Flow
 
 class CategoryRepository(override val dao: CategoryDao) : BaseRepository<Category>() {

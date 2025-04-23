@@ -1,7 +1,7 @@
 package com.davidlukash.bankapp.legacy.database.repository
 
-import com.davidlukash.bankapp.legacy.database.entity.Transaction
-import com.davidlukash.bankapp.legacy.database.dao.TransactionDao
+import com.davidlukash.bankapp.migrated.database.entities.Transaction
+import com.davidlukash.bankapp.migrated.database.daos.TransactionDao
 import kotlinx.datetime.LocalDate
 
 class TransactionRepository(override val dao: TransactionDao) : BaseRepository<Transaction>() {

@@ -26,15 +26,6 @@ fun TopBar(drawerState: DrawerState) {
             Text("Home", textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         },
         expandedHeight = TopAppBarDefaults.TopAppBarExpandedHeight / 2,
-        navigationIcon = {
-            IconButton(onClick = {
-                coroutineScope.launch {
-                    drawerState.open()
-                }
-            }) {
-                Icon(Icons.Default.Menu, contentDescription = "Menu")
-            }
-        },
         modifier = Modifier.fillMaxWidth(),
     )
 }

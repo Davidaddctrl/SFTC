@@ -11,7 +11,6 @@ import androidx.room.RoomDatabase
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.davidlukash.bankapp.legacy.License
 import com.davidlukash.bankapp.migrated.database.Database
-import com.davidlukash.bankapp.legacy.database.entity.Settings
 import com.davidlukash.bankapp.legacy.database.migrations.Migration4To5
 import com.davidlukash.bankapp.legacy.database.migrations.Migration5To6
 import com.davidlukash.bankapp.legacy.database.migrations.Migration6To7
@@ -41,7 +40,7 @@ fun buildDatabase(builder: RoomDatabase.Builder<Database>): Database =
 
 val isDarkTheme: Boolean
     @Composable get() {
-        val settings by remember { db.settingsDao().get() }.collectAsState(initial = Settings())
+        val settings by remember { db.settingsDao().get() }.collectAsState(initial = com.davidlukash.bankapp.migrated.database.entities.Settings())
         return settings.dark_theme_enabled
     }
 

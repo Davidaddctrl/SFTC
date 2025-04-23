@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import bankappcompose.composeapp.generated.resources.Res
 import bankappcompose.composeapp.generated.resources.open_in_browser
-import com.davidlukash.bankapp.legacy.database.entity.Account
+import com.davidlukash.bankapp.migrated.database.entities.Account
 import com.davidlukash.bankapp.formatMoney
 import com.davidlukash.bankapp.legacy.ui.accountState
 import com.davidlukash.bankapp.legacy.ui.category.getSpecificGreen

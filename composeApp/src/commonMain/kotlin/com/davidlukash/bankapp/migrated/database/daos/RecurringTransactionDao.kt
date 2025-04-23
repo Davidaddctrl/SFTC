@@ -2,7 +2,7 @@ package com.davidlukash.bankapp.migrated.database.daos
 
 import androidx.room.Dao
 import androidx.room.Query
-import com.davidlukash.bankapp.legacy.database.entity.RecurringTransaction
+import com.davidlukash.bankapp.migrated.database.entities.RecurringTransaction
 import kotlinx.coroutines.flow.Flow
 
 @Dao

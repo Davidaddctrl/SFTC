@@ -1,7 +1,7 @@
 package com.davidlukash.bankapp.legacy.database.repository
 
-import com.davidlukash.bankapp.legacy.database.entity.RecurringTransaction
-import com.davidlukash.bankapp.legacy.database.dao.RecurringTransactionDao
+import com.davidlukash.bankapp.migrated.database.entities.RecurringTransaction
+import com.davidlukash.bankapp.migrated.database.daos.RecurringTransactionDao
 import kotlinx.coroutines.flow.Flow
 
 class RecurringTransactionRepository(override val dao: RecurringTransactionDao) : BaseRepository<RecurringTransaction>() {

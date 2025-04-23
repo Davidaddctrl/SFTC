@@ -13,6 +13,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.contentColorFor
+import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
+import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -56,7 +58,6 @@ import javax.swing.JFrame
 import javax.swing.SwingUtilities
 import java.awt.event.MouseEvent as AwtMouseEvent
 
-var state: WindowState? = null
 val chartJsPath: File? by lazy {
     // Load chart.js from resources
     val resourceStream: InputStream? = object {}.javaClass.getResourceAsStream("/chart.js")
@@ -80,7 +81,7 @@ val chartJsPath: File? by lazy {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3WindowSizeClassApi::class)
 fun main() {
     System.setProperty("prism.order", "d3d")
     System.setProperty("prism.allowhidpi", "false")
@@ -90,13 +91,13 @@ fun main() {
 
 
     application {
-        state = rememberWindowState(width = 1600.dp, height = 900.dp)
+        val state = rememberWindowState(width = 1600.dp, height = 900.dp)
         Window(
             onCloseRequest = ::exitApplication,
-            title = "BankAppCompose",
-            state = state!!
+            title = "Simple Finance - Take Control",
+            state = state
         ) {
-            com.davidlukash.bankapp.migrated.ui.App()
+            com.davidlukash.bankapp.migrated.ui.App(WindowSizeClass.calculateFromSize(state.size))
         }
     }
 }

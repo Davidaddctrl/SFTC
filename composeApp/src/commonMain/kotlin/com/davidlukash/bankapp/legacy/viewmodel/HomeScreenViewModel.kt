@@ -3,7 +3,7 @@ package com.davidlukash.bankapp.legacy.viewmodel
 import androidx.compose.material3.SnackbarHostState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.davidlukash.bankapp.legacy.database.entity.Account
+import com.davidlukash.bankapp.migrated.database.entities.Account
 import com.davidlukash.bankapp.legacy.db
 import com.davidlukash.bankapp.legacy.database.repository.AccountRepository
 import com.davidlukash.bankapp.legacy.database.repository.RecurringOverrideRepository

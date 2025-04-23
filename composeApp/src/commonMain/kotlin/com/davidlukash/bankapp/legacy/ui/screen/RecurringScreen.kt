@@ -31,11 +31,11 @@ import androidx.compose.ui.unit.dp
 import com.davidlukash.bankapp.legacy.ui.category.RawCategoryDropdown
 import com.davidlukash.bankapp.legacy.ui.category.getSpecificGreen
 import com.davidlukash.bankapp.legacy.ui.category.getSpecificRed
-import com.davidlukash.bankapp.legacy.database.entity.Category
-import com.davidlukash.bankapp.legacy.database.entity.RecurringOverride
-import com.davidlukash.bankapp.legacy.database.entity.RecurringTransaction
+import com.davidlukash.bankapp.migrated.database.entities.Category
+import com.davidlukash.bankapp.migrated.database.entities.RecurringOverride
+import com.davidlukash.bankapp.migrated.database.entities.RecurringTransaction
 import com.davidlukash.bankapp.migrated.database.RecurringType
-import com.davidlukash.bankapp.legacy.database.entity.SelectedRecurringCategory
+import com.davidlukash.bankapp.migrated.database.entities.SelectedRecurringCategory
 import com.davidlukash.bankapp.migrated.database.TransactionType
 import com.davidlukash.bankapp.legacy.categoryDao
 import com.davidlukash.bankapp.legacy.dateFormat

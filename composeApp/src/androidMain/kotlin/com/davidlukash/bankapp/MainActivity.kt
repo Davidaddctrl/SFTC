@@ -6,20 +6,28 @@ import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
+import androidx.compose.material3.windowsizeclass.WindowSizeClass
+import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.DpSize
 import androidx.room.Room
-import com.davidlukash.bankapp.migrated.database.Database
 import com.davidlukash.bankapp.legacy.init
+import com.davidlukash.bankapp.migrated.database.Database
 import com.davidlukash.bankapp.migrated.ui.App
-import io.ktor.http.ContentType
-import io.ktor.http.HttpStatusCode
-import io.ktor.http.defaultForFileExtension
-import io.ktor.server.application.install
-import io.ktor.server.cio.CIO
-import io.ktor.server.engine.embeddedServer
-import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
-import io.ktor.server.response.respondText
-import io.ktor.server.routing.get
-import io.ktor.server.routing.routing
+import io.ktor.http.*
+import io.ktor.server.application.*
+import io.ktor.server.cio.*
+import io.ktor.server.engine.*
+import io.ktor.server.plugins.contentnegotiation.*
+import io.ktor.server.response.*
+import io.ktor.server.routing.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -31,6 +39,7 @@ import java.io.File
 class MainActivity : ComponentActivity() {
     private var serverJob: Job? = null
 
+    @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         migrateDatabaseIfNeeded()
@@ -45,7 +54,9 @@ class MainActivity : ComponentActivity() {
         Companion.assets = applicationContext.assets
         init()
         setContent {
-            App()
+            App(
+                calculateWindowSizeClass(this@MainActivity)
+            )
         }
         filesFolder = filesDir
     }
@@ -105,7 +116,10 @@ class MainActivity : ComponentActivity() {
                 install(ContentNegotiation) {}
                 routing {
                     get("/chart.html") {
-                        call.respondText(contentType = ContentType.defaultForFileExtension(".html"), HttpStatusCode.OK) {
+                        call.respondText(
+                            contentType = ContentType.defaultForFileExtension(".html"),
+                            HttpStatusCode.OK
+                        ) {
                             val bytes = assets.open("chart.html").readBytes()
                             bytes.toString(Charsets.UTF_8)
                         }
@@ -132,5 +146,14 @@ class MainActivity : ComponentActivity() {
         var db: Database? = null
         var wifiManager: WifiManager? = null
         var assets: AssetManager? = null
+    }
+}
+
+@OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
+@Composable
+@Preview
+fun AppPreview() {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        App(WindowSizeClass.calculateFromSize(DpSize(maxWidth, maxHeight)))
     }
 }

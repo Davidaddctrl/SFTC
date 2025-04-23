@@ -2,7 +2,7 @@ package com.davidlukash.bankapp.legacy
 
 import androidx.navigation.NavHostController
 import com.davidlukash.bankapp.getDatabase
-import com.davidlukash.bankapp.legacy.database.entity.Settings
+import com.davidlukash.bankapp.migrated.database.entities.Settings
 import com.davidlukash.bankapp.legacy.database.repository.SettingsRepository
 import com.davidlukash.bankapp.legacy.ui.screens
 import io.ktor.client.HttpClient

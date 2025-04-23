@@ -2,7 +2,7 @@ package com.davidlukash.bankapp.migrated.database.daos
 
 import androidx.room.Dao
 import androidx.room.Query
-import com.davidlukash.bankapp.legacy.database.entity.SelectedCategory
+import com.davidlukash.bankapp.migrated.database.entities.SelectedCategory
 
 import kotlinx.coroutines.flow.Flow
 import java.util.UUID

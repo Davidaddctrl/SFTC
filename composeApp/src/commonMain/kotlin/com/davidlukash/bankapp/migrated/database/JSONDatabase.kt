@@ -1,12 +1,12 @@
 package com.davidlukash.bankapp.migrated.database
 
-import com.davidlukash.bankapp.legacy.database.entity.Account
-import com.davidlukash.bankapp.legacy.database.entity.Category
-import com.davidlukash.bankapp.legacy.database.entity.RecurringOverride
-import com.davidlukash.bankapp.legacy.database.entity.RecurringTransaction
-import com.davidlukash.bankapp.legacy.database.entity.SelectedCategory
-import com.davidlukash.bankapp.legacy.database.entity.SelectedRecurringCategory
-import com.davidlukash.bankapp.legacy.database.entity.Transaction
+import com.davidlukash.bankapp.migrated.database.entities.Account
+import com.davidlukash.bankapp.migrated.database.entities.Category
+import com.davidlukash.bankapp.migrated.database.entities.RecurringOverride
+import com.davidlukash.bankapp.migrated.database.entities.RecurringTransaction
+import com.davidlukash.bankapp.migrated.database.entities.SelectedCategory
+import com.davidlukash.bankapp.migrated.database.entities.SelectedRecurringCategory
+import com.davidlukash.bankapp.migrated.database.entities.Transaction
 import com.davidlukash.bankapp.legacy.database.repository.AccountRepository
 import com.davidlukash.bankapp.legacy.database.repository.CategoryRepository
 import com.davidlukash.bankapp.legacy.database.repository.RecurringOverrideRepository

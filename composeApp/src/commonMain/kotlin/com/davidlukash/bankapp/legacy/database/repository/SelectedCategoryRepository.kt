@@ -1,7 +1,7 @@
 package com.davidlukash.bankapp.legacy.database.repository
 
-import com.davidlukash.bankapp.legacy.database.entity.SelectedCategory
-import com.davidlukash.bankapp.legacy.database.dao.SelectedCategoryDao
+import com.davidlukash.bankapp.migrated.database.entities.SelectedCategory
+import com.davidlukash.bankapp.migrated.database.daos.SelectedCategoryDao
 import kotlinx.coroutines.flow.Flow
 import java.util.UUID
 

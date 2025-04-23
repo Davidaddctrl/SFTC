@@ -1,6 +1,6 @@
 package com.davidlukash.bankapp.migrated.database.daos
 
-import com.davidlukash.bankapp.legacy.database.entity.Account
+import com.davidlukash.bankapp.migrated.database.entities.Account
 import androidx.room.Dao
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow

@@ -22,7 +22,7 @@ import bankappcompose.composeapp.generated.resources.Res
 import bankappcompose.composeapp.generated.resources.category
 import com.davidlukash.bankapp.legacy.categoryDao
 import com.davidlukash.bankapp.legacy.ui.manager.GlobalAlertManager
-import com.davidlukash.bankapp.legacy.database.entity.Category
+import com.davidlukash.bankapp.migrated.database.entities.Category
 import com.davidlukash.bankapp.legacy.dispatchIO
 import com.davidlukash.bankapp.legacy.ui.screen.TransactionsScreen
 import org.jetbrains.compose.resources.vectorResource

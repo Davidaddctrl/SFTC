@@ -1,6 +1,6 @@
 package com.davidlukash.bankapp.legacy.database.repository
 
-import com.davidlukash.bankapp.legacy.database.dao.BaseDao
+import com.davidlukash.bankapp.migrated.database.daos.BaseDao
 
 abstract class BaseRepository<T>() {
     abstract val dao: BaseDao<T>

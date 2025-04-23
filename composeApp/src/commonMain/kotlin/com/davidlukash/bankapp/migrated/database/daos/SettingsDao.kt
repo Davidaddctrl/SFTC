@@ -2,7 +2,7 @@ package com.davidlukash.bankapp.migrated.database.daos
 
 import androidx.room.Dao
 import androidx.room.Query
-import com.davidlukash.bankapp.legacy.database.entity.Settings
+import com.davidlukash.bankapp.migrated.database.entities.Settings
 import kotlinx.coroutines.flow.Flow
 
 @Dao

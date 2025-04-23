@@ -2,7 +2,7 @@ package com.davidlukash.bankapp.migrated.database.daos
 
 import androidx.room.Dao
 import androidx.room.Query
-import com.davidlukash.bankapp.legacy.database.entity.SelectedRecurringCategory
+import com.davidlukash.bankapp.migrated.database.entities.SelectedRecurringCategory
 
 import kotlinx.coroutines.flow.Flow
 import java.util.UUID

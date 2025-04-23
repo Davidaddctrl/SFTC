@@ -3,22 +3,22 @@ package com.davidlukash.bankapp.migrated.database
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
-import com.davidlukash.bankapp.legacy.database.entity.Account
-import com.davidlukash.bankapp.legacy.database.dao.AccountDao
-import com.davidlukash.bankapp.legacy.database.dao.CategoryDao
-import com.davidlukash.bankapp.legacy.database.dao.TransactionDao
-import com.davidlukash.bankapp.legacy.database.dao.RecurringOverrideDao
-import com.davidlukash.bankapp.legacy.database.dao.RecurringTransactionDao
-import com.davidlukash.bankapp.legacy.database.dao.SelectedCategoryDao
-import com.davidlukash.bankapp.legacy.database.dao.SelectedRecurringCategoryDao
-import com.davidlukash.bankapp.legacy.database.dao.SettingsDao
-import com.davidlukash.bankapp.legacy.database.entity.Category
-import com.davidlukash.bankapp.legacy.database.entity.RecurringOverride
-import com.davidlukash.bankapp.legacy.database.entity.RecurringTransaction
-import com.davidlukash.bankapp.legacy.database.entity.SelectedCategory
-import com.davidlukash.bankapp.legacy.database.entity.SelectedRecurringCategory
-import com.davidlukash.bankapp.legacy.database.entity.Settings
-import com.davidlukash.bankapp.legacy.database.entity.Transaction
+import com.davidlukash.bankapp.migrated.database.daos.AccountDao
+import com.davidlukash.bankapp.migrated.database.daos.CategoryDao
+import com.davidlukash.bankapp.migrated.database.daos.RecurringOverrideDao
+import com.davidlukash.bankapp.migrated.database.daos.RecurringTransactionDao
+import com.davidlukash.bankapp.migrated.database.daos.SelectedCategoryDao
+import com.davidlukash.bankapp.migrated.database.daos.SelectedRecurringCategoryDao
+import com.davidlukash.bankapp.migrated.database.daos.SettingsDao
+import com.davidlukash.bankapp.migrated.database.daos.TransactionDao
+import com.davidlukash.bankapp.migrated.database.entities.Account
+import com.davidlukash.bankapp.migrated.database.entities.Category
+import com.davidlukash.bankapp.migrated.database.entities.RecurringOverride
+import com.davidlukash.bankapp.migrated.database.entities.RecurringTransaction
+import com.davidlukash.bankapp.migrated.database.entities.SelectedCategory
+import com.davidlukash.bankapp.migrated.database.entities.SelectedRecurringCategory
+import com.davidlukash.bankapp.migrated.database.entities.Settings
+import com.davidlukash.bankapp.migrated.database.entities.Transaction
 
 @Database(entities = [
     Account::class,

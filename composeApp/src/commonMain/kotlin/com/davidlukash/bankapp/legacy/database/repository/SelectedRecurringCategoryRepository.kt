@@ -1,7 +1,7 @@
 package com.davidlukash.bankapp.legacy.database.repository
 
-import com.davidlukash.bankapp.legacy.database.entity.SelectedRecurringCategory
-import com.davidlukash.bankapp.legacy.database.dao.SelectedRecurringCategoryDao
+import com.davidlukash.bankapp.migrated.database.entities.SelectedRecurringCategory
+import com.davidlukash.bankapp.migrated.database.daos.SelectedRecurringCategoryDao
 import kotlinx.coroutines.flow.Flow
 import java.util.UUID
 

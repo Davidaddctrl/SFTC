@@ -15,7 +15,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.davidlukash.bankapp.legacy.database.entity.Account
+import com.davidlukash.bankapp.migrated.database.entities.Account
 import com.davidlukash.bankapp.isDarkTheme
 import com.davidlukash.bankapp.legacy.navController
 import com.davidlukash.bankapp.legacy.ui.manager.GlobalAlertManager
