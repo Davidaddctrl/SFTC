@@ -44,7 +44,7 @@ import com.davidlukash.bankapp.migrated.ui.ItemPair
 import com.davidlukash.bankapp.migrated.ui.TransactionItem
 import com.davidlukash.bankapp.legacy.ui.accountState
 import com.davidlukash.bankapp.legacy.categoryDao
-import com.davidlukash.bankapp.legacy.dateFormat
+import com.davidlukash.bankapp.migrated.ui.dateFormat
 import com.davidlukash.bankapp.legacy.dispatchIO
 import com.davidlukash.bankapp.format
 import com.davidlukash.bankapp.legacy.selectedCategoryDao

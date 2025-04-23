@@ -38,7 +38,7 @@ import com.davidlukash.bankapp.migrated.database.RecurringType
 import com.davidlukash.bankapp.migrated.database.entities.SelectedRecurringCategory
 import com.davidlukash.bankapp.migrated.database.TransactionType
 import com.davidlukash.bankapp.legacy.categoryDao
-import com.davidlukash.bankapp.legacy.dateFormat
+import com.davidlukash.bankapp.migrated.ui.dateFormat
 import com.davidlukash.bankapp.legacy.dispatchIO
 import com.davidlukash.bankapp.format
 import com.davidlukash.bankapp.formatMoney
