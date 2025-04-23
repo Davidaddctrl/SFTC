@@ -3,7 +3,7 @@ package com.davidlukash.bankapp.migrated.database.entities
 import androidx.compose.ui.graphics.Color
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import com.davidlukash.bankapp.legacy.database.serializer.ColorSerializer
+import com.davidlukash.bankapp.migrated.serializers.ColorSerializer
 import kotlinx.serialization.Serializable
 
 @Serializable

@@ -3,9 +3,9 @@ package com.davidlukash.bankapp.migrated.database.entities
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
-import com.davidlukash.bankapp.legacy.database.serializer.LocalDateSerializer
+import com.davidlukash.bankapp.migrated.serializers.LocalDateSerializer
 import com.davidlukash.bankapp.migrated.database.TransactionType
-import com.davidlukash.bankapp.legacy.database.serializer.UUIDSerializer
+import com.davidlukash.bankapp.migrated.serializers.UUIDSerializer
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
 import java.util.UUID
