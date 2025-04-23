@@ -31,8 +31,7 @@ fun DrawerSheet(navController: NavController, drawerState: DrawerState, navigati
     ) {
         Text(
             "Simple Finance - Take Control",
-            modifier = Modifier.padding(16.dp),
-            style = MaterialTheme.typography.headlineLarge.copy(fontSize = 18.sp)
+            modifier = Modifier.padding(horizontal = 16.dp),
         )
         Icon(
             painter = painterResource(Res.drawable.bank),
