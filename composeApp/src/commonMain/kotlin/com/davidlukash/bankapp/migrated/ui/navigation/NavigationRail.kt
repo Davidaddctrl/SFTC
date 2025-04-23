@@ -31,7 +31,7 @@ fun NavigationRail(navController: NavController, navigationData: List<Navigation
                     painter = painterResource(Res.drawable.bank),
                     contentDescription = null,
                     modifier = Modifier.size(60.dp).padding(8.dp),
-                    tint = Color.Black
+                    tint = LocalContentColor.current
                 )
                 HorizontalDivider()
                 navigationData.forEach { navigationData ->
