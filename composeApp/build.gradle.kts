@@ -75,6 +75,7 @@ kotlin {
             implementation(libs.ktor.server.cors)
             implementation(libs.slf4j.android)
             implementation(libs.coil3.coil.compose)
+            implementation(libs.androidx.material3.window.size.klass)
         }
 
         desktopMain.dependencies {
