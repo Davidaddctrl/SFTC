@@ -24,6 +24,7 @@ import java.io.File
 import java.net.ServerSocket
 import java.text.NumberFormat
 import java.util.*
+import kotlin.math.pow
 import kotlin.random.Random
 
 expect fun getDatabase(): Database
@@ -153,3 +154,26 @@ fun Color.toHex(): String {
 
 fun format(number: Double): String = String.format("%.2f", number)
 fun formatMoney(money: Double): String = NumberFormat.getCurrencyInstance(Locale.UK).format(money)
+
+val Color.luminance get(): Float {
+    // Convert the Color's RGBA components to values between 0 and 1
+    val r = red
+    val g = green
+    val b = blue
+
+    // Apply gamma correction (linearize the values)
+    val rLinear = if (r <= 0.03928f) r / 12.92f else ((r + 0.055f) / 1.055f).pow(2.4f)
+    val gLinear = if (g <= 0.03928f) g / 12.92f else ((g + 0.055f) / 1.055f).pow(2.4f)
+    val bLinear = if (b <= 0.03928f) b / 12.92f else ((b + 0.055f) / 1.055f).pow(2.4f)
+
+    // Calculate luminance
+    return 0.2126f * rLinear + 0.7152f * gLinear + 0.0722f * bLinear
+}
+
+val Color.isDark get(): Boolean {
+    return luminance <= 0.5f
+}
+
+val Color.isLight get(): Boolean {
+    return luminance > 0.5f
+}
