@@ -39,7 +39,7 @@ fun DrawerSheet(navController: NavController, drawerState: DrawerState, navigati
             painter = painterResource(Res.drawable.bank),
             contentDescription = null,
             modifier = Modifier.size(60.dp).padding(end = 16.dp),
-            tint = Color.Black
+            tint = LocalContentColor.current
         )
     }
     HorizontalDivider()
