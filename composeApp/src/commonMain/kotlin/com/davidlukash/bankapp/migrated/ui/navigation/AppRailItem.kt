@@ -1,5 +1,6 @@
 package com.davidlukash.bankapp.migrated.ui.navigation
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.outlined.Home
@@ -39,6 +40,9 @@ fun NavigationItemData.RailItem(navController: NavController) {
 fun AppRailItem(navController: NavController, screen: Any, filledIcon: ImageVector, outlinedIcon: ImageVector, label: String) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val selected = backStackEntry?.destination?.route == screen::class.qualifiedName
+    val iconTint by animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.primary else LocalContentColor.current
+    )
     NavigationRailItem(
         selected = selected,
         onClick = {
@@ -51,7 +55,7 @@ fun AppRailItem(navController: NavController, screen: Any, filledIcon: ImageVect
                 else
                     outlinedIcon,
                 contentDescription = label,
-                tint = if (selected) MaterialTheme.colorScheme.primary else LocalContentColor.current
+                tint = iconTint
             )
         },
         label = {
@@ -61,7 +65,7 @@ fun AppRailItem(navController: NavController, screen: Any, filledIcon: ImageVect
                 overflow = TextOverflow.Ellipsis,
                 style = LocalTextStyle.current.copy(
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
-                    color = if (selected) MaterialTheme.colorScheme.primary else LocalContentColor.current
+                    color = iconTint
                 )
             )
         },
