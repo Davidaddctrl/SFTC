@@ -9,7 +9,7 @@ import androidx.activity.compose.setContent
 import androidx.room.Room
 import com.davidlukash.bankapp.migrated.database.Database
 import com.davidlukash.bankapp.legacy.init
-import com.davidlukash.bankapp.legacy.ui.App
+import com.davidlukash.bankapp.migrated.ui.App
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.defaultForFileExtension

@@ -96,7 +96,7 @@ fun main() {
             title = "BankAppCompose",
             state = state!!
         ) {
-            App()
+            com.davidlukash.bankapp.migrated.ui.App()
         }
     }
 }
