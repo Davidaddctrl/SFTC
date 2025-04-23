@@ -5,7 +5,7 @@ import com.davidlukash.bankapp.migrated.database.entities.Account
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-class GlobalViewModel : ViewModel() {
+class GlobalViewModel : BaseViewModel() {
     private val _currentAccountState = MutableStateFlow<Account?>(null)
     val currentAccountState: StateFlow<Account?> = _currentAccountState
 
