@@ -14,11 +14,23 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.davidlukash.bankapp.migrated.ViewModelFactory
 import com.davidlukash.bankapp.migrated.viewmodels.HomeScreenViewModel
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.davidlukash.bankapp.migrated.database.entities.Account
 
 @Composable
 fun MainContent(innerPadding: PaddingValues) {
     val viewModel: HomeScreenViewModel = viewModel(factory = ViewModelFactory)
     val accounts by remember { viewModel.accounts }.collectAsState()
+    var dialogOpened by remember { mutableStateOf(false) }
+    var account: Account? by remember { mutableStateOf(null) }
+    account?.let { account ->
+        if (dialogOpened) {
+            DeleteAccountDialog(account) {
+                dialogOpened = false
+            }
+        }
+    }
 
     LaunchedEffect(Unit) {
         viewModel.fetchAccounts()
@@ -29,7 +41,10 @@ fun MainContent(innerPadding: PaddingValues) {
     ) {
         Text("Accounts", modifier = Modifier.padding(bottom = 8.dp), style = MaterialTheme.typography.headlineSmall)
         HorizontalDivider()
-        AccountCardRow(accounts, openAccount = {}, onDelete = {})
+        AccountCardRow(accounts, openAccount = {}, onDelete = {
+            account = it
+            dialogOpened = true
+        })
         HorizontalDivider()
     }
 }
