@@ -118,7 +118,7 @@ fun Modifier.horizontalLazyRowScroll(coroutineScope: CoroutineScope, lazyState: 
                     val scrollDelta = event.changes.firstOrNull()?.scrollDelta?.y
                     if (scrollDelta != null && scrollDelta != 0f) {
                         coroutineScope.launch {
-                            lazyState.scrollBy(scrollDelta * 48)
+                            lazyState.scrollBy(scrollDelta * 96)
                         }
                     }
                 }
