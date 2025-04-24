@@ -60,6 +60,15 @@ expect fun JetpackWebChart(
     modifier: Modifier = Modifier,
 )
 
+@Composable
+fun Chart(
+    configuration: JsonObject,
+    backgroundColor: Color = Color.Transparent,
+    modifier: Modifier = Modifier,
+) {
+    JetpackWebChart(configuration, backgroundColor, modifier)
+}
+
 fun Color.toHtmlColor(): String {
     return "rgba(${(red * 255).toInt()}, ${(green * 255).toInt()}, ${(blue * 255).toInt()}, $alpha)"
 }
