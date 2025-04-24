@@ -27,5 +27,6 @@ fun MainContent(innerPadding: PaddingValues) {
         Text("Accounts", modifier = Modifier.padding(bottom = 8.dp), style = MaterialTheme.typography.headlineSmall)
         HorizontalDivider()
         AccountCardRow(accounts, openAccount = {}, onDelete = {})
+        HorizontalDivider()
     }
 }
