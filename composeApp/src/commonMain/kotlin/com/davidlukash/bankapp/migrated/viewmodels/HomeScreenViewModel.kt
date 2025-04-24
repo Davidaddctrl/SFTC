@@ -63,4 +63,16 @@ class HomeScreenViewModel : BaseViewModel() {
             _fetchAccounts()
         }
     }
+
+    private suspend fun _addAccount(name: String) {
+        withContext(Dispatchers.IO) {
+            accountRepository.insert(Account(name = name))
+        }
+    }
+
+    fun addAccount(name: String) {
+        viewModelScope.launch {
+            _addAccount(name)
+        }
+    }
 }
