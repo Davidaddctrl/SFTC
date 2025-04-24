@@ -36,15 +36,6 @@ kotlin {
     sourceSets {
         val commonMain by getting
         val desktopMain by getting
-        val javaFxVersion = "21.0.4"
-        val platform = org.gradle.internal.os.OperatingSystem.current()
-        val javafxPlatform = when {
-            platform.isWindows -> "win"
-            platform.isMacOsX -> "mac"
-            platform.isLinux -> "linux"
-            else -> throw GradleException("Unsupported OS: $platform")
-        }
-
         androidMain.dependencies {
             implementation(compose.preview)
             implementation(libs.androidx.activity.compose)
@@ -82,12 +73,6 @@ kotlin {
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutines.swing)
             implementation(libs.logback.classic)
-            implementation("org.openjfx:javafx-controls:$javaFxVersion:$javafxPlatform")
-            implementation("org.openjfx:javafx-swing:$javaFxVersion:$javafxPlatform")
-            implementation("org.openjfx:javafx-web:$javaFxVersion:$javafxPlatform")
-            implementation("org.openjfx:javafx-base:$javaFxVersion:$javafxPlatform")
-            implementation("org.openjfx:javafx-graphics:$javaFxVersion:$javafxPlatform")
-            implementation("org.openjfx:javafx-media:$javaFxVersion:$javafxPlatform")
             //implementation(libs.coil.svg)
         }
 

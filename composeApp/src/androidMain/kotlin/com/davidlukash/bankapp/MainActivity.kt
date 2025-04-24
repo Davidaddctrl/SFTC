@@ -44,8 +44,6 @@ import java.io.File
 
 
 class MainActivity : ComponentActivity() {
-    private var serverJob: Job? = null
-
     @RequiresApi(Build.VERSION_CODES.S)
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -120,49 +118,6 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
-
-    override fun onStart() {
-        super.onStart()
-        // Start the Ktor server when the activity starts
-        startKtorServer()
-    }
-
-    override fun onStop() {
-        super.onStop()
-        // Stop the Ktor server when the activity stops
-        stopKtorServer()
-    }
-
-    private fun startKtorServer() {
-        serverJob = CoroutineScope(Dispatchers.IO).launch {
-            embeddedServer(CIO, port = 8080, host = "127.0.0.1") {
-                install(ContentNegotiation) {}
-                routing {
-                    get("/chart.html") {
-                        call.respondText(
-                            contentType = ContentType.defaultForFileExtension(".html"),
-                            HttpStatusCode.OK
-                        ) {
-                            val bytes = assets.open("chart.html").readBytes()
-                            bytes.toString(Charsets.UTF_8)
-                        }
-                    }
-
-                    get("chart.js") {
-                        call.respondText(contentType = ContentType.defaultForFileExtension(".js"), HttpStatusCode.OK) {
-                            val bytes = assets.open("chart.js").readBytes()
-                            bytes.toString(Charsets.UTF_8)
-                        }
-                    }
-                }
-            }.start(wait = false)
-        }
-    }
-
-    private fun stopKtorServer() {
-        serverJob?.cancel()
-    }
-
 
     companion object {
         var filesFolder: File? = null

@@ -53,92 +53,6 @@ val isDarkTheme: Boolean
         return settings.dark_theme_enabled
     }
 
-@Composable
-expect fun JetpackWebChart(
-    configuration: JsonObject,
-    backgroundColor: Color = Color.Transparent,
-    modifier: Modifier = Modifier,
-)
-
-@Composable
-fun Chart(
-    configuration: JsonObject,
-    backgroundColor: Color = Color.Transparent,
-    modifier: Modifier = Modifier,
-) {
-    JetpackWebChart(configuration, backgroundColor, modifier)
-}
-
-fun Color.toHtmlColor(): String {
-    return "rgba(${(red * 255).toInt()}, ${(green * 255).toInt()}, ${(blue * 255).toInt()}, $alpha)"
-}
-
-fun escapeForJavaScript(input: String): String {
-    return input
-        .replace("\\", "\\\\")  // Escape backslash first
-        .replace("\"", "\\\"")  // Escape double quotes
-        .replace("'", "\\'")    // Escape single quotes
-        .replace("\n", "\\n")   // Escape new lines
-        .replace("\r", "\\r")   // Escape carriage return
-        .replace("\t", "\\t")   // Escape tab
-}
-
-
-fun buildHTMLChart(configuration: JsonObject, chartJsPath: File?, backgroundColor: Color, contentColor: Color) = """
-                        <!DOCTYPE html>
-                        <html lang="en">
-                        <head>
-                            <meta charset="UTF-8">
-                            <style>
-                            html, body {
-                              margin: 0;
-                              padding: 0;
-                              width: 100%;
-                              height: 100%;
-                              background-color: ${backgroundColor.toHtmlColor()};
-                            }
-                            
-                            #chart-container {
-                              width: 100vw;  /* Full width */
-                              height: 100vh; /* Full height */
-                              background-color: ${backgroundColor.toHtmlColor()};
-                            }
-                            
-                            canvas {
-                              width: 100% !important;
-                              height: 100% !important;
-                            }
-                            </style>
-                        </head>
-                        <body>
-                        <div id="chart-container">
-                          <canvas id="chart"></canvas>
-                        </div>
-                        <script src="file://${chartJsPath?.path}"></script>
-                        <script>
-                            contentColor = "${contentColor.toHex()}";
-                            backgroundColor = "${backgroundColor.toHex()}";
-                            Chart.defaults.color = contentColor; // Default text color
-                            Chart.defaults.backgroundColor = backgroundColor; // Background color (for tooltips, etc.)
-                            Chart.defaults.borderColor = contentColor + '33'; // Border color (subtle)
-
-                            // Plugin settings
-                            Chart.defaults.plugins.legend.labels.color = contentColor; // Legend text color
-                            Chart.defaults.plugins.tooltip.backgroundColor = contentColor; // Tooltip background
-                            Chart.defaults.plugins.tooltip.titleColor = backgroundColor; // Tooltip title color
-                            Chart.defaults.plugins.tooltip.bodyColor = backgroundColor; // Tooltip text color
-                            var ctx = document.getElementById('chart').getContext('2d');
-                            var chart = new Chart(ctx, JSON.parse("${
-    escapeForJavaScript(
-        Json.encodeToString(
-            configuration
-        )
-    )
-}"));
-                        </script>
-                        </body>
-                        </html>
-                    """.trimIndent()
 
 fun getRandomAvailablePort(): Int {
     var port: Int
@@ -162,12 +76,6 @@ fun getRandomAvailablePort(): Int {
 }
 
 expect fun getLicense(type: License): String
-
-fun Color.toHex(): String {
-    val argb = this.toArgb()
-    return String.format("#%06X", (argb and 0xFFFFFF))
-}
-
 
 fun format(number: Double): String = String.format("%.2f", number)
 fun formatMoney(money: Double): String = NumberFormat.getCurrencyInstance(Locale.UK).format(money)
