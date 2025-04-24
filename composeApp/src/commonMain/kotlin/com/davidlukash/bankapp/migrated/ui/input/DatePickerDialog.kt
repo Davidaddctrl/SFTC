@@ -8,14 +8,14 @@ import kotlinx.datetime.*
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
 fun DatePickerDialog(
-    initialDate: LocalDate,
+    date: LocalDate,
     onDateSelected: (LocalDate) -> Unit = {},
     onDismiss: () -> Unit = {},
 ) {
 
     val datePickerState = rememberDatePickerState(
-        initialSelectedDateMillis = initialDate // Convert the date to epoch milliseconds
-            .atTime(0, 0).toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
+        initialSelectedDateMillis = date // Convert the date to epoch milliseconds
+            .atTime(12, 0).toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
     )
 
     DatePickerDialog(onDismissRequest = onDismiss, confirmButton = {

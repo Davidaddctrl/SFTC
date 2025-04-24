@@ -18,7 +18,7 @@ import kotlinx.datetime.format
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DatePickerField(
-    initialDate: LocalDate,
+    date: LocalDate,
     label: String,
     iconEnabled: Boolean = true,
     fieldEnabled: Boolean = true,
@@ -26,8 +26,7 @@ fun DatePickerField(
     onDateSelected: (LocalDate) -> Unit = {},
 ) {
     var showDatePicker by remember { mutableStateOf(false) } // Variable for the visibility of the date picker
-    var date by remember { mutableStateOf(initialDate) } // Variable for the current date
-    var dateText by remember { mutableStateOf(initialDate.format(dateFormat)) } // The date text
+    val dateText by derivedStateOf { date.format(dateFormat) } // The date text
 
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         TextField(
@@ -54,8 +53,6 @@ fun DatePickerField(
         if (showDatePicker)
             DatePickerDialog(date, onDateSelected = { selectedDate ->
                 onDateSelected(selectedDate)
-                date = selectedDate
-                dateText = selectedDate.format(dateFormat)
             }, onDismiss = {
                 showDatePicker = false
             })
