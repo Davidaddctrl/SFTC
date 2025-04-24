@@ -5,6 +5,7 @@ android-minSdk = "26"
 android-targetSdk = "35"
 androidx-activityCompose = "1.10.1"
 androidx-lifecycle = "2.8.4"
+chart = "1.1.0"
 coilCompose = "2.7.0"
 coilComposeVersion = "3.1.0"
 compose-multiplatform = "1.7.3"
@@ -32,6 +33,7 @@ androidx-material3-window-size-klass = { module = "androidx.compose.material3:ma
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "roomCompiler" }
 androidx-room-compiler-v270alpha01 = { module = "androidx.room:room-compiler", version.ref = "roomCompilerVersion" }
 androidx-sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled" }
+chart = { module = "io.github.thechance101:chart", version.ref = "chart" }
 coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coilCompose" }
 coil3-coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coilComposeVersion" }
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hiltAndroid" }
