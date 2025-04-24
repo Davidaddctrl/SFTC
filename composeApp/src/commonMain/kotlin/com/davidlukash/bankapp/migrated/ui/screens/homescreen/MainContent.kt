@@ -1,6 +1,9 @@
 package com.davidlukash.bankapp.migrated.ui.screens.homescreen
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,6 +21,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.davidlukash.bankapp.migrated.database.entities.Account
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainContent(innerPadding: PaddingValues) {
     val viewModel: HomeScreenViewModel = viewModel(factory = ViewModelFactory)
@@ -37,7 +41,7 @@ fun MainContent(innerPadding: PaddingValues) {
     }
 
     Column(
-        modifier = Modifier.padding(innerPadding)
+        modifier = Modifier.padding(innerPadding).verticalScroll(rememberScrollState())
     ) {
         Text("Accounts", modifier = Modifier.padding(bottom = 8.dp), style = MaterialTheme.typography.headlineSmall)
         HorizontalDivider()
@@ -46,5 +50,6 @@ fun MainContent(innerPadding: PaddingValues) {
             dialogOpened = true
         })
         HorizontalDivider()
+        Spacer(modifier = Modifier.height(8.dp))
     }
 }
