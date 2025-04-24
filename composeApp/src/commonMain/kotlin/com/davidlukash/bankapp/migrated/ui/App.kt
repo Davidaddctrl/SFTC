@@ -5,6 +5,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -76,9 +77,11 @@ fun App(windowSizeClass: WindowSizeClass) {
         )
     )
 
-    NavigationDrawer(navController, drawerState, windowSizeClass, navigationData) {
-        NavHost(
-            navController, navGraph
-        )
+    Scaffold {
+        NavigationDrawer(navController, drawerState, windowSizeClass, navigationData) {
+            NavHost(
+                navController, navGraph
+            )
+        }
     }
 }
