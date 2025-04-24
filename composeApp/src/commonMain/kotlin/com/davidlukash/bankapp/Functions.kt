@@ -1,5 +1,8 @@
 package com.davidlukash.bankapp
 
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -7,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.room.RoomDatabase
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.davidlukash.bankapp.legacy.License
@@ -18,6 +22,8 @@ import com.davidlukash.bankapp.migrated.database.migrations.Migration7To8
 import com.davidlukash.bankapp.migrated.database.migrations.Migration8To9
 import com.davidlukash.bankapp.migrated.database.migrations.Migration9To10
 import com.davidlukash.bankapp.legacy.db
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import java.io.File
@@ -178,4 +184,27 @@ val Color.isDark get(): Boolean {
 
 val Color.isLight get(): Boolean {
     return luminance > 0.5f
+}
+
+fun Modifier.horizontalLazyRowScroll(coroutineScope: CoroutineScope, lazyState: LazyListState): Modifier {
+    return this.pointerInput(Unit) {
+        detectHorizontalDragGestures { change, dragAmount ->
+            coroutineScope.launch {
+                lazyState.scrollBy(-dragAmount)
+            }
+        }
+    }
+        .pointerInput(Unit) {
+            awaitPointerEventScope {
+                while (true) {
+                    val event = awaitPointerEvent()
+                    val scrollDelta = event.changes.firstOrNull()?.scrollDelta?.y
+                    if (scrollDelta != null && scrollDelta != 0f) {
+                        coroutineScope.launch {
+                            lazyState.scrollBy(scrollDelta * 48)
+                        }
+                    }
+                }
+            }
+        }
 }
