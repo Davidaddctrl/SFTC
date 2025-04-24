@@ -1,6 +1,7 @@
 package com.davidlukash.bankapp.migrated.viewmodels
 
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.viewModelScope
 import com.davidlukash.bankapp.database
 import com.davidlukash.bankapp.migrated.database.entities.Account
@@ -19,7 +20,7 @@ class HomeScreenViewModel : BaseViewModel() {
     val snackbarFlow = _snackbarChannel.receiveAsFlow()
 
     private val _accounts = mutableStateListOf<Pair<Double, Account>>()
-    val accounts: List<Pair<Double, Account>> = _accounts
+    val accounts: SnapshotStateList<Pair<Double, Account>> = _accounts
 
     val accountRepository = AccountRepository(database.accountDao())
     val transactionRepository = TransactionRepository(database.transactionDao())
