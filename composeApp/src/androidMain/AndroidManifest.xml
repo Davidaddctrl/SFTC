@@ -12,8 +12,7 @@
             android:roundIcon="@drawable/ic_launcher_foreground"
             android:supportsRtl="true"
             android:theme="@android:style/Theme.Material.Light.NoActionBar"
-            tools:ignore="DiscouragedApi,RtlEnabled"
-            android:networkSecurityConfig="@xml/network_security_config">
+            tools:ignore="DiscouragedApi,RtlEnabled">
         <activity
                 android:exported="true"
                 android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|mnc|colorMode|density|fontScale|fontWeightAdjustment|keyboard|layoutDirection|locale|mcc|navigation|smallestScreenSize|touchscreen|uiMode"
