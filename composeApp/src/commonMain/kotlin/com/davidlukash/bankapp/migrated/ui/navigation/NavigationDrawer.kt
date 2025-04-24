@@ -54,6 +54,7 @@ fun NavigationDrawer(
                     Icon(
                         Icons.Filled.Menu,
                         contentDescription = "Menu",
+                        tint = LocalContentColor.current
                     )
                 }
             }
