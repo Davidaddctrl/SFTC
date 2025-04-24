@@ -622,7 +622,7 @@ object TransactionsScreen : Screen("TransactionsScreen") {
                     )
 
                     DatePickerField(
-                        initialDate = date,
+                        date = date,
                         label = "Date"
                     ) { date = it }
 
