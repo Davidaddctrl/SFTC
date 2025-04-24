@@ -1,4 +1,4 @@
-package com.davidlukash.bankapp.legacy.ui.input
+package com.davidlukash.bankapp.migrated.ui.input
 
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.DropdownMenuItem

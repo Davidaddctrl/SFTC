@@ -70,7 +70,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.davidlukash.bankapp.legacy.categoryDao
-import com.davidlukash.bankapp.legacy.ui.input.DropdownSelection
+import com.davidlukash.bankapp.migrated.ui.input.DropdownSelection
 import com.davidlukash.bankapp.migrated.ui.ItemPair
 import com.davidlukash.bankapp.migrated.database.RecurringType
 import com.davidlukash.bankapp.migrated.ui.TransactionItem

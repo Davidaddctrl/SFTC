@@ -39,7 +39,7 @@ import com.davidlukash.bankapp.migrated.ui.input.DatePickerField
 import com.davidlukash.bankapp.legacy.ui.item.ListItem
 import com.davidlukash.bankapp.legacy.ui.order.OrderOption
 import com.davidlukash.bankapp.legacy.ui.order.SortOption
-import com.davidlukash.bankapp.legacy.ui.input.DropdownSelection
+import com.davidlukash.bankapp.migrated.ui.input.DropdownSelection
 import com.davidlukash.bankapp.migrated.ui.ItemPair
 import com.davidlukash.bankapp.migrated.ui.TransactionItem
 import com.davidlukash.bankapp.legacy.ui.accountState
