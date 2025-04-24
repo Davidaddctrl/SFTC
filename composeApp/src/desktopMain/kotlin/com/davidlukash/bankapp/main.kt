@@ -41,14 +41,6 @@ import com.davidlukash.bankapp.legacy.ui.App
 import com.davidlukash.bankapp.legacy.ui.LocalScreen
 import com.davidlukash.bankapp.legacy.ui.currentScreenState
 import com.davidlukash.bankapp.legacy.init
-import javafx.animation.AnimationTimer
-import javafx.application.Platform
-import javafx.embed.swing.JFXPanel
-import javafx.scene.Scene
-import javafx.scene.input.MouseButton
-import javafx.scene.input.MouseEvent
-import javafx.scene.paint.Color
-import javafx.scene.web.WebView
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
@@ -88,10 +80,6 @@ val chartJsPath: File? by lazy {
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3WindowSizeClassApi::class)
 fun main() {
-    System.setProperty("prism.order", "d3d")
-    System.setProperty("prism.allowhidpi", "false")
-    Platform.startup {}
-    Platform.setImplicitExit(false)
     init()
 
 
