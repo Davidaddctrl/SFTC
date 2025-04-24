@@ -41,7 +41,7 @@ fun MainContent(innerPadding: PaddingValues) {
     }
 
     Column(
-        modifier = Modifier.padding(innerPadding).verticalScroll(rememberScrollState())
+        modifier = Modifier.padding(innerPadding)
     ) {
         Text("Accounts", modifier = Modifier.padding(bottom = 8.dp), style = MaterialTheme.typography.headlineSmall)
         HorizontalDivider()
