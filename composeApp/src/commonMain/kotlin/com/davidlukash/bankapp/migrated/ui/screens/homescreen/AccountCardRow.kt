@@ -27,7 +27,7 @@ fun AccountCardRow(accounts: List<Pair<Double, Account>>, openAccount: (Account)
         state = lazyState,
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        items(accounts) { (total, account) ->
+        items(accounts, key = { it.second.name }) { (total, account) ->
             AccountCard(account, total, {
                 openAccount(account)
             }, {
