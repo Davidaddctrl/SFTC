@@ -19,7 +19,7 @@ import kotlinx.coroutines.CoroutineScope
 fun AccountCard(account: Account, total: Double, openAccount: () -> Unit, onDelete: () -> Unit) {
     Card(
         shape = RoundedCornerShape(16.dp),
-        modifier = Modifier.shadow(8.dp, RoundedCornerShape(16.dp)).height(150.dp).widthIn(min = 150.dp),
+        modifier = Modifier.shadow(8.dp, RoundedCornerShape(16.dp)).height(150.dp).widthIn(min = 300.dp),
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
