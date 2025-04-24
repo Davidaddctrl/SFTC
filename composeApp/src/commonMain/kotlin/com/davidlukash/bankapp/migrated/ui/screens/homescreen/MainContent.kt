@@ -6,6 +6,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -15,7 +16,7 @@ import com.davidlukash.bankapp.migrated.viewmodels.HomeScreenViewModel
 @Composable
 fun MainContent(innerPadding: PaddingValues) {
     val viewModel: HomeScreenViewModel = viewModel(factory = ViewModelFactory)
-    val accounts = viewModel.accounts
+    val accounts = remember { viewModel.accounts }
 
     LaunchedEffect(Unit) {
         viewModel.fetchAccounts()
