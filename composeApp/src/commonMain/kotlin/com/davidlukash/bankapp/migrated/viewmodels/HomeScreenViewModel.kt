@@ -1,17 +1,66 @@
 package com.davidlukash.bankapp.migrated.viewmodels
 
+import androidx.compose.runtime.mutableStateListOf
 import androidx.lifecycle.viewModelScope
+import com.davidlukash.bankapp.database
+import com.davidlukash.bankapp.migrated.database.entities.Account
+import com.davidlukash.bankapp.migrated.repositories.*
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.datetime.Clock
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 class HomeScreenViewModel : BaseViewModel() {
     private val _snackbarChannel = Channel<String>(Channel.UNLIMITED)
     val snackbarFlow = _snackbarChannel.receiveAsFlow()
 
+    private val _accounts = mutableStateListOf<Pair<Double, Account>>()
+    val accounts: List<Pair<Double, Account>> = _accounts
+
+    val accountRepository = AccountRepository(database.accountDao())
+    val transactionRepository = TransactionRepository(database.transactionDao())
+    val recurringTransactionRepository = RecurringTransactionRepository(database.recurringTransactionDao())
+    val recurringOverrideRepository = RecurringOverrideRepository(database.recurringOverrideDao())
+    val transactionHandlerRepository = TransactionHandlerRepository(
+        transactionRepository,
+        recurringTransactionRepository,
+        recurringOverrideRepository
+    )
+
     fun showSnackbar(message: String) {
         viewModelScope.launch {
             _snackbarChannel.send(message)
+        }
+    }
+
+    private suspend fun _fetchAccounts() {
+        val result = withContext(Dispatchers.IO) {
+            val accounts = accountRepository.getAll()
+            val result = accounts.map { account ->
+                val fetchResult = transactionHandlerRepository.fetchTransactionsUntilDateWithTotal(
+                    Clock.System.now().toLocalDateTime(
+                        TimeZone.currentSystemDefault()
+                    ).date,
+                    account
+                )
+                Pair(
+                    fetchResult.thisTotal,
+                    account
+                )
+            }
+            result
+        }
+        _accounts.clear()
+        _accounts.addAll(result)
+    }
+
+    fun fetchAccounts() {
+        viewModelScope.launch {
+            _fetchAccounts()
         }
     }
 }
