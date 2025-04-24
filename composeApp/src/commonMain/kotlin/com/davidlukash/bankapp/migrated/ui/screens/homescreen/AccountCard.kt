@@ -16,7 +16,7 @@ import com.davidlukash.bankapp.migrated.database.entities.Account
 import kotlinx.coroutines.CoroutineScope
 
 @Composable
-fun AccountCard(account: Account, total: Double) {
+fun AccountCard(account: Account, total: Double, openAccount: () -> Unit, onDelete: () -> Unit) {
     Card(
         shape = RoundedCornerShape(16.dp),
         modifier = Modifier.shadow(8.dp, RoundedCornerShape(16.dp)).height(150.dp).widthIn(min = 150.dp),
@@ -26,7 +26,7 @@ fun AccountCard(account: Account, total: Double) {
             verticalArrangement = Arrangement.Center,
             modifier = Modifier.padding(8.dp)
         ) {
-            AccountItem(account, total, openAccount = {}, onDelete = {})
+            AccountItem(account, total, openAccount, onDelete)
         }
     }
 }

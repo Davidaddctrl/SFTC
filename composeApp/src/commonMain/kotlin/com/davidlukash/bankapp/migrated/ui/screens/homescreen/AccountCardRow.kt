@@ -15,7 +15,7 @@ import com.davidlukash.bankapp.horizontalLazyRowScroll
 import com.davidlukash.bankapp.migrated.database.entities.Account
 
 @Composable
-fun AccountCardRow(accounts: List<Pair<Double, Account>>) {
+fun AccountCardRow(accounts: List<Pair<Double, Account>>, openAccount: (Account) -> Unit, onDelete: () -> Unit) {
     val coroutineScope = rememberCoroutineScope()
     val lazyState = rememberLazyListState()
     LazyRow(
@@ -28,7 +28,9 @@ fun AccountCardRow(accounts: List<Pair<Double, Account>>) {
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         items(accounts) { (total, account) ->
-            AccountCard(account, total)
+            AccountCard(account, total, {
+                openAccount(account)
+            }, onDelete)
         }
     }
 }
