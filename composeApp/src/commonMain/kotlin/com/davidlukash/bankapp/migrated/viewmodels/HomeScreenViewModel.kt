@@ -8,6 +8,8 @@ import com.davidlukash.bankapp.migrated.database.entities.Account
 import com.davidlukash.bankapp.migrated.repositories.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -19,8 +21,8 @@ class HomeScreenViewModel : BaseViewModel() {
     private val _snackbarChannel = Channel<String>(Channel.UNLIMITED)
     val snackbarFlow = _snackbarChannel.receiveAsFlow()
 
-    private val _accounts = mutableStateListOf<Pair<Double, Account>>()
-    val accounts: SnapshotStateList<Pair<Double, Account>> = _accounts
+    private val _accounts = MutableStateFlow<List<Pair<Double, Account>>>(emptyList())
+    val accounts: StateFlow<List<Pair<Double, Account>>> = _accounts
 
     val accountRepository = AccountRepository(database.accountDao())
     val transactionRepository = TransactionRepository(database.transactionDao())
@@ -55,8 +57,7 @@ class HomeScreenViewModel : BaseViewModel() {
             }
             result
         }
-        _accounts.clear()
-        _accounts.addAll(result)
+        _accounts.emit(result)
     }
 
     fun fetchAccounts() {
@@ -68,6 +69,8 @@ class HomeScreenViewModel : BaseViewModel() {
     private suspend fun _addAccount(name: String) {
         withContext(Dispatchers.IO) {
             accountRepository.insert(Account(name = name))
+            _fetchAccounts()
+            showSnackbar("Created account named $name")
         }
     }
 
