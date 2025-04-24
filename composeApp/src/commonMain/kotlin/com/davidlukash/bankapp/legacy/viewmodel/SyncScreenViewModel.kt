@@ -59,7 +59,7 @@ class SyncScreenViewModel : ViewModel() {
 
     val serverSyncOption = mutableStateOf(SyncScreen.SyncType.SEND)
 
-    val accountRepository = AccountRepository(db.cardDao())
+    val accountRepository = AccountRepository(db.accountDao())
     val transactionRepository = TransactionRepository(db.transactionDao())
     val categoryRepository = CategoryRepository(db.categoryDao())
     val selectedCategoryRepository = SelectedCategoryRepository(db.selectedCategoryDao())

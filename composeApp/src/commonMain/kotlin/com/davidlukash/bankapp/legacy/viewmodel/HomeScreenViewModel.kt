@@ -20,7 +20,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
 class HomeScreenViewModel : ViewModel() {
-    private val accountRepository = AccountRepository(db.cardDao())
+    private val accountRepository = AccountRepository(db.accountDao())
 
     private val _accounts = MutableStateFlow<Map<Account, Double>>(emptyMap())
     val accounts: StateFlow<Map<Account, Double>> = _accounts

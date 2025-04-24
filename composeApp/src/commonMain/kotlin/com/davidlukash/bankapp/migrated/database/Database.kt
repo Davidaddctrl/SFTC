@@ -33,7 +33,7 @@ import com.davidlukash.bankapp.migrated.database.entities.Transaction
     version = 10, exportSchema = true)
 @TypeConverters(Converters::class)
 abstract class Database : RoomDatabase() {
-    abstract fun cardDao(): AccountDao
+    abstract fun accountDao(): AccountDao
     abstract fun transactionDao(): TransactionDao
     abstract fun categoryDao(): CategoryDao
     abstract fun selectedCategoryDao(): SelectedCategoryDao
