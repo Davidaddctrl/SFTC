@@ -29,6 +29,8 @@ import kotlin.random.Random
 
 expect fun getDatabase(): Database
 
+val database: Database get() = getDatabase()
+
 fun buildDatabase(builder: RoomDatabase.Builder<Database>): Database =
     builder.addMigrations(
         Migration4To5,
