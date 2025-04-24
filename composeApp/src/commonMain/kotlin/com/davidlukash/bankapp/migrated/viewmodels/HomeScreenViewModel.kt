@@ -79,4 +79,18 @@ class HomeScreenViewModel : BaseViewModel() {
             _addAccount(name)
         }
     }
+
+    private suspend fun _deleteAccount(name: String) {
+        withContext(Dispatchers.IO) {
+            accountRepository.delete(Account(name = name))
+            _fetchAccounts()
+            showSnackbar("Deleted account named $name")
+        }
+    }
+
+    fun deleteAccount(name: String) {
+        viewModelScope.launch {
+            _deleteAccount(name)
+        }
+    }
 }
