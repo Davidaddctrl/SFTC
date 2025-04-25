@@ -64,7 +64,7 @@ class HomeScreenViewModel : BaseViewModel() {
 
             accounts.forEach { account ->
                 val endDate = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date + DatePeriod(days = 1)
-                val startDate = endDate.minus(DatePeriod(days = 13))
+                val startDate = endDate.minus(DatePeriod(days = 14))
 
                 var currentDate = startDate
 
