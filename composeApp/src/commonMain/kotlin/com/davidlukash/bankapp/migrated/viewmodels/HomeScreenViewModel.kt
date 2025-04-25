@@ -1,11 +1,10 @@
 package com.davidlukash.bankapp.migrated.viewmodels
 
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.viewModelScope
 import com.davidlukash.bankapp.database
 import com.davidlukash.bankapp.migrated.database.entities.Account
 import com.davidlukash.bankapp.migrated.repositories.*
+import com.davidlukash.bankapp.migrated.ui.dateFormat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,16 +12,22 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.Clock
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
+import kotlinx.datetime.*
 
 class HomeScreenViewModel : BaseViewModel() {
+    data class ReducedData(
+        val total: Double,
+        val date: LocalDate,
+    )
+
     private val _snackbarChannel = Channel<String>(Channel.UNLIMITED)
     val snackbarFlow = _snackbarChannel.receiveAsFlow()
 
     private val _accounts = MutableStateFlow<List<Pair<Double, Account>>>(emptyList())
     val accounts: StateFlow<List<Pair<Double, Account>>> = _accounts
+
+    private val _accountReducedData = MutableStateFlow<Map<Account, List<ReducedData>>>(emptyMap())
+    val accountReducedData: StateFlow<Map<Account, List<ReducedData>>> = _accountReducedData
 
     val accountRepository = AccountRepository(database.accountDao())
     val transactionRepository = TransactionRepository(database.transactionDao())
@@ -55,9 +60,36 @@ class HomeScreenViewModel : BaseViewModel() {
                     account
                 )
             }
-            result
+            val reducedData: MutableMap<Account, List<ReducedData>> = mutableMapOf()
+
+            accounts.forEach { account ->
+                val endDate = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date + DatePeriod(days = 1)
+                val startDate = endDate.minus(DatePeriod(days = 13))
+
+                var currentDate = startDate
+
+                val data = mutableListOf<ReducedData>()
+
+                while (currentDate < endDate) {
+                    val fetchResult = transactionHandlerRepository.fetchTransactionsUntilDateWithTotal(
+                        currentDate,
+                        account
+                    )
+                    data.add(
+                        ReducedData(
+                            fetchResult.thisTotal,
+                            currentDate
+                        )
+                    )
+                    currentDate += DatePeriod(days = 1)
+                }
+                reducedData[account] = data
+            }
+
+            Pair(result, reducedData)
         }
-        _accounts.emit(result)
+        _accounts.emit(result.first)
+        _accountReducedData.emit(result.second)
     }
 
     fun fetchAccounts() {
