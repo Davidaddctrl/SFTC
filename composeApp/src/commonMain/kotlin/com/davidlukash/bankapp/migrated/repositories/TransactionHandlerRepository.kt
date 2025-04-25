@@ -19,8 +19,6 @@ class TransactionHandlerRepository(
         val recurringTransactions: List<RecurringTransaction>,
         val thisTotal: Double,
         val lastTotal: Double,
-        val spentThisTotal: Double,
-        val earnedThisTotal: Double,
     )
 
     suspend fun fetchTransactionsUntilDateWithTotal(currentDate: LocalDate, currentAccount: Account): TransactionsResult {
@@ -30,21 +28,11 @@ class TransactionHandlerRepository(
         val overridesMap =
             recurringOverrideRepository.getByAccountName(currentAccount.name).groupBy { it.transaction_uuid }
         var lastTotal = 0.0
-        var spentThisTotal = 0.0
-        var earnedThisTotal = 0.0
         transactionRepository.getBeforeDateByCardName(currentAccount.name, currentDate).forEach { transaction ->
             lastTotal = lastTotal addRound (when (transaction.type) {
                 TransactionType.SPENT -> -1
                 TransactionType.EARNED -> 1
             } * transaction.money)
-            when (transaction.type) {
-                TransactionType.SPENT -> {
-                    spentThisTotal = spentThisTotal addRound transaction.money
-                }
-                TransactionType.EARNED -> {
-                    earnedThisTotal = earnedThisTotal addRound transaction.money
-                }
-            }
         }
         val recurringTransactions = mutableListOf<RecurringTransaction>()
         val totaledTransactions = mutableListOf<RecurringTransaction>()
@@ -66,15 +54,6 @@ class TransactionHandlerRepository(
                     TransactionType.SPENT -> -1
                     TransactionType.EARNED -> 1
                 } * transaction.money * filteredDates.size)
-
-                when (transaction.type) {
-                    TransactionType.SPENT -> {
-                        spentThisTotal = spentThisTotal addRound (transaction.money * filteredDates.size)
-                    }
-                    TransactionType.EARNED -> {
-                        earnedThisTotal = earnedThisTotal addRound (transaction.money * filteredDates.size)
-                    }
-                }
                 var currentDateHasOverride = false
                 overrides.forEach { override ->
                     if (override.date == currentDate) currentDateHasOverride = true
@@ -92,15 +71,6 @@ class TransactionHandlerRepository(
                         TransactionType.SPENT -> -1
                         TransactionType.EARNED -> 1
                     } * money)
-
-                    when (transaction.type) {
-                        TransactionType.SPENT -> {
-                            spentThisTotal = spentThisTotal addRound money
-                        }
-                        TransactionType.EARNED -> {
-                            earnedThisTotal = earnedThisTotal addRound money
-                        }
-                    }
 
                     if (override.date == currentDate) {
                         totaledTransactions.add(
@@ -136,37 +106,18 @@ class TransactionHandlerRepository(
                 TransactionType.SPENT -> -1
                 TransactionType.EARNED -> 1
             } * transaction.money)
-
-            when (transaction.type) {
-                TransactionType.SPENT -> {
-                    spentThisTotal = spentThisTotal addRound transaction.money
-                }
-                TransactionType.EARNED -> {
-                    earnedThisTotal = earnedThisTotal addRound transaction.money
-                }
-            }
         }
         totaledTransactions.forEach { transaction ->
             lastTotal = lastTotal addRound (when (transaction.type) {
                 TransactionType.SPENT -> 1
                 TransactionType.EARNED -> -1
             } * transaction.money)
-            when (transaction.type) {
-                TransactionType.SPENT -> {
-                    spentThisTotal = spentThisTotal addRound transaction.money
-                }
-                TransactionType.EARNED -> {
-                    earnedThisTotal = earnedThisTotal addRound transaction.money
-                }
-            }
         }
         return TransactionsResult(
             transactions = transactions,
             recurringTransactions = recurringTransactions,
             thisTotal = thisTotal,
             lastTotal = lastTotal,
-            earnedThisTotal = earnedThisTotal,
-            spentThisTotal = spentThisTotal,
         )
     }
 }
