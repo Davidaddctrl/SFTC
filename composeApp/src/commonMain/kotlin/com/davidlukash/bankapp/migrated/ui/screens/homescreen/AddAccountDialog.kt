@@ -38,7 +38,7 @@ fun AddAccountDialog(closeDialog: () -> Unit = {}) {
                 onValueChange = {
                     accountName = it
                     canCreate =
-                        accountName == accountName.removeSurrounding(" ")
+                        accountName == accountName.removePrefix(" ").removeSuffix(" ")
                                 && accountName.isNotBlank()
                                 && !accountNames.contains(accountName)
                 },
