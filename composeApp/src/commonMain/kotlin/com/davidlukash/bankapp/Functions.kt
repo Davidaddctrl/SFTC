@@ -27,6 +27,7 @@ import com.davidlukash.bankapp.migrated.database.migrations.Migration7To8
 import com.davidlukash.bankapp.migrated.database.migrations.Migration8To9
 import com.davidlukash.bankapp.migrated.database.migrations.Migration9To10
 import com.davidlukash.bankapp.legacy.db
+import com.davidlukash.bankapp.migrated.database.migrations.Migration10To11
 import com.patrykandpatrick.vico.multiplatform.cartesian.axis.rememberAxisGuidelineComponent
 import com.patrykandpatrick.vico.multiplatform.cartesian.marker.CartesianMarker
 import com.patrykandpatrick.vico.multiplatform.cartesian.marker.DefaultCartesianMarker
@@ -63,6 +64,7 @@ fun buildDatabase(builder: RoomDatabase.Builder<Database>): Database =
         Migration7To8,
         Migration8To9,
         Migration9To10,
+        Migration10To11
     ).setDriver(BundledSQLiteDriver()).build()
 
 val isDarkTheme: Boolean
