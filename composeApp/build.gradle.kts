@@ -67,7 +67,7 @@ kotlin {
             implementation(libs.slf4j.android)
             implementation(libs.coil3.coil.compose)
             implementation(libs.androidx.material3.window.size.klass)
-            implementation(libs.chart)
+            implementation(libs.vico.multiplatform.m3)
         }
 
         desktopMain.dependencies {

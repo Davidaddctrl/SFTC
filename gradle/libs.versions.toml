@@ -24,8 +24,10 @@ uiAndroid = "1.7.8"
 roomRuntime = "2.7.0"
 uiTooling = "1.7.8"
 ktorVersion = "3.1.1"
+vico = "2.1.2"
 
 [libraries]
+vico-multiplatform-m3 = { group = "com.patrykandpatrick.vico", name = "multiplatform-m3", version.ref = "vico" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activityCompose" }
 androidx-lifecycle-viewmodel = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-viewmodel", version.ref = "androidx-lifecycle" }
 androidx-lifecycle-runtime-compose = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "androidx-lifecycle" }
@@ -33,7 +35,6 @@ androidx-material3-window-size-klass = { module = "androidx.compose.material3:ma
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "roomCompiler" }
 androidx-room-compiler-v270alpha01 = { module = "androidx.room:room-compiler", version.ref = "roomCompilerVersion" }
 androidx-sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled" }
-chart = { module = "io.github.thechance101:chart", version.ref = "chart" }
 coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coilCompose" }
 coil3-coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coilComposeVersion" }
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hiltAndroid" }
