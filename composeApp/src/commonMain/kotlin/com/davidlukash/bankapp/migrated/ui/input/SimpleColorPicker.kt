@@ -1,21 +1,29 @@
 package com.davidlukash.bankapp.migrated.ui.input
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.Surface
-import androidx.compose.runtime.Composable
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Popup
+import bankappcompose.composeapp.generated.resources.Res
+import bankappcompose.composeapp.generated.resources.palette
 import com.davidlukash.bankapp.isLight
+import org.jetbrains.compose.resources.vectorResource
 
 
 @Composable
@@ -122,7 +130,7 @@ val CoralDark = Color(230, 74, 25)
 // Mint
 val MintLight = Color(204, 255, 229)
 val Mint = Color(152, 251, 152)
-val MintDark = Color(102, 187, 106)
+val MintDark = Color(108, 150, 120)
 
 // Salmon
 val SalmonLight = Color(255, 160, 160)
@@ -225,12 +233,50 @@ val predefinedColors = listOf(
     SlateLight, Slate, SlateDark
 )
 
+val predefinedColorNames = listOf(
+    "Light Red", "Red", "Dark Red",
+    "Light Orange", "Orange", "Dark Orange",
+    "Light Amber", "Amber", "Dark Amber",
+    "Light Yellow", "Yellow", "Dark Yellow",
+    "Light Lime", "Lime", "Dark Lime",
+    "Light Green", "Green", "Dark Green",
+    "Light Teal", "Teal", "Dark Teal",
+    "Light Cyan", "Cyan", "Dark Cyan",
+    "Extra Light Blue", "Light Blue", "Dark Light Blue",
+    "Light Blue", "Blue", "Dark Blue",
+    "Light Indigo", "Indigo", "Dark Indigo",
+    "Light Purple", "Purple", "Dark Purple",
+    "Light Deep Purple", "Deep Purple", "Dark Deep Purple",
+    "Light Pink", "Pink", "Dark Pink",
+    "Light Brown", "Brown", "Dark Brown",
+    "Light Grey", "Grey", "Dark Grey",
+    "Light Blue Grey", "Blue Grey", "Dark Blue Grey",
+    "Light Chartreuse", "Chartreuse", "Dark Chartreuse",
+    "Light Coral", "Coral", "Dark Coral",
+    "Light Mint", "Mint", "Dark Mint",
+    "Light Salmon", "Salmon", "Dark Salmon",
+    "Light Olive", "Olive", "Dark Olive",
+    "Light Sky Blue", "Sky Blue", "Dark Sky Blue",
+    "Light Aqua", "Aqua", "Dark Aqua",
+    "Light Lavender", "Lavender", "Dark Lavender",
+    "Light Rose", "Rose", "Dark Rose",
+    "Light Maroon", "Maroon", "Dark Maroon",
+    "Light Navy", "Navy", "Dark Navy",
+    "Light Gold", "Gold", "Dark Gold",
+    "Light Bronze", "Bronze", "Dark Bronze",
+    "Light Silver", "Silver", "Dark Silver",
+    "Light Forest", "Forest", "Dark Forest",
+    "Light Slate", "Slate", "Dark Slate"
+)
+
+val colorMap = predefinedColors.zip(predefinedColorNames).toMap()
+
 @Composable
-fun ColorSurface(selectedColor: Color, color: Color, onColorSelected: (Color) -> Unit) {
+fun ColorSurface(selectedColor: Color, color: Color, size: Dp = 36.dp, onColorSelected: (Color) -> Unit) {
     Box(modifier = Modifier.padding(2.dp)) {
         Surface(
             modifier = Modifier
-                .size(40.dp)
+                .size(size)
                 .clickable { onColorSelected(color) }
                 .aspectRatio(1f),
             color = color,
@@ -250,12 +296,136 @@ fun SimpleColorPicker(selectedColor: Color, onColorSelected: (Color) -> Unit) {
     val colors = predefinedColors
 
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(40.dp),
+        columns = GridCells.Adaptive(36.dp),
         modifier = Modifier.padding(16.dp),
     ) {
         items(colors.size) { index ->
             val color = colors[index]
             ColorSurface(selectedColor = selectedColor, color = color, onColorSelected = onColorSelected)
         }
+    }
+}
+
+@Composable
+fun ColorPickerPopup(initialColor: Color, closePopup: () -> Unit, setColor: (Color) -> Unit) {
+    var pendingColor by remember { mutableStateOf(initialColor) }
+    val colorText by derivedStateOf { colorMap[pendingColor] ?: "Unknown" }
+    val contentColor = if (pendingColor.isLight) Color.Black else Color.White
+    Popup(
+        onDismissRequest = { closePopup() },
+        alignment = Alignment.Center,
+    ) {
+        Surface(
+            color = MaterialTheme.colorScheme.surface,
+            modifier = Modifier.width(512.dp),
+            shape = RoundedCornerShape(16.dp),
+            shadowElevation = 8.dp,
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().background(pendingColor, shape = CircleShape)
+                        .padding(horizontal = 16.dp).height(60.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        "Select Color",
+                        style = MaterialTheme.typography.headlineMedium.copy(
+                            fontWeight = FontWeight.Bold
+                        ),
+                        color = contentColor,
+                    )
+                    Icon(
+                        imageVector = vectorResource(Res.drawable.palette),
+                        contentDescription = null,
+                        tint = contentColor,
+                        modifier = Modifier.size(48.dp)
+                    )
+                }
+                SimpleColorPicker(pendingColor) {
+                    pendingColor = it
+                }
+                Row(
+                    horizontalArrangement = Arrangement.End,
+                    modifier = Modifier.fillMaxWidth().background(pendingColor, shape = CircleShape)
+                        .padding(horizontal = 16.dp).height(60.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        colorText, color = contentColor, style = MaterialTheme.typography.headlineSmall.copy(
+                            fontWeight = FontWeight.Bold
+                        )
+                    )
+                    Spacer(modifier = Modifier.weight(1f))
+                    TextButton(
+                        onClick = {
+                            closePopup()
+                        }
+                    ) {
+                        Text("Dismiss", color = contentColor)
+                    }
+                    Button(
+                        onClick = {
+                            closePopup()
+                            setColor(pendingColor)
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = contentColor,
+                        )
+                    ) {
+                        Text("Select", color = pendingColor)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ColorPickerField(
+    color: Color,
+    buttonFocusRequester: FocusRequester = remember { FocusRequester() },
+    setColor: (Color) -> Unit,
+) {
+    val text by derivedStateOf { colorMap[color] ?: "Unknown" }
+    var colorPickerOpened by remember { mutableStateOf(false) }
+
+    TextField(
+        value = text,
+        readOnly = true,
+        onValueChange = {},
+        label = {
+            Row {
+                Surface(
+                    modifier = Modifier.width(210.dp).height(12.dp),
+                    color = color,
+                    shape = CircleShape
+                ) {}
+            }
+        },
+        trailingIcon = {
+            IconButton(
+                onClick = { colorPickerOpened = true },
+                modifier = Modifier.focusable().focusRequester(buttonFocusRequester)
+            ) {
+                Icon(
+                    imageVector = vectorResource(Res.drawable.palette),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(32.dp)
+                )
+            }
+        },
+        modifier = Modifier.focusable()
+    )
+
+    if (colorPickerOpened) {
+        ColorPickerPopup(
+            color,
+            closePopup = { colorPickerOpened = false },
+            setColor = setColor
+        )
     }
 }
