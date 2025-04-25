@@ -237,7 +237,7 @@ fun ColorSurface(selectedColor: Color, color: Color, onColorSelected: (Color) ->
             shape = RoundedCornerShape(8.dp),
             border = BorderStroke(
                 2.dp, if (color == selectedColor) {
-                    LocalContentColor.current
+                    if (LocalContentColor.current.isLight) Color.White else Color.Black
                 } else
                     Color.Transparent
             )
