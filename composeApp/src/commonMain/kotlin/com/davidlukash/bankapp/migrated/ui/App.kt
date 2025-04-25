@@ -1,7 +1,9 @@
 package com.davidlukash.bankapp.migrated.ui
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
@@ -59,6 +61,10 @@ fun App(windowSizeClass: WindowSizeClass) {
             composable<Screen.TransactionsScreen> {
 
             }
+
+            composable<Screen.CalendarScreen> {
+
+            }
         }
     }
 
@@ -68,6 +74,12 @@ fun App(windowSizeClass: WindowSizeClass) {
             filledIcon = Icons.Filled.Home,
             outlinedIcon = Icons.Outlined.Home,
             label = "Home"
+        ),
+        NavigationItemData(
+            screen = Screen.CalendarScreen,
+            filledIcon = Icons.Filled.DateRange,
+            outlinedIcon = Icons.Outlined.DateRange,
+            label = "Calendar"
         ),
         NavigationItemData(
             screen = Screen.TransactionsScreen,

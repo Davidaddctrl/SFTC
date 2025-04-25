@@ -9,4 +9,7 @@ sealed class Screen() {
 
     @Serializable
     object TransactionsScreen
+
+    @Serializable
+    object CalendarScreen
 }
