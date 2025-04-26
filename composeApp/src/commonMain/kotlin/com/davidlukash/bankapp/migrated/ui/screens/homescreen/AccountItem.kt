@@ -57,7 +57,7 @@ fun RowScope.AccountInfoDisplay(account: Account, total: Double) {
     Column(modifier = Modifier.fillMaxSize().weight(1f)) {
         Text(
             text = account.name, style = MaterialTheme.typography.headlineSmall.copy(
-                fontWeight = FontWeight.Normal,
+                fontWeight = FontWeight.Medium,
             )
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -74,7 +74,9 @@ fun RowScope.AccountInfoDisplay(account: Account, total: Double) {
             Text(
                 text = formatMoney(total),
                 color = getSpecificGreen(),
-                style = MaterialTheme.typography.headlineLarge
+                style = MaterialTheme.typography.headlineLarge.copy(
+                    fontWeight = FontWeight.Medium,
+                )
             )
         }
         Column(
