@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.*
@@ -18,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import bankappcompose.composeapp.generated.resources.Res
 import bankappcompose.composeapp.generated.resources.open_in_browser
+import bankappcompose.composeapp.generated.resources.open_in_new
 import com.davidlukash.bankapp.formatMoney
 import com.davidlukash.bankapp.migrated.ViewModelFactory
 import com.davidlukash.bankapp.migrated.database.entities.Account
@@ -30,9 +32,6 @@ import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun AccountItem(account: Account, total: Double, openAccount: () -> Unit, onDelete: () -> Unit) {
-    val viewModel: GlobalViewModel = viewModel(factory = ViewModelFactory)
-    val currentAccount by remember { viewModel.currentAccountState }.collectAsState()
-
     Row(
         modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
             .widthIn(min = 300.dp)
@@ -40,7 +39,7 @@ fun AccountItem(account: Account, total: Double, openAccount: () -> Unit, onDele
         verticalAlignment = Alignment.Top,
     ) {
         AccountInfoDisplay(account, total)
-        AccountActions(openAccount, onDelete)
+        AccountActions(account, openAccount, onDelete)
     }
 }
 
@@ -95,14 +94,24 @@ fun RowScope.AccountInfoDisplay(account: Account, total: Double) {
 }
 
 @Composable
-fun AccountActions(openAccount: () -> Unit, onDelete: () -> Unit) {
+fun AccountActions(account: Account, openAccount: () -> Unit, onDelete: () -> Unit) {
+    val viewModel: GlobalViewModel = viewModel(factory = ViewModelFactory)
+    val currentAccount by remember { viewModel.currentAccountState }.collectAsState()
     Column(
         verticalArrangement = Arrangement.SpaceAround
     ) {
         var expanded by remember { mutableStateOf(false) }
-        IconButton(onClick = {
-            openAccount()
-        }) { Icon(vectorResource(Res.drawable.open_in_browser), null) }
+
+        if (currentAccount != account) {
+            IconButton(onClick = {
+                openAccount()
+            }) { Icon(vectorResource(Res.drawable.open_in_new), null) }
+        }
+        else {
+            IconButton(onClick = {
+                viewModel.setAccount(null)
+            }) { Icon(Icons.Default.Close, null) }
+        }
 
 
         IconButton(onClick = {
