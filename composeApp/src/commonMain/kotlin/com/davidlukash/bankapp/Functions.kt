@@ -27,7 +27,9 @@ import com.davidlukash.bankapp.migrated.database.migrations.Migration7To8
 import com.davidlukash.bankapp.migrated.database.migrations.Migration8To9
 import com.davidlukash.bankapp.migrated.database.migrations.Migration9To10
 import com.davidlukash.bankapp.legacy.db
+import com.davidlukash.bankapp.migrated.database.entities.Settings
 import com.davidlukash.bankapp.migrated.database.migrations.Migration10To11
+import com.davidlukash.bankapp.migrated.database.migrations.Migration11To12
 import com.patrykandpatrick.vico.multiplatform.cartesian.axis.rememberAxisGuidelineComponent
 import com.patrykandpatrick.vico.multiplatform.cartesian.marker.CartesianMarker
 import com.patrykandpatrick.vico.multiplatform.cartesian.marker.DefaultCartesianMarker
@@ -64,12 +66,13 @@ fun buildDatabase(builder: RoomDatabase.Builder<Database>): Database =
         Migration7To8,
         Migration8To9,
         Migration9To10,
-        Migration10To11
+        Migration10To11,
+        Migration11To12,
     ).setDriver(BundledSQLiteDriver()).build()
 
 val isDarkTheme: Boolean
     @Composable get() {
-        val settings by remember { db.settingsDao().get() }.collectAsState(initial = com.davidlukash.bankapp.migrated.database.entities.Settings())
+        val settings by remember { db.settingsDao().get() }.collectAsState(initial = Settings())
         return settings.dark_theme_enabled
     }
 

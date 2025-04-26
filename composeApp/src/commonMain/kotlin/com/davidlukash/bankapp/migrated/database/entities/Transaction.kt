@@ -24,6 +24,7 @@ data class Transaction(
     @Serializable(with = LocalDateSerializer::class)
     var date: LocalDate,
     val card_name: String,
+    val notes: String = "",
     @Serializable(with = UUIDSerializer::class)
     @PrimaryKey()
     val id: UUID = UUID.randomUUID()

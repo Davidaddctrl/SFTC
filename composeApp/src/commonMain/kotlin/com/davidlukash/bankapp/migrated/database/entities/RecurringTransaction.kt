@@ -39,6 +39,7 @@ data class RecurringTransaction(
     @Serializable(with = LocalDateSerializer::class)
     val end_date: LocalDate = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date, // No Override
     val card_name: String, // No Override
+    val notes: String = "",
     @PrimaryKey
     @Serializable(with = UUIDSerializer::class)
     val id: UUID = UUID.randomUUID() // No Override

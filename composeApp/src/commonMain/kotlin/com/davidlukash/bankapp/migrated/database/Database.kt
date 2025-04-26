@@ -30,7 +30,7 @@ import com.davidlukash.bankapp.migrated.database.entities.Transaction
     SelectedRecurringCategory::class,
     RecurringOverride::class
                      ],
-    version = 11, exportSchema = true)
+    version = 12, exportSchema = true)
 @TypeConverters(Converters::class)
 abstract class Database : RoomDatabase() {
     abstract fun accountDao(): AccountDao
