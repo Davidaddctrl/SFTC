@@ -1,5 +1,11 @@
 package com.davidlukash.bankapp.migrated.ui
 
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
@@ -92,7 +98,11 @@ fun App(windowSizeClass: WindowSizeClass) {
     Scaffold {
         NavigationDrawer(navController, drawerState, windowSizeClass, navigationData) {
             NavHost(
-                navController, navGraph
+                navController, navGraph,
+                enterTransition = { slideInVertically { it / 3 } + fadeIn() },
+                exitTransition = { slideOutVertically { -it / 3 } + fadeOut() },
+                popEnterTransition = { slideInVertically { -it / 3 } + fadeIn() },
+                popExitTransition = { slideOutVertically { it / 3 } + fadeOut() },
             )
         }
     }
