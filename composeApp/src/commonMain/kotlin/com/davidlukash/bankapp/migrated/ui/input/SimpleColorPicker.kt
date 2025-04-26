@@ -333,7 +333,7 @@ fun ColorPickerPopup(initialColor: Color, closePopup: () -> Unit, setColor: (Col
                     Text(
                         "Select Color",
                         style = MaterialTheme.typography.headlineMedium.copy(
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Medium
                         ),
                         color = contentColor,
                     )
@@ -355,7 +355,7 @@ fun ColorPickerPopup(initialColor: Color, closePopup: () -> Unit, setColor: (Col
                 ) {
                     Text(
                         colorText, color = contentColor, style = MaterialTheme.typography.headlineSmall.copy(
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Medium
                         )
                     )
                     Spacer(modifier = Modifier.weight(1f))
