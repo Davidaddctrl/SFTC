@@ -29,6 +29,7 @@ import bankappcompose.composeapp.generated.resources.payments
 import bankappcompose.composeapp.generated.resources.payments_filled
 import com.davidlukash.bankapp.migrated.ui.navigation.NavigationDrawer
 import com.davidlukash.bankapp.migrated.ui.navigation.NavigationItemData
+import com.davidlukash.bankapp.migrated.ui.screens.calendar.CalendarScreen
 import com.davidlukash.bankapp.migrated.ui.screens.home.HomeScreen
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.format.char
@@ -69,7 +70,7 @@ fun App(windowSizeClass: WindowSizeClass) {
             }
 
             composable<Screen.CalendarScreen> {
-
+                CalendarScreen()
             }
         }
     }
