@@ -8,6 +8,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.davidlukash.bankapp.migrated.ViewModelFactory
@@ -39,7 +40,9 @@ fun MainContent(innerPadding: PaddingValues, scaffoldState: BottomSheetScaffoldS
     Column(
         modifier = Modifier.padding(innerPadding)
     ) {
-        Text("Accounts", modifier = Modifier.padding(bottom = 8.dp), style = MaterialTheme.typography.headlineSmall)
+        Text("Accounts", modifier = Modifier.padding(bottom = 8.dp), style = MaterialTheme.typography.headlineMedium.copy(
+            fontWeight = FontWeight.SemiBold,
+        ))
         HorizontalDivider()
         AccountCardRow(accounts, scaffoldState = scaffoldState, openAccount = {
             globalViewModel.setAccount(it.name)
