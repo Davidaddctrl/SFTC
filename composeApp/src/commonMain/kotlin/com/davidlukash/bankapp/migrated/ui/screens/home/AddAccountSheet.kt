@@ -1,15 +1,11 @@
-package com.davidlukash.bankapp.migrated.ui.screens.homescreen
+package com.davidlukash.bankapp.migrated.ui.screens.home
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.davidlukash.bankapp.migrated.ViewModelFactory
 import com.davidlukash.bankapp.migrated.ui.BottomSheetLayout

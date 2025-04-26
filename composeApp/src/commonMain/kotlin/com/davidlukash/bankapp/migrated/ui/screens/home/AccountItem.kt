@@ -1,6 +1,5 @@
-package com.davidlukash.bankapp.migrated.ui.screens.homescreen
+package com.davidlukash.bankapp.migrated.ui.screens.home
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -13,12 +12,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import bankappcompose.composeapp.generated.resources.Res
-import bankappcompose.composeapp.generated.resources.open_in_browser
 import bankappcompose.composeapp.generated.resources.open_in_new
 import com.davidlukash.bankapp.formatMoney
 import com.davidlukash.bankapp.migrated.ViewModelFactory

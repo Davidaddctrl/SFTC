@@ -1,4 +1,4 @@
-package com.davidlukash.bankapp.migrated.ui.screens.homescreen
+package com.davidlukash.bankapp.migrated.ui.screens.home
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding

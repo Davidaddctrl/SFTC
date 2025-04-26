@@ -1,4 +1,4 @@
-package com.davidlukash.bankapp.migrated.ui.screens.homescreen
+package com.davidlukash.bankapp.migrated.ui.screens.home
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.EaseInOutCubic
