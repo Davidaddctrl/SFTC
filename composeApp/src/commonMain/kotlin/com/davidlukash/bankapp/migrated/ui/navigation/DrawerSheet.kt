@@ -11,6 +11,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -27,18 +28,21 @@ import org.jetbrains.compose.resources.painterResource
 fun DrawerSheet(navController: NavController, drawerState: DrawerState, navigationData: List<NavigationItemData>) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth().height(64.dp)
     ) {
         Text(
             "Simple Finance\nTake Control",
-            modifier = Modifier.padding(horizontal = 16.dp),
+            modifier = Modifier.padding(horizontal = 4.dp).weight(1f),
             textAlign = TextAlign.Center,
+            style = LocalTextStyle.current.copy(
+                fontWeight = FontWeight.Bold,
+                fontSize = 18.sp
+            )
         )
         Icon(
             painter = painterResource(Res.drawable.bank),
             contentDescription = null,
-            modifier = Modifier.size(60.dp).padding(end = 16.dp),
+            modifier = Modifier.size(60.dp).padding(end = 16.dp).align(Alignment.Bottom),
             tint = LocalContentColor.current
         )
     }
