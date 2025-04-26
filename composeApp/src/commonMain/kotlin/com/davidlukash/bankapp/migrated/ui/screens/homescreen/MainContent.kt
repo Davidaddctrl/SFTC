@@ -1,6 +1,7 @@
 package com.davidlukash.bankapp.migrated.ui.screens.homescreen
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.BottomSheetScaffoldState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -11,13 +12,15 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.davidlukash.bankapp.migrated.ViewModelFactory
 import com.davidlukash.bankapp.migrated.database.entities.Account
+import com.davidlukash.bankapp.migrated.viewmodels.GlobalViewModel
 import com.davidlukash.bankapp.migrated.viewmodels.HomeScreenViewModel
 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainContent(innerPadding: PaddingValues) {
+fun MainContent(innerPadding: PaddingValues, scaffoldState: BottomSheetScaffoldState) {
     val viewModel: HomeScreenViewModel = viewModel(factory = ViewModelFactory)
+    val globalViewModel: GlobalViewModel = viewModel(factory = ViewModelFactory)
     val accounts by remember { viewModel.accounts }.collectAsState()
     var dialogOpened by remember { mutableStateOf(false) }
     var account: Account? by remember { mutableStateOf(null) }
@@ -38,7 +41,9 @@ fun MainContent(innerPadding: PaddingValues) {
     ) {
         Text("Accounts", modifier = Modifier.padding(bottom = 8.dp), style = MaterialTheme.typography.headlineSmall)
         HorizontalDivider()
-        AccountCardRow(accounts, openAccount = {}, onDelete = {
+        AccountCardRow(accounts, scaffoldState = scaffoldState, openAccount = {
+            globalViewModel.setAccount(it)
+        }, onDelete = {
             account = it
             dialogOpened = true
         })

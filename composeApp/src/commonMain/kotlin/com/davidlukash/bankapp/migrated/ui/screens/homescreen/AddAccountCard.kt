@@ -18,17 +18,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.davidlukash.bankapp.migrated.ViewModelFactory
 import com.davidlukash.bankapp.migrated.viewmodels.HomeScreenViewModel
+import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AddAccountCard() {
+fun AddAccountCard(scaffoldState: BottomSheetScaffoldState) {
     val interactionSource = remember { MutableInteractionSource() }
-    var dialogOpened by remember { mutableStateOf(false) }
-    if (dialogOpened) {
-        AddAccountDialog {
-            dialogOpened = false
-        }
-    }
-
     // Observe the pressed state
     val isPressed by interactionSource.collectIsPressedAsState()
     val isHovered by interactionSource.collectIsHoveredAsState()
@@ -36,12 +31,15 @@ fun AddAccountCard() {
         targetValue = if (isHovered || isPressed) 64.dp else 48.dp,
         label = "IconSizeAnimation"
     )
+    val coroutineScope = rememberCoroutineScope()
 
     OutlinedCard(
         shape = RoundedCornerShape(16.dp),
         modifier = Modifier.shadow(8.dp, RoundedCornerShape(16.dp)).height(150.dp).widthIn(min = 300.dp),
         onClick = {
-            dialogOpened = true
+            coroutineScope.launch {
+                scaffoldState.bottomSheetState.expand()
+            }
         },
         interactionSource = interactionSource,
     ) {

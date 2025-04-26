@@ -1,10 +1,12 @@
 package com.davidlukash.bankapp.migrated.viewmodels
 
+import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.viewModelScope
 import com.davidlukash.bankapp.database
 import com.davidlukash.bankapp.migrated.database.entities.Account
 import com.davidlukash.bankapp.migrated.repositories.*
 import com.davidlukash.bankapp.migrated.ui.dateFormat
+import com.davidlukash.bankapp.migrated.ui.input.LightBlue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -98,17 +100,31 @@ class HomeScreenViewModel : BaseViewModel() {
         }
     }
 
-    private suspend fun _addAccount(name: String) {
+    private suspend fun _addAccount(name: String, color: Color = LightBlue) {
         withContext(Dispatchers.IO) {
-            accountRepository.insert(Account(name = name))
+            accountRepository.insert(Account(name = name, color = color))
             _fetchAccounts()
             showSnackbar("Created account named $name")
         }
     }
 
-    fun addAccount(name: String) {
+    fun addAccount(name: String, color: Color = LightBlue) {
         viewModelScope.launch {
-            _addAccount(name)
+            _addAccount(name, color)
+        }
+    }
+
+    private suspend fun _modifyAccount(name: String, color: Color = LightBlue) {
+        withContext(Dispatchers.IO) {
+            accountRepository.insert(Account(name = name, color = color))
+            _fetchAccounts()
+            showSnackbar("Modified account named $name")
+        }
+    }
+
+    fun modifyAccount(name: String, color: Color = LightBlue) {
+        viewModelScope.launch {
+            _modifyAccount(name, color)
         }
     }
 

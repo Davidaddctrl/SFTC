@@ -63,7 +63,7 @@ fun LineGraph(account: Account, totalData: List<Double>, dates: List<String>) {
             style = MaterialTheme.typography.bodyMedium
         )
         val lineColors = listOf(
-            MaterialTheme.colorScheme.primary
+            account.color
         )
         val legendItemLabelComponent = rememberTextComponent(TextStyle(LocalContentColor.current, 18.sp))
         val zoomState = rememberVicoZoomState(
