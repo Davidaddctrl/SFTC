@@ -10,6 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.davidlukash.bankapp.migrated.database.entities.Account
@@ -60,12 +61,14 @@ fun LineGraph(account: Account, totalData: List<Double>, dates: List<String>) {
         Text(
             account.name,
             modifier = Modifier.padding(bottom = 8.dp),
-            style = MaterialTheme.typography.bodyMedium
+            style = MaterialTheme.typography.titleLarge.copy(
+                fontWeight = FontWeight.Medium
+            )
         )
         val lineColors = listOf(
             account.color
         )
-        val legendItemLabelComponent = rememberTextComponent(TextStyle(LocalContentColor.current, 18.sp))
+        val legendItemLabelComponent = rememberTextComponent(TextStyle(LocalContentColor.current, 18.sp, fontWeight = FontWeight.Medium))
         val zoomState = rememberVicoZoomState(
             zoomEnabled = false,
             initialZoom = Zoom.fixed(1f)
