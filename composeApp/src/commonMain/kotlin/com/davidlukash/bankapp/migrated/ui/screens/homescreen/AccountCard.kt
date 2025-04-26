@@ -25,11 +25,11 @@ import kotlinx.coroutines.CoroutineScope
 @Composable
 fun AccountCard(account: Account, total: Double, openAccount: () -> Unit, onDelete: () -> Unit) {
     val viewModel: GlobalViewModel = viewModel(factory = ViewModelFactory)
-    val currentAccount by remember { viewModel.currentAccountState }.collectAsState()
+    val currentAccount by remember { viewModel.currentAccountNameState }.collectAsState()
     Card(
         shape = RoundedCornerShape(16.dp),
         modifier = Modifier.shadow(8.dp, RoundedCornerShape(16.dp)).height(150.dp).widthIn(min = 300.dp).then(
-            if (currentAccount == account)
+            if (currentAccount == account.name)
                 Modifier.border(
                     width = 6.dp,
                     account.color,

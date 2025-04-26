@@ -42,7 +42,7 @@ fun MainContent(innerPadding: PaddingValues, scaffoldState: BottomSheetScaffoldS
         Text("Accounts", modifier = Modifier.padding(bottom = 8.dp), style = MaterialTheme.typography.headlineSmall)
         HorizontalDivider()
         AccountCardRow(accounts, scaffoldState = scaffoldState, openAccount = {
-            globalViewModel.setAccount(it)
+            globalViewModel.setAccount(it.name)
         }, onDelete = {
             account = it
             dialogOpened = true

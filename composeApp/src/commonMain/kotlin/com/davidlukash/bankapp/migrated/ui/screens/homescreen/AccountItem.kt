@@ -96,13 +96,13 @@ fun RowScope.AccountInfoDisplay(account: Account, total: Double) {
 @Composable
 fun AccountActions(account: Account, openAccount: () -> Unit, onDelete: () -> Unit) {
     val viewModel: GlobalViewModel = viewModel(factory = ViewModelFactory)
-    val currentAccount by remember { viewModel.currentAccountState }.collectAsState()
+    val currentAccount by remember { viewModel.currentAccountNameState }.collectAsState()
     Column(
         verticalArrangement = Arrangement.SpaceAround
     ) {
         var expanded by remember { mutableStateOf(false) }
 
-        if (currentAccount != account) {
+        if (currentAccount != account.name) {
             IconButton(onClick = {
                 openAccount()
             }) { Icon(vectorResource(Res.drawable.open_in_new), null) }
