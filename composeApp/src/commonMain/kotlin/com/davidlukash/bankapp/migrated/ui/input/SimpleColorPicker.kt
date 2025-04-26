@@ -387,10 +387,12 @@ fun ColorPickerPopup(initialColor: Color, closePopup: () -> Unit, setColor: (Col
 fun ColorPickerField(
     color: Color,
     buttonFocusRequester: FocusRequester = remember { FocusRequester() },
+    label: @Composable () -> Unit = {},
     setColor: (Color) -> Unit,
 ) {
     val text by derivedStateOf { colorMap[color] ?: "Unknown" }
     var colorPickerOpened by remember { mutableStateOf(false) }
+    val contentColor = if (color.isLight) Color.Black else Color.White
 
     TextField(
         value = text,
@@ -399,10 +401,21 @@ fun ColorPickerField(
         label = {
             Row {
                 Surface(
-                    modifier = Modifier.width(210.dp).height(12.dp),
+                    modifier = Modifier.width(210.dp).height(20.dp),
                     color = color,
                     shape = CircleShape
-                ) {}
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 6.dp).fillMaxSize(),
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        CompositionLocalProvider(
+                            LocalContentColor provides contentColor,
+                        ) {
+                            label()
+                        }
+                    }
+                }
             }
         },
         trailingIcon = {

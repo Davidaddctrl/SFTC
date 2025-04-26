@@ -3,8 +3,6 @@ package com.davidlukash.bankapp.migrated.ui.screens.homescreen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -90,7 +88,9 @@ fun AddAccountSheet(scaffoldState: BottomSheetScaffoldState) {
                     }
                 }),
             )
-            ColorPickerField(color, colorPickerRequester) { color = it }
+            ColorPickerField(color, colorPickerRequester, label = {
+                Text("Account Color")
+            }) { color = it }
         }
     }
 }
