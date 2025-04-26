@@ -12,6 +12,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.davidlukash.bankapp.migrated.ViewModelFactory
+import com.davidlukash.bankapp.migrated.ui.BottomSheetLayout
 import com.davidlukash.bankapp.migrated.ui.input.ColorPickerField
 import com.davidlukash.bankapp.migrated.ui.input.predefinedColors
 import com.davidlukash.bankapp.migrated.viewmodels.HomeScreenViewModel
@@ -34,63 +35,44 @@ fun AddAccountSheet(scaffoldState: BottomSheetScaffoldState) {
     var color by remember { mutableStateOf(predefinedColors[Random.nextInt(0, predefinedColors.size)]) }
     val colorPickerRequester = remember { FocusRequester() }
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize().background(color = MaterialTheme.colorScheme.surfaceContainerLow)
-            .padding(16.dp),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    BottomSheetLayout(
         topBar = {
-            Row(
-                horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Create Account", style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-            }
+            Text("Create Account", modifier = Modifier.fillMaxWidth())
         },
-        bottomBar = {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(16.dp, alignment = Alignment.End),
-                modifier = Modifier.fillMaxWidth()
+        buttons = {
+            TextButton(onClick = { coroutineScope.launch { scaffoldState.bottomSheetState.hide() } }) {
+                Text("Dismiss")
+            }
+            Button(
+                onClick = {
+                    coroutineScope.launch { scaffoldState.bottomSheetState.hide() }
+                    viewModel.addAccount(accountName, color)
+                },
+                enabled = canCreate
             ) {
-                TextButton(onClick = { coroutineScope.launch { scaffoldState.bottomSheetState.hide() } }) {
-                    Text("Dismiss")
-                }
-                Button(
-                    onClick = {
-                        coroutineScope.launch { scaffoldState.bottomSheetState.hide() }
-                        viewModel.addAccount(accountName, color)
-                    },
-                    enabled = canCreate
-                ) {
-                    Text("Create")
-                }
+                Text("Create")
             }
         }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier.padding(innerPadding).fillMaxWidth().padding(vertical = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            TextField(
-                label = { Text("Account Name") },
-                value = accountName,
-                onValueChange = {
-                    accountName = it
-                    canCreate =
-                        accountName == accountName.removePrefix(" ").removeSuffix(" ")
-                                && accountName.isNotBlank()
-                                && !accountNames.contains(accountName)
-                },
-                singleLine = true,
-                keyboardActions = KeyboardActions(onDone = {
-                    if (canCreate) {
-                        colorPickerRequester.requestFocus()
-                    }
-                }),
-            )
-            ColorPickerField(color, colorPickerRequester, label = {
-                Text("Account Color")
-            }) { color = it }
-        }
+    ) {
+        TextField(
+            label = { Text("Account Name") },
+            value = accountName,
+            onValueChange = {
+                accountName = it
+                canCreate =
+                    accountName == accountName.removePrefix(" ").removeSuffix(" ")
+                            && accountName.isNotBlank()
+                            && !accountNames.contains(accountName)
+            },
+            singleLine = true,
+            keyboardActions = KeyboardActions(onDone = {
+                if (canCreate) {
+                    colorPickerRequester.requestFocus()
+                }
+            }),
+        )
+        ColorPickerField(color, colorPickerRequester, label = {
+            Text("Account Color")
+        }) { color = it }
     }
 }
