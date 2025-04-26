@@ -29,6 +29,7 @@ import com.davidlukash.bankapp.migrated.ui.input.getSpecificRed
 import com.davidlukash.bankapp.migrated.viewmodels.GlobalViewModel
 import com.davidlukash.bankapp.migrated.viewmodels.HomeScreenViewModel
 import org.jetbrains.compose.resources.vectorResource
+import kotlin.math.abs
 
 @Composable
 fun AccountItem(account: Account, total: Double, openAccount: () -> Unit, onDelete: () -> Unit) {
@@ -61,6 +62,13 @@ fun RowScope.AccountInfoDisplay(account: Account, total: Double) {
             )
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = formatMoney(abs(total)),
+                color = if (total < 0) getSpecificRed() else getSpecificGreen(),
+                style = MaterialTheme.typography.headlineLarge.copy(
+                    fontWeight = FontWeight.Medium,
+                )
+            )
             Icon(
                 Icons.Filled.ArrowDropDown,
                 null,
@@ -70,13 +78,6 @@ fun RowScope.AccountInfoDisplay(account: Account, total: Double) {
                     ) 180f else 0f
                 ).size(24.dp),
                 tint = if (total < 0) getSpecificRed() else getSpecificGreen()
-            )
-            Text(
-                text = formatMoney(total),
-                color = getSpecificGreen(),
-                style = MaterialTheme.typography.headlineLarge.copy(
-                    fontWeight = FontWeight.Medium,
-                )
             )
         }
         Column(
