@@ -1,11 +1,15 @@
 package com.davidlukash.bankapp.migrated.ui.screens.homescreen
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.davidlukash.bankapp.migrated.ViewModelFactory
@@ -18,8 +22,12 @@ fun DeleteAccountDialog(account: Account, closeDialog: () -> Unit = {}) {
     AlertDialog(
         icon = { Icon(imageVector = Icons.Filled.Delete, contentDescription = null, modifier = Modifier.size(64.dp)) },
         text = {
-            Text(account.name)
-            Text("This will delete this account and any transactions associated with it.")
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(account.name, textAlign = TextAlign.Center)
+                Text("This will delete this account and any transactions associated with it.", textAlign = TextAlign.Center)
+            }
         },
         title = {
             Text("Delete Account?")
