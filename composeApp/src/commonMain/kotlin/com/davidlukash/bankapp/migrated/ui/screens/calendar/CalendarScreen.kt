@@ -61,6 +61,13 @@ fun CalendarScreen() {
         },
         modifier = Modifier.fillMaxSize().padding(16.dp)
     ) { innerPadding ->
-        MainContent(innerPadding, scaffoldState)
+        Scaffold(
+            bottomBar = {
+                BottomBar()
+            },
+            modifier = Modifier.fillMaxSize().padding(innerPadding)
+        ) { innerPadding ->
+            MainContent(innerPadding, scaffoldState)
+        }
     }
 }
