@@ -18,8 +18,9 @@ import com.davidlukash.bankapp.migrated.viewmodels.GlobalViewModel
 @Composable
 fun CalendarScreen() {
     val globalViewModel: GlobalViewModel = viewModel(factory = ViewModelFactory)
-    val account by remember { globalViewModel.currentAccountNameState }.collectAsState()
+    val account by remember { globalViewModel.currentAccountFlow }.collectAsState(null)
     val viewModel: CalendarScreenViewModel = viewModel(factory = ViewModelFactory)
+    val currentDate by remember { viewModel.currentDate }.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val scaffoldState = rememberBottomSheetScaffoldState(
         snackbarHostState = snackbarHostState,
@@ -32,6 +33,12 @@ fun CalendarScreen() {
     LaunchedEffect(Unit) {
         viewModel.snackbarFlow.collect { message ->
             snackbarHostState.showSnackbar(message)
+        }
+    }
+
+    LaunchedEffect(account, currentDate) {
+        account?.let { account ->
+            viewModel.fetchTransactions(account)
         }
     }
 
