@@ -62,7 +62,7 @@ fun App(windowSizeClass: WindowSizeClass) {
     val navGraph = remember(navController) {
         navController.createGraph(startDestination = Screen.HomeScreen) {
             composable<Screen.HomeScreen> {
-                HomeScreen()
+                HomeScreen(navController)
             }
 
             composable<Screen.TransactionsScreen> {

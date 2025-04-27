@@ -14,12 +14,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
 import com.davidlukash.bankapp.migrated.ViewModelFactory
 import com.davidlukash.bankapp.migrated.viewmodels.HomeScreenViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen() {
+fun HomeScreen(navController: NavController) {
     val viewModel: HomeScreenViewModel = viewModel(factory = ViewModelFactory)
     val snackbarHostState = remember { SnackbarHostState() }
     val scaffoldState = rememberBottomSheetScaffoldState(
@@ -46,6 +47,6 @@ fun HomeScreen() {
         },
         modifier = Modifier.fillMaxSize().padding(16.dp)
     ) { innerPadding ->
-        MainContent(innerPadding, scaffoldState)
+        MainContent(innerPadding, scaffoldState, navController)
     }
 }

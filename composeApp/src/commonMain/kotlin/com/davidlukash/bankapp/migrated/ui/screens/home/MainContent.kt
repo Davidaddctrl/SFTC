@@ -11,15 +11,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
 import com.davidlukash.bankapp.migrated.ViewModelFactory
 import com.davidlukash.bankapp.migrated.database.entities.Account
+import com.davidlukash.bankapp.migrated.ui.Screen
 import com.davidlukash.bankapp.migrated.viewmodels.GlobalViewModel
 import com.davidlukash.bankapp.migrated.viewmodels.HomeScreenViewModel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainContent(innerPadding: PaddingValues, scaffoldState: BottomSheetScaffoldState) {
+fun MainContent(innerPadding: PaddingValues, scaffoldState: BottomSheetScaffoldState, navController: NavController) {
     val viewModel: HomeScreenViewModel = viewModel(factory = ViewModelFactory)
     val globalViewModel: GlobalViewModel = viewModel(factory = ViewModelFactory)
     val accounts by remember { viewModel.accounts }.collectAsState()
@@ -37,6 +41,8 @@ fun MainContent(innerPadding: PaddingValues, scaffoldState: BottomSheetScaffoldS
         viewModel.fetchAccounts()
     }
 
+    val coroutineScope = rememberCoroutineScope()
+
     Column(
         modifier = Modifier.padding(innerPadding)
     ) {
@@ -46,6 +52,10 @@ fun MainContent(innerPadding: PaddingValues, scaffoldState: BottomSheetScaffoldS
         HorizontalDivider()
         AccountCardRow(accounts, scaffoldState = scaffoldState, openAccount = {
             globalViewModel.setAccount(it.name)
+            coroutineScope.launch {
+                delay(500)
+                navController.navigate(Screen.CalendarScreen)
+            }
         }, onDelete = {
             account = it
             dialogOpened = true
