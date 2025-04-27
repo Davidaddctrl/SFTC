@@ -17,16 +17,17 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.zIndex
 import androidx.navigation.NavController
+import com.davidlukash.bankapp.migrated.ui.LocalWindowSizeClass
 import kotlinx.coroutines.launch
 
 @Composable
 fun NavigationDrawer(
     navController: NavController,
     drawerState: DrawerState,
-    windowSizeClass: WindowSizeClass,
     navigationData: List<NavigationItemData>,
     content: @Composable () -> Unit,
 ) {
+    val windowSizeClass = LocalWindowSizeClass.current
     val coroutineScope = rememberCoroutineScope()
     ModalNavigationDrawer(
         drawerState = drawerState,

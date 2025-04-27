@@ -2,9 +2,7 @@ package com.davidlukash.bankapp.migrated.ui
 
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
@@ -14,12 +12,13 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
+import androidx.compose.runtime.*
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -49,8 +48,13 @@ infix fun Number.addRound(other: Number): Double = (
                 BigDecimal(this.toDouble())
         ).toDouble()
 
+@OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
+val LocalWindowSizeClass = compositionLocalOf<WindowSizeClass> {
+    WindowSizeClass.calculateFromSize(DpSize(1.dp, 1.dp))
+}
+
 @Composable
-fun App(windowSizeClass: WindowSizeClass) {
+fun App() {
     val navController = rememberNavController()
     var drawerState by remember {
         mutableStateOf(
@@ -97,7 +101,7 @@ fun App(windowSizeClass: WindowSizeClass) {
     )
 
     Scaffold {
-        NavigationDrawer(navController, drawerState, windowSizeClass, navigationData) {
+        NavigationDrawer(navController, drawerState, navigationData) {
             NavHost(
                 navController, navGraph,
                 enterTransition = { slideInVertically { it / 3 } + fadeIn() },

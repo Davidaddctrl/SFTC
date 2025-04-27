@@ -20,6 +20,7 @@ import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
@@ -28,6 +29,7 @@ import androidx.room.Room
 import com.davidlukash.bankapp.legacy.init
 import com.davidlukash.bankapp.migrated.database.Database
 import com.davidlukash.bankapp.migrated.ui.App
+import com.davidlukash.bankapp.migrated.ui.LocalWindowSizeClass
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.cio.*
@@ -74,9 +76,11 @@ class MainActivity : ComponentActivity() {
                     LocalContext.current
                 ),
             ) {
-                App(
-                    calculateWindowSizeClass(this@MainActivity)
-                )
+                CompositionLocalProvider(
+                    LocalWindowSizeClass provides calculateWindowSizeClass(this@MainActivity)
+                ) {
+                    App()
+                }
             }
         }
         filesFolder = filesDir
@@ -132,6 +136,10 @@ class MainActivity : ComponentActivity() {
 @Preview
 fun AppPreview() {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        App(WindowSizeClass.calculateFromSize(DpSize(maxWidth, maxHeight)))
+        CompositionLocalProvider(
+            LocalWindowSizeClass provides WindowSizeClass.calculateFromSize(DpSize(maxWidth, maxHeight))
+        ) {
+            App()
+        }
     }
 }

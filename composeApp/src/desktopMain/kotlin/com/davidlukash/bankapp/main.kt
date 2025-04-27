@@ -41,6 +41,7 @@ import com.davidlukash.bankapp.legacy.ui.App
 import com.davidlukash.bankapp.legacy.ui.LocalScreen
 import com.davidlukash.bankapp.legacy.ui.currentScreenState
 import com.davidlukash.bankapp.legacy.init
+import com.davidlukash.bankapp.migrated.ui.LocalWindowSizeClass
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
@@ -93,7 +94,11 @@ fun main() {
             MaterialTheme(
                 colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
             ) {
-                com.davidlukash.bankapp.migrated.ui.App(WindowSizeClass.calculateFromSize(state.size))
+                CompositionLocalProvider(
+                    LocalWindowSizeClass provides WindowSizeClass.calculateFromSize(state.size)
+                ) {
+                    com.davidlukash.bankapp.migrated.ui.App()
+                }
             }
         }
     }
