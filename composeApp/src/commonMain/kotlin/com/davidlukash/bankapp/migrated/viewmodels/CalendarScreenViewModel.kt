@@ -2,12 +2,22 @@ package com.davidlukash.bankapp.migrated.viewmodels
 
 import androidx.lifecycle.viewModelScope
 import com.davidlukash.bankapp.database
+import com.davidlukash.bankapp.migrated.database.entities.Account
+import com.davidlukash.bankapp.migrated.database.entities.RecurringTransaction
+import com.davidlukash.bankapp.migrated.database.entities.Transaction
 import com.davidlukash.bankapp.migrated.repositories.AccountRepository
+import com.davidlukash.bankapp.migrated.repositories.RecurringOverrideRepository
+import com.davidlukash.bankapp.migrated.repositories.RecurringTransactionRepository
+import com.davidlukash.bankapp.migrated.repositories.TransactionHandlerRepository
+import com.davidlukash.bankapp.migrated.repositories.TransactionRepository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.Clock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -37,6 +47,45 @@ class CalendarScreenViewModel : BaseViewModel() {
     fun showSnackbar(message: String) {
         viewModelScope.launch {
             _snackbarChannel.send(message)
+        }
+    }
+
+    val transactionRepository = TransactionRepository(database.transactionDao())
+    val recurringTransactionRepository = RecurringTransactionRepository(database.recurringTransactionDao())
+    val recurringOverrideRepository = RecurringOverrideRepository(database.recurringOverrideDao())
+    val transactionHandlerRepository = TransactionHandlerRepository(
+        transactionRepository,
+        recurringTransactionRepository,
+        recurringOverrideRepository
+    )
+
+    private val _transactionsFlow = MutableStateFlow(listOf<Transaction>())
+    val transactionsFlow = _transactionsFlow.asStateFlow()
+    
+    private val _recurringTransactionsFlow = MutableStateFlow(listOf<RecurringTransaction>())
+    val recurringTransactionsFlow = _recurringTransactionsFlow.asStateFlow()
+
+    private val _thisTotalFlow = MutableStateFlow(0.0)
+    val thisTotalFlow = _thisTotalFlow.asStateFlow()
+    
+    private val _lastTotalFlow = MutableStateFlow(0.0)
+    val lastTotalFlow = _lastTotalFlow.asStateFlow()
+
+    private suspend fun _fetchTransactions(account: Account) {
+        val currentDate = _currentDate.value
+        val result = withContext(Dispatchers.IO) {
+            transactionHandlerRepository.fetchTransactionsUntilDateWithTotal(currentDate, account)
+        }
+
+        _transactionsFlow.emit(result.transactions)
+        _recurringTransactionsFlow.emit(result.recurringTransactions)
+        _thisTotalFlow.emit(result.thisTotal)
+        _lastTotalFlow.emit(result.lastTotal)
+    }
+
+    fun fetchTransactions(account: Account) {
+        viewModelScope.launch {
+            _fetchTransactions(account)
         }
     }
 }
