@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.davidlukash.bankapp.database
 import com.davidlukash.bankapp.migrated.database.entities.Account
 import com.davidlukash.bankapp.migrated.repositories.*
-import com.davidlukash.bankapp.migrated.ui.dateFormat
 import com.davidlukash.bankapp.migrated.ui.input.LightBlue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -49,7 +48,7 @@ class HomeScreenViewModel : BaseViewModel() {
 
     private suspend fun _fetchAccounts() {
         val result = withContext(Dispatchers.IO) {
-            val accounts = accountRepository.getAll()
+            val accounts = accountRepository.getAllAsList()
             val result = accounts.map { account ->
                 val fetchResult = transactionHandlerRepository.fetchTransactionsUntilDateWithTotal(
                     Clock.System.now().toLocalDateTime(

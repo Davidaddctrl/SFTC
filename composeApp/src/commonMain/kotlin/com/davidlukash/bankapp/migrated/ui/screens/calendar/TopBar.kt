@@ -1,31 +1,38 @@
 package com.davidlukash.bankapp.migrated.ui.screens.calendar
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.remember
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Popup
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.viewModelFactory
+import com.davidlukash.bankapp.isLight
 import com.davidlukash.bankapp.migrated.ViewModelFactory
+import com.davidlukash.bankapp.migrated.ui.input.AccountMiniDisplay
+import com.davidlukash.bankapp.migrated.viewmodels.CalendarScreenViewModel
 import com.davidlukash.bankapp.migrated.viewmodels.GlobalViewModel
-import androidx.compose.runtime.getValue
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TopBar() {
-    val viewModel: GlobalViewModel = viewModel(factory = ViewModelFactory)
-    val account by remember { viewModel.currentAccountNameState }.collectAsState()
+    val globalViewModel: GlobalViewModel = viewModel(factory = ViewModelFactory)
+    val viewModel: CalendarScreenViewModel = viewModel(factory = ViewModelFactory)
+    val account by remember { globalViewModel.currentAccountFlow }.collectAsState(null)
+    val accounts by remember { viewModel.allAccountsFlow }.collectAsState(emptyList())
     TopAppBar(
         title = {
             Box(modifier = Modifier.fillMaxWidth()) {
@@ -35,14 +42,9 @@ fun TopBar() {
                     modifier = Modifier.fillMaxWidth(),
                     style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold)
                 )
-                account?.let { account ->
-                    Text(
-                        account.toString(),
-                        textAlign = TextAlign.End,
-                        modifier = Modifier.fillMaxWidth(),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
-                    )
-                }
+                AccountMiniDisplay(
+                    accounts
+                )
             }
         },
         expandedHeight = TopAppBarDefaults.TopAppBarExpandedHeight / 3 * 2,

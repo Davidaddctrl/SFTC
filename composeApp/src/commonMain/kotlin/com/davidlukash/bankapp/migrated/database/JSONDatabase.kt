@@ -16,7 +16,6 @@ import com.davidlukash.bankapp.migrated.repositories.SelectedRecurringCategoryRe
 import com.davidlukash.bankapp.migrated.repositories.TransactionRepository
 
 import kotlinx.serialization.Serializable
-import kotlin.collections.contains
 
 @Serializable
 data class JSONDatabase(
@@ -81,7 +80,7 @@ data class JSONDatabase(
             selectedRecurringCategoryRepository: SelectedRecurringCategoryRepository,
         ) = JSONDatabase(
             transactions = transactionRepository.getAll(),
-            accounts = accountRepository.getAll(),
+            accounts = accountRepository.getAllAsList(),
             categories = categoryRepository.getAllAsList(),
             selectedCategories = selectedCategoryRepository.getAll(),
             recurringTransactions = recurringTransactionRepository.getAllAsList(),

@@ -13,6 +13,9 @@ interface AccountDao : BaseDao<Account> {
     @Query("SELECT * FROM bank_cards")
     fun getAll(): Flow<List<Account>>
 
+    @Query("SELECT * FROM bank_cards WHERE name = :name")
+    suspend fun getAccountByName(name: String): Account?
+
     @Query("DELETE FROM bank_cards")
     suspend fun deleteAll()
 }

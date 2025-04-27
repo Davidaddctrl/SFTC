@@ -37,7 +37,7 @@ class HomeScreenViewModel : ViewModel() {
 
     private suspend fun _fetchAccounts() {
         val accounts = withContext(Dispatchers.IO) {
-            val accounts = accountRepository.getAll()
+            val accounts = accountRepository.getAllAsList()
             return@withContext accounts.map { account ->
                 val response = transactionHandlerRepository.fetchTransactionsUntilDateWithTotal(
                     Clock.System.now().toLocalDateTime(
