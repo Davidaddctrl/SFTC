@@ -40,7 +40,7 @@ fun BoxScope.AccountMiniDisplay(accounts: List<Account>) {
                 shape = CircleShape,
                 modifier = Modifier
                     .shadow(
-                        16.dp,
+                        2.dp,
                         shape = CircleShape,
                         ambientColor = account.color,
                         spotColor = account.color
@@ -121,7 +121,7 @@ fun AccountItem(thisAccount: Account, account: Account) {
             shape = CircleShape,
             modifier = Modifier
                 .shadow(
-                    12.dp,
+                    2.dp,
                     shape = CircleShape,
                     ambientColor = thisAccount.color,
                     spotColor = thisAccount.color
