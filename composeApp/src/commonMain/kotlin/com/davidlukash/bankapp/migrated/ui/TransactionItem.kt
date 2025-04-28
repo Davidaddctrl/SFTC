@@ -11,11 +11,13 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.davidlukash.bankapp.migrated.ui.input.getSpecificGreen
 import com.davidlukash.bankapp.migrated.ui.input.getSpecificRed
 import com.davidlukash.bankapp.migrated.database.TransactionType
@@ -28,21 +30,30 @@ fun CategoryView(itemsList: List<ItemPair>) {
     Column(
         horizontalAlignment = Alignment.End,
     ) {
-        LazyHorizontalGrid(
-            rows = GridCells.Adaptive(18.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.height(90.dp)
+        CompositionLocalProvider(
+            LocalTextStyle provides LocalTextStyle.current.copy(
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Medium
+            )
         ) {
-            items(itemsList) { (icon, content) ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    icon?.let {
-                        icon()
-                        Spacer(modifier = Modifier.width(4.dp))
+            LazyHorizontalGrid(
+                rows = GridCells.Adaptive(18.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.height(100.dp)
+            ) {
+                items(itemsList) { (icon, content) ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        icon?.let {
+                            icon()
+                            Spacer(modifier = Modifier.width(6.dp))
+                        }
+                        Row(modifier = Modifier.offset(y = (-3).dp)) {
+                            content()
+                        }
                     }
-                    content()
                 }
             }
         }
@@ -114,7 +125,8 @@ fun TransactionItem(
         modifier = Modifier
             .height(100.dp)
             .padding(horizontal = 4.dp)
-            .animateContentSize(),
+            .animateContentSize()
+            .fillMaxWidth(),
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
