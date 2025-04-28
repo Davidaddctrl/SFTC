@@ -8,6 +8,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.davidlukash.bankapp.migrated.ViewModelFactory
@@ -47,7 +48,8 @@ fun CalendarScreen() {
             topBar = {
                 TopBar()
             },
-            modifier = Modifier.fillMaxSize().padding(16.dp)
+            modifier = Modifier.fillMaxSize().padding(16.dp),
+            containerColor = Color.Transparent,
         ) { innerPadding ->
             Column(
                 modifier = Modifier.fillMaxSize().padding(innerPadding),
@@ -72,7 +74,8 @@ fun CalendarScreen() {
             bottomBar = {
                 BottomBar()
             },
-            modifier = Modifier.fillMaxSize().padding(innerPadding)
+            modifier = Modifier.fillMaxSize().padding(innerPadding),
+            containerColor = Color.Transparent,
         ) { innerPadding ->
             MainContent(innerPadding, scaffoldState)
         }
