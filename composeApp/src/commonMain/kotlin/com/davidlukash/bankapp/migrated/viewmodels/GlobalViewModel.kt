@@ -1,17 +1,15 @@
 package com.davidlukash.bankapp.migrated.viewmodels
 
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.davidlukash.bankapp.database
 import com.davidlukash.bankapp.migrated.database.entities.Account
 import com.davidlukash.bankapp.migrated.repositories.AccountRepository
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 
 class GlobalViewModel : BaseViewModel() {
@@ -26,15 +24,13 @@ class GlobalViewModel : BaseViewModel() {
     @OptIn(ExperimentalCoroutinesApi::class)
     val currentAccountFlow: Flow<Account?> = _currentAccountNameState
         .flatMapLatest { accountName ->
-            flow {
-                if (accountName != null) {
-                    val account = accountRepository.getAccountByName(accountName)
-                    emit(account)
-                } else {
-                    emit(null)
-                }
+            if (accountName != null) {
+                accountRepository.getAccountByNameAsFlow(accountName)
+            } else {
+                flowOf(null)
             }
         }
+
 
     fun setAccount(account: String?) {
         viewModelScope.launch {
