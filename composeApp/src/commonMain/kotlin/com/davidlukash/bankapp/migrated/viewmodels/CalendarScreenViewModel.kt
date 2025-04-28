@@ -3,19 +3,13 @@ package com.davidlukash.bankapp.migrated.viewmodels
 import androidx.lifecycle.viewModelScope
 import com.davidlukash.bankapp.database
 import com.davidlukash.bankapp.migrated.database.entities.Account
+import com.davidlukash.bankapp.migrated.database.entities.Category
 import com.davidlukash.bankapp.migrated.database.entities.RecurringTransaction
 import com.davidlukash.bankapp.migrated.database.entities.Transaction
-import com.davidlukash.bankapp.migrated.repositories.AccountRepository
-import com.davidlukash.bankapp.migrated.repositories.RecurringOverrideRepository
-import com.davidlukash.bankapp.migrated.repositories.RecurringTransactionRepository
-import com.davidlukash.bankapp.migrated.repositories.TransactionHandlerRepository
-import com.davidlukash.bankapp.migrated.repositories.TransactionRepository
+import com.davidlukash.bankapp.migrated.repositories.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.Clock
@@ -58,16 +52,18 @@ class CalendarScreenViewModel : BaseViewModel() {
         recurringTransactionRepository,
         recurringOverrideRepository
     )
+    val categoryRepository = CategoryRepository(database.categoryDao())
+    val selectedCategoryRepository = SelectedCategoryRepository(database.selectedCategoryDao())
 
     private val _transactionsFlow = MutableStateFlow(listOf<Transaction>())
     val transactionsFlow = _transactionsFlow.asStateFlow()
-    
+
     private val _recurringTransactionsFlow = MutableStateFlow(listOf<RecurringTransaction>())
     val recurringTransactionsFlow = _recurringTransactionsFlow.asStateFlow()
 
     private val _thisTotalFlow = MutableStateFlow(0.0)
     val thisTotalFlow = _thisTotalFlow.asStateFlow()
-    
+
     private val _lastTotalFlow = MutableStateFlow(0.0)
     val lastTotalFlow = _lastTotalFlow.asStateFlow()
 
@@ -86,6 +82,17 @@ class CalendarScreenViewModel : BaseViewModel() {
     fun fetchTransactions(account: Account) {
         viewModelScope.launch {
             _fetchTransactions(account)
+        }
+    }
+
+    fun fetchCategories(transaction: Transaction): Flow<List<Category>> {
+        val selectedCategories = selectedCategoryRepository.getByTransactionUUID(transaction.id).flowOn(Dispatchers.IO)
+        val categories = categoryRepository.getAll().flowOn(Dispatchers.IO)
+        return selectedCategories.combine(categories) { selectedCategories, allCategories ->
+            val selectedCategoryNames = selectedCategories.map { it.name }.toSet()
+
+            // Filter categories that match the selected category names using the Set for faster lookup
+            allCategories.filter { it.name in selectedCategoryNames }
         }
     }
 }
