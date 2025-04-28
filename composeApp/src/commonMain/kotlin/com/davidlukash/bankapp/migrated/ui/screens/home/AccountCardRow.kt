@@ -24,9 +24,8 @@ fun AccountCardRow(accounts: List<Pair<Double, Account>>, scaffoldState: BottomS
     LazyRow(
         modifier = Modifier
             .fillMaxWidth()
-            .height(150.dp)
-            .horizontalLazyRowScroll(coroutineScope, lazyState)
-            .padding(vertical = 8.dp),
+            .height(134.dp)
+            .horizontalLazyRowScroll(coroutineScope, lazyState),
         state = lazyState,
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
