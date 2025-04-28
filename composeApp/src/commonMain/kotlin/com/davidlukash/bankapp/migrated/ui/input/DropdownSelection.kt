@@ -24,6 +24,7 @@ internal fun DropdownSelection(
     label: String,
     options: List<String>,
     startingOption: String,
+    modifier: Modifier = Modifier,
     onOptionSelected: (String) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -51,7 +52,7 @@ internal fun DropdownSelection(
                 .clickable {
                     focusRequester.requestFocus()
                     expanded = true
-                } // Ensure focus is requested
+                }.then(modifier) // Ensure focus is requested
         )
         ExposedDropdownMenu(
             expanded = expanded,
@@ -77,10 +78,11 @@ fun <T> DropdownSelection(
     label: String,
     options: Map<String, T>,
     startingOption: T,
+    modifier: Modifier = Modifier,
     onOptionSelected: (T) -> Unit
 ) {
     val reverseOptions = options.entries.associate { (key, value) -> value to key }
-    DropdownSelection(label, options.keys.toList(), reverseOptions[startingOption]!!) { optionText ->
+    DropdownSelection(label, options.keys.toList(), reverseOptions[startingOption]!!, modifier) { optionText ->
         onOptionSelected.invoke(
             options[optionText]!!
         )
