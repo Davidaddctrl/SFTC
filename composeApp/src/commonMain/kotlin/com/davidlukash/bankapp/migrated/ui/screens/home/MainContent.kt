@@ -46,10 +46,11 @@ fun MainContent(innerPadding: PaddingValues, scaffoldState: BottomSheetScaffoldS
     Column(
         modifier = Modifier.padding(innerPadding)
     ) {
-        Text("Accounts", modifier = Modifier.padding(bottom = 8.dp), style = MaterialTheme.typography.headlineMedium.copy(
+        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+        Text("Accounts", style = MaterialTheme.typography.headlineMedium.copy(
             fontWeight = FontWeight.SemiBold,
         ))
-        HorizontalDivider()
+        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
         AccountCardRow(accounts, scaffoldState = scaffoldState, openAccount = {
             globalViewModel.setAccount(it.name)
             coroutineScope.launch {
@@ -60,8 +61,7 @@ fun MainContent(innerPadding: PaddingValues, scaffoldState: BottomSheetScaffoldS
             account = it
             dialogOpened = true
         })
-        HorizontalDivider()
-        Spacer(modifier = Modifier.height(8.dp))
+        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
         GraphGrid()
     }
 }
