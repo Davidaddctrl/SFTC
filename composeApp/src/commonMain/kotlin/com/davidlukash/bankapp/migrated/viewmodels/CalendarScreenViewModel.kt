@@ -54,6 +54,7 @@ class CalendarScreenViewModel : BaseViewModel() {
     )
     val categoryRepository = CategoryRepository(database.categoryDao())
     val selectedCategoryRepository = SelectedCategoryRepository(database.selectedCategoryDao())
+    val selectedRecurringCategoryRepository = SelectedRecurringCategoryRepository(database.selectedRecurringCategoryDao())
 
     private val _transactionsFlow = MutableStateFlow(listOf<Transaction>())
     val transactionsFlow = _transactionsFlow.asStateFlow()
@@ -87,6 +88,17 @@ class CalendarScreenViewModel : BaseViewModel() {
 
     fun fetchCategories(transaction: Transaction): Flow<List<Category>> {
         val selectedCategories = selectedCategoryRepository.getByTransactionUUID(transaction.id).flowOn(Dispatchers.IO)
+        val categories = categoryRepository.getAll().flowOn(Dispatchers.IO)
+        return selectedCategories.combine(categories) { selectedCategories, allCategories ->
+            val selectedCategoryNames = selectedCategories.map { it.name }.toSet()
+
+            // Filter categories that match the selected category names using the Set for faster lookup
+            allCategories.filter { it.name in selectedCategoryNames }
+        }
+    }
+
+    fun fetchRecurringCategories(transaction: RecurringTransaction): Flow<List<Category>> {
+        val selectedCategories = selectedRecurringCategoryRepository.getByTransactionUUID(transaction.id).flowOn(Dispatchers.IO)
         val categories = categoryRepository.getAll().flowOn(Dispatchers.IO)
         return selectedCategories.combine(categories) { selectedCategories, allCategories ->
             val selectedCategoryNames = selectedCategories.map { it.name }.toSet()
