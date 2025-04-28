@@ -1,13 +1,18 @@
 package com.davidlukash.bankapp.migrated.ui.screens.home
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -46,7 +51,7 @@ private val BottomAxisValueFormatter = CartesianValueFormatter { context, x, _ -
 private val LegendLabelKey = ExtraStore.Key<Set<String>>()
 
 @Composable
-fun LineGraph(account: Account, totalData: List<Double>, dates: List<String>) {
+fun LineGraph(account: Account, totalData: List<Double>, dates: List<String>, loading: Boolean = false) {
     val modelProducer = remember { CartesianChartModelProducer() }
     LaunchedEffect(Unit) {
         modelProducer.runTransaction {
@@ -57,7 +62,11 @@ fun LineGraph(account: Account, totalData: List<Double>, dates: List<String>) {
             extras { extraStore -> extraStore[LegendLabelKey] = setOf("Total") }
         }
     }
-    Column(modifier = Modifier.padding(8.dp)) {
+    Column(
+        modifier = Modifier.padding(8.dp).fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
         Text(
             account.name,
             modifier = Modifier.padding(bottom = 8.dp),
@@ -65,10 +74,16 @@ fun LineGraph(account: Account, totalData: List<Double>, dates: List<String>) {
                 fontWeight = FontWeight.Medium
             )
         )
+        if (loading) {
+            CircularProgressIndicator()
+            return@Column
+        }
+        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
         val lineColors = listOf(
             account.color
         )
-        val legendItemLabelComponent = rememberTextComponent(TextStyle(LocalContentColor.current, 18.sp, fontWeight = FontWeight.Medium))
+        val legendItemLabelComponent =
+            rememberTextComponent(TextStyle(LocalContentColor.current, 18.sp, fontWeight = FontWeight.Medium))
         val zoomState = rememberVicoZoomState(
             zoomEnabled = false,
             initialZoom = Zoom.fixed(1f)
