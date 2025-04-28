@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
@@ -201,4 +202,9 @@ internal fun rememberMarker(
         indicatorSize = 36.dp,
         guideline = guideline,
     )
+}
+
+fun mixColors(color1: Color, color2: Color, scale: Float): Color {
+    val clampedScale = scale.coerceIn(0f, 1f)
+    return lerp(color1, color2, clampedScale)
 }
