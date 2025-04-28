@@ -11,5 +11,7 @@ class AccountRepository(override val dao: AccountDao) : BaseRepository<Account>(
 
     suspend fun getAccountByName(name: String): Account? = dao.getAccountByName(name)
 
+    fun getAccountByNameAsFlow(name: String): Flow<Account?> = dao.getAccountByNameAsFlow(name)
+
     suspend fun deleteAll() = dao.deleteAll()
 }
