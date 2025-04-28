@@ -1,5 +1,6 @@
 package com.davidlukash.bankapp.migrated.ui
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
@@ -56,8 +57,8 @@ fun MoneyText(money: Double, type: TransactionType) {
         Text(
             formatMoney(money),
             color = if (type == TransactionType.SPENT) getSpecificRed() else getSpecificGreen(),
-            style = MaterialTheme.typography.headlineMedium.copy(
-                fontWeight = FontWeight.Normal,
+            style =  MaterialTheme.typography.headlineLarge.copy(
+                fontWeight = FontWeight.Medium,
             )
         )
         Icon(
@@ -85,18 +86,18 @@ fun Actions(hasDelete: Boolean = true,
                 onClick = {
                     onDelete()
                 },
-                modifier = Modifier.size(28.dp).offset(x = (-4).dp)
+                modifier = Modifier.size(32.dp).offset(x = (-4).dp)
             ) {
-                Icon(Icons.Default.Delete, contentDescription = null)
+                Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(24.dp))
             }
 
         IconButton(
             onClick = {
                 onEdit()
             },
-            modifier = Modifier.size(28.dp).offset(x = (-4).dp)
+            modifier = Modifier.size(32.dp).offset(x = (-4).dp)
         ) {
-            Icon(Icons.Default.Edit, contentDescription = null)
+            Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(24.dp))
         }
     }
 }
@@ -111,13 +112,16 @@ fun TransactionItem(
 ) {
     Row(
         modifier = Modifier
-            .height(90.dp)
-            .padding(horizontal = 4.dp),
+            .height(100.dp)
+            .padding(horizontal = 4.dp)
+            .animateContentSize(),
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Column {
-            Text(description)
+            Text(description, style = MaterialTheme.typography.headlineSmall.copy(
+                fontWeight = FontWeight.Medium,
+            ))
             MoneyText(money, type)
             Actions(hasDelete, onDelete, onEdit)
         }
