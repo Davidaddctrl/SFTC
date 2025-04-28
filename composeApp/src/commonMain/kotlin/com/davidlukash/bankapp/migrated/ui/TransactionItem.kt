@@ -18,6 +18,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import com.davidlukash.bankapp.migrated.ui.input.getSpecificGreen
 import com.davidlukash.bankapp.migrated.ui.input.getSpecificRed
 import com.davidlukash.bankapp.migrated.database.TransactionType
@@ -32,8 +33,8 @@ fun CategoryView(itemsList: List<ItemPair>) {
     ) {
         CompositionLocalProvider(
             LocalTextStyle provides LocalTextStyle.current.copy(
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Medium
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
             )
         ) {
             LazyHorizontalGrid(
@@ -50,7 +51,7 @@ fun CategoryView(itemsList: List<ItemPair>) {
                             icon()
                             Spacer(modifier = Modifier.width(6.dp))
                         }
-                        Row(modifier = Modifier.offset(y = (-3).dp)) {
+                        Row(modifier = Modifier.offset(y = (-4).dp).zIndex(99f)) {
                             content()
                         }
                     }
