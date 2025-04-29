@@ -9,10 +9,8 @@ plugins {
     alias(libs.plugins.composeCompiler)
     id("com.google.devtools.ksp")
     id("androidx.room")
-    kotlin("plugin.serialization") version "2.1.10"
+    kotlin("plugin.serialization") version "2.1.20"
 }
-
-
 kotlin {
     androidTarget {
         room.schemaDirectory("$projectDir/schemas")
