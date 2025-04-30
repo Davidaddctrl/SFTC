@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -308,75 +309,80 @@ fun SimpleColorPicker(selectedColor: Color, onColorSelected: (Color) -> Unit) {
 
 @Composable
 fun ColorPickerPopup(initialColor: Color, closePopup: () -> Unit, setColor: (Color) -> Unit) {
-    var pendingColor by remember { mutableStateOf(initialColor) }
-    val colorText by derivedStateOf { colorMap[pendingColor] ?: "Unknown" }
-    val contentColor = if (pendingColor.isLight) Color.Black else Color.White
     Popup(
         onDismissRequest = { closePopup() },
         alignment = Alignment.Center,
     ) {
-        Surface(
-            color = MaterialTheme.colorScheme.surface,
-            modifier = Modifier.width(512.dp),
-            shape = RoundedCornerShape(16.dp),
-            shadowElevation = 8.dp,
+        AdvancedColorPicker(initialColor, closePopup, setColor)
+    }
+}
+
+@Composable
+fun AdvancedColorPicker(initialColor: Color, close: () -> Unit, setColor: (Color) -> Unit, surfaceColor: Color = MaterialTheme.colorScheme.surface) {
+    var pendingColor by remember { mutableStateOf(initialColor) }
+    val colorText by derivedStateOf { colorMap[pendingColor] ?: "Unknown" }
+    val contentColor = if (pendingColor.isLight) Color.Black else Color.White
+    Surface(
+        color = surfaceColor,
+        modifier = Modifier.width(512.dp),
+        shape = RoundedCornerShape(16.dp),
+        shadowElevation = 8.dp,
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp)
         ) {
-            Column(
-                modifier = Modifier.padding(16.dp)
+            Row(
+                modifier = Modifier.fillMaxWidth().background(pendingColor, shape = CircleShape)
+                    .padding(horizontal = 16.dp).height(60.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().background(pendingColor, shape = CircleShape)
-                        .padding(horizontal = 16.dp).height(60.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        "Select Color",
-                        style = MaterialTheme.typography.headlineMedium.copy(
-                            fontWeight = FontWeight.Medium
-                        ),
-                        color = contentColor,
+                Text(
+                    "Select Color",
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        fontWeight = FontWeight.Medium
+                    ),
+                    color = contentColor,
+                )
+                Icon(
+                    imageVector = vectorResource(Res.drawable.palette),
+                    contentDescription = null,
+                    tint = contentColor,
+                    modifier = Modifier.size(48.dp)
+                )
+            }
+            SimpleColorPicker(pendingColor) {
+                pendingColor = it
+            }
+            Row(
+                horizontalArrangement = Arrangement.End,
+                modifier = Modifier.fillMaxWidth().background(pendingColor, shape = CircleShape)
+                    .padding(horizontal = 16.dp).height(60.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    colorText, color = contentColor, style = MaterialTheme.typography.headlineSmall.copy(
+                        fontWeight = FontWeight.Medium
                     )
-                    Icon(
-                        imageVector = vectorResource(Res.drawable.palette),
-                        contentDescription = null,
-                        tint = contentColor,
-                        modifier = Modifier.size(48.dp)
-                    )
-                }
-                SimpleColorPicker(pendingColor) {
-                    pendingColor = it
-                }
-                Row(
-                    horizontalArrangement = Arrangement.End,
-                    modifier = Modifier.fillMaxWidth().background(pendingColor, shape = CircleShape)
-                        .padding(horizontal = 16.dp).height(60.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        colorText, color = contentColor, style = MaterialTheme.typography.headlineSmall.copy(
-                            fontWeight = FontWeight.Medium
-                        )
-                    )
-                    Spacer(modifier = Modifier.weight(1f))
-                    TextButton(
-                        onClick = {
-                            closePopup()
-                        }
-                    ) {
-                        Text("Dismiss", color = contentColor)
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                TextButton(
+                    onClick = {
+                        close()
                     }
-                    Button(
-                        onClick = {
-                            closePopup()
-                            setColor(pendingColor)
-                        },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = contentColor,
-                        )
-                    ) {
-                        Text("Select", color = pendingColor)
-                    }
+                ) {
+                    Text("Dismiss", color = contentColor)
+                }
+                Button(
+                    onClick = {
+                        close()
+                        setColor(pendingColor)
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = contentColor,
+                    )
+                ) {
+                    Text("Select", color = pendingColor)
                 }
             }
         }
