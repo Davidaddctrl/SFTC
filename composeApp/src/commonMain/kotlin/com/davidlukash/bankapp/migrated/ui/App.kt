@@ -46,6 +46,8 @@ import com.davidlukash.bankapp.migrated.ui.screens.home.HomeScreen
 import com.davidlukash.bankapp.migrated.viewmodels.GlobalViewModel
 import com.davidlukash.bankapp.mixColors
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.format.DayOfWeekNames
+import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.char
 import org.jetbrains.compose.resources.vectorResource
 import java.math.BigDecimal
@@ -58,6 +60,15 @@ val dateFormat = LocalDate.Format {
     year()
 }
 
+val moreInfoDateFormat = LocalDate.Format {
+    dayOfWeek(DayOfWeekNames.ENGLISH_ABBREVIATED)
+    char(' ')
+    dayOfMonth()
+    char(' ')
+    monthName(MonthNames.ENGLISH_ABBREVIATED)
+    char(' ')
+    year()
+}
 infix fun Number.addRound(other: Number): Double = (
         BigDecimal(other.toDouble()) +
                 BigDecimal(this.toDouble())
