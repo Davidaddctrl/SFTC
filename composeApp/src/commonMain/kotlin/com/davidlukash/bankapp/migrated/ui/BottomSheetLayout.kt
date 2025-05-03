@@ -23,11 +23,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.davidlukash.bankapp.migrated.ui.input.ColorPickerField
 import kotlinx.coroutines.launch
 @Composable
 fun BottomSheetLayout(
+    contentSpacing: Dp = 16.dp,
     topBar: @Composable RowScope.() -> Unit,
     buttons: @Composable RowScope.() -> Unit,
     content: @Composable ColumnScope.() -> Unit
@@ -63,7 +66,7 @@ fun BottomSheetLayout(
         Column(
             modifier = Modifier.padding(innerPadding).fillMaxWidth().padding(vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(contentSpacing)
         ) {
             content()
         }
