@@ -35,7 +35,7 @@ class TransactionHandlerRepository(
             } * transaction.money)
         }
         val recurringTransactions = mutableListOf<RecurringTransaction>()
-        val totaledTransactions = mutableListOf<RecurringTransaction>()
+        val totalingTransactions = mutableListOf<RecurringTransaction>()
         allRecurringTransactions.forEach { transaction ->
             if (currentDate >= transaction.date) {
                 val endDate = if (transaction.end_date_enabled) transaction.end_date else currentDate
@@ -56,30 +56,29 @@ class TransactionHandlerRepository(
                 } * transaction.money * filteredDates.size)
                 var currentDateHasOverride = false
                 overrides.forEach { override ->
-                    if (override.date == currentDate) currentDateHasOverride = true
+                    val money = override.money ?: transaction.money
+
+                    if (override.enabled != false && override.date != currentDate)
+                        lastTotal = lastTotal addRound (when (transaction.type) {
+                            TransactionType.SPENT -> -1
+                            TransactionType.EARNED -> 1
+                        } * money)
+
+                    if (override.date == currentDate) {
+                        recurringTransactions += transaction.copy(
+                            money = money,
+                        )
+                        currentDateHasOverride = true
+                    }
                     if ((override.enabled == false)) {
-                        if (override.date == currentDate)
-                            recurringTransactions += transaction.copy(
-                                money = 0.0,
-                            )
                         return@forEach
                     }
 
-                    val money = override.money ?: transaction.money
-
-                    lastTotal = lastTotal addRound (when (transaction.type) {
-                        TransactionType.SPENT -> -1
-                        TransactionType.EARNED -> 1
-                    } * money)
-
                     if (override.date == currentDate) {
-                        totaledTransactions.add(
+                        totalingTransactions.add(
                             transaction.copy(
                                 money = money,
                             )
-                        )
-                        recurringTransactions += transaction.copy(
-                            money = money,
                         )
                         currentDateHasOverride = true
                     }
@@ -94,7 +93,7 @@ class TransactionHandlerRepository(
                             currentDate
                         )
                     ) {
-                        totaledTransactions.add(transaction)
+                        totalingTransactions.add(transaction)
                         recurringTransactions += transaction
                     }
                 }
@@ -107,7 +106,7 @@ class TransactionHandlerRepository(
                 TransactionType.EARNED -> 1
             } * transaction.money)
         }
-        totaledTransactions.forEach { transaction ->
+        totalingTransactions.forEach { transaction ->
             lastTotal = lastTotal addRound (when (transaction.type) {
                 TransactionType.SPENT -> 1
                 TransactionType.EARNED -> -1

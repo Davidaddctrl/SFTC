@@ -11,7 +11,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -313,18 +312,24 @@ fun ColorPickerPopup(initialColor: Color, closePopup: () -> Unit, setColor: (Col
         onDismissRequest = { closePopup() },
         alignment = Alignment.Center,
     ) {
-        AdvancedColorPicker(initialColor, closePopup, setColor)
+        AdvancedColorPicker(initialColor, closePopup, setColor, modifier = Modifier.width(512.dp))
     }
 }
 
 @Composable
-fun AdvancedColorPicker(initialColor: Color, close: () -> Unit, setColor: (Color) -> Unit, surfaceColor: Color = MaterialTheme.colorScheme.surface) {
+fun AdvancedColorPicker(
+    initialColor: Color,
+    close: () -> Unit,
+    setColor: (Color) -> Unit,
+    modifier: Modifier = Modifier,
+    surfaceColor: Color = MaterialTheme.colorScheme.surface,
+) {
     var pendingColor by remember { mutableStateOf(initialColor) }
     val colorText by derivedStateOf { colorMap[pendingColor] ?: "Unknown" }
     val contentColor = if (pendingColor.isLight) Color.Black else Color.White
     Surface(
         color = surfaceColor,
-        modifier = Modifier.width(512.dp),
+        modifier = modifier,
         shape = RoundedCornerShape(16.dp),
         shadowElevation = 8.dp,
     ) {
