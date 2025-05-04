@@ -29,7 +29,7 @@ fun FullDisplay(
     onInfoRecurringTransaction: (RecurringTransaction) -> Unit,
     onEditRecurringTransaction: (RecurringTransaction) -> Unit,
     onDeleteRecurringTransaction: (RecurringTransaction) -> Unit,
-    onAddTransaction: () -> Unit,
+    onAddTransaction: (TransactionType?) -> Unit,
 ) {
     val windowSizeClass = LocalWindowSizeClass.current
 
@@ -45,7 +45,7 @@ fun FullDisplay(
             onInfoRecurringTransaction =   onInfoRecurringTransaction,
             onEditRecurringTransaction =   onEditRecurringTransaction,
             onDeleteRecurringTransaction = onDeleteRecurringTransaction,
-            onAddTransaction =             onAddTransaction,
+            onAddTransaction = { onAddTransaction(null) },
         )
     } else {
         Row(
@@ -80,7 +80,7 @@ fun FullDisplay(
                 onInfoRecurringTransaction =   onInfoRecurringTransaction,
                 onEditRecurringTransaction =   onEditRecurringTransaction,
                 onDeleteRecurringTransaction = onDeleteRecurringTransaction,
-                onAddTransaction =             onAddTransaction,
+                onAddTransaction =             { onAddTransaction(TransactionType.SPENT) },
                 modifier = Modifier.weight(1f).padding(horizontal = 16.dp)
             )
             VerticalDivider()
@@ -92,7 +92,7 @@ fun FullDisplay(
                 onInfoRecurringTransaction =   onInfoRecurringTransaction,
                 onEditRecurringTransaction =   onEditRecurringTransaction,
                 onDeleteRecurringTransaction = onDeleteRecurringTransaction,
-                onAddTransaction =             onAddTransaction,
+                onAddTransaction =             { onAddTransaction(TransactionType.EARNED) },
                 modifier = Modifier.weight(1f).padding(horizontal = 16.dp)
             )
         }
