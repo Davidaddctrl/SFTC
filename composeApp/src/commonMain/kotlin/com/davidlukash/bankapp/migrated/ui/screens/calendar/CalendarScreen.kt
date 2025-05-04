@@ -72,12 +72,12 @@ fun CalendarScreen() {
             when (drawerContent) {
                 CalendarScreenViewModel.CurrentDrawer.INFO_TRANSACTION -> {
                     (drawerData as? Transaction)?.let { transaction ->
-                        //TODO: TransactionInfoDrawer(transaction)
+                        TransactionInfoDrawer(transaction)
                     }
                 }
                 CalendarScreenViewModel.CurrentDrawer.EDIT_TRANSACTION -> {
                     (drawerData as? Transaction)?.let { transaction ->
-                        //TODO: TransactionEditCreateDrawer(transaction, scaffoldState)
+                        TransactionEditCreateDrawer(transaction, scaffoldState)
                     }
                 }
                 CalendarScreenViewModel.CurrentDrawer.INFO_RECURRING -> {
@@ -91,7 +91,7 @@ fun CalendarScreen() {
                 }
                 CalendarScreenViewModel.CurrentDrawer.ADD_TRANSACTION -> {
                     (drawerData as? TransactionType)?.let { type ->
-                        //TODO: TransactionEditCreateDrawer(null, scaffoldState, type)
+                        TransactionEditCreateDrawer(null, scaffoldState, type)
                     }
                 }
             }
