@@ -12,4 +12,7 @@ sealed class Screen() {
 
     @Serializable
     object CalendarScreen
+
+    @Serializable
+    object CategoriesScreen
 }

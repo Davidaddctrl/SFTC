@@ -36,6 +36,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.createGraph
 import bankappcompose.composeapp.generated.resources.Res
+import bankappcompose.composeapp.generated.resources.category
+import bankappcompose.composeapp.generated.resources.category_filled
 import bankappcompose.composeapp.generated.resources.payments
 import bankappcompose.composeapp.generated.resources.payments_filled
 import com.davidlukash.bankapp.migrated.ViewModelFactory
@@ -103,6 +105,10 @@ fun App() {
             composable<Screen.CalendarScreen> {
                 CalendarScreen()
             }
+
+            composable<Screen.CategoriesScreen> {
+
+            }
         }
     }
 
@@ -124,6 +130,12 @@ fun App() {
             filledIcon = vectorResource(Res.drawable.payments_filled),
             outlinedIcon = vectorResource(Res.drawable.payments),
             label = "Transactions"
+        ),
+        NavigationItemData(
+            screen = Screen.CategoriesScreen,
+            filledIcon = vectorResource(Res.drawable.category_filled),
+            outlinedIcon = vectorResource(Res.drawable.category),
+            label = "Categories"
         )
     )
 
