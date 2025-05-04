@@ -12,6 +12,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.davidlukash.bankapp.migrated.ViewModelFactory
+import com.davidlukash.bankapp.migrated.database.TransactionType
+import com.davidlukash.bankapp.migrated.database.entities.Transaction
+import com.davidlukash.bankapp.migrated.ui.screens.calendar.sheet.TransactionEditCreateDrawer
+import com.davidlukash.bankapp.migrated.ui.screens.calendar.sheet.TransactionInfoDrawer
 import com.davidlukash.bankapp.migrated.viewmodels.CalendarScreenViewModel
 import com.davidlukash.bankapp.migrated.viewmodels.GlobalViewModel
 
@@ -30,6 +34,8 @@ fun CalendarScreen() {
             initialValue = SheetValue.Hidden
         )
     )
+    val drawerContent by viewModel.currentDrawerFlow.collectAsState()
+    val drawerData by viewModel.drawerDataFlow.collectAsState()
 
     LaunchedEffect(Unit) {
         viewModel.snackbarFlow.collect { message ->
@@ -63,6 +69,32 @@ fun CalendarScreen() {
     }
     BottomSheetScaffold(
         sheetContent = {
+            when (drawerContent) {
+                CalendarScreenViewModel.CurrentDrawer.INFO_TRANSACTION -> {
+                    (drawerData as? Transaction)?.let { transaction ->
+                        //TODO: TransactionInfoDrawer(transaction)
+                    }
+                }
+                CalendarScreenViewModel.CurrentDrawer.EDIT_TRANSACTION -> {
+                    (drawerData as? Transaction)?.let { transaction ->
+                        //TODO: TransactionEditCreateDrawer(transaction, scaffoldState)
+                    }
+                }
+                CalendarScreenViewModel.CurrentDrawer.INFO_RECURRING -> {
+
+                }
+                CalendarScreenViewModel.CurrentDrawer.EDIT_RECURRING -> {
+
+                }
+                CalendarScreenViewModel.CurrentDrawer.DELETE_RECURRING -> {
+
+                }
+                CalendarScreenViewModel.CurrentDrawer.ADD_TRANSACTION -> {
+                    (drawerData as? TransactionType)?.let { type ->
+                        //TODO: TransactionEditCreateDrawer(null, scaffoldState, type)
+                    }
+                }
+            }
         },
         scaffoldState = scaffoldState,
         topBar = {
