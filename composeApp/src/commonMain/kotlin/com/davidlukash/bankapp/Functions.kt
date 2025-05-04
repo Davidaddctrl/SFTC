@@ -3,6 +3,7 @@ package com.davidlukash.bankapp
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -128,6 +129,29 @@ val Color.isLight get(): Boolean {
 }
 
 fun Modifier.horizontalLazyRowScroll(coroutineScope: CoroutineScope, lazyState: LazyListState): Modifier {
+    return this.pointerInput(Unit) {
+        detectHorizontalDragGestures { change, dragAmount ->
+            coroutineScope.launch {
+                lazyState.scrollBy(-dragAmount)
+            }
+        }
+    }
+        .pointerInput(Unit) {
+            awaitPointerEventScope {
+                while (true) {
+                    val event = awaitPointerEvent()
+                    val scrollDelta = event.changes.firstOrNull()?.scrollDelta?.y
+                    if (scrollDelta != null && scrollDelta != 0f) {
+                        coroutineScope.launch {
+                            lazyState.scrollBy(scrollDelta * 96)
+                        }
+                    }
+                }
+            }
+        }
+}
+
+fun Modifier.horizontalLazyGridScroll(coroutineScope: CoroutineScope, lazyState: LazyGridState): Modifier {
     return this.pointerInput(Unit) {
         detectHorizontalDragGestures { change, dragAmount ->
             coroutineScope.launch {
