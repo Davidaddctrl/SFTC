@@ -1,33 +1,21 @@
 package com.davidlukash.bankapp.migrated.ui.screens.calendar
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import androidx.lifecycle.viewmodel.compose.viewModel
-import bankappcompose.composeapp.generated.resources.Res
-import bankappcompose.composeapp.generated.resources.repeat
 import com.davidlukash.bankapp.migrated.ViewModelFactory
-import com.davidlukash.bankapp.migrated.database.RecurringType
 import com.davidlukash.bankapp.migrated.database.TransactionType
 import com.davidlukash.bankapp.migrated.database.entities.RecurringTransaction
 import com.davidlukash.bankapp.migrated.database.entities.Transaction
 import com.davidlukash.bankapp.migrated.ui.AddTransactionItem
-import com.davidlukash.bankapp.migrated.ui.ItemPair
-import com.davidlukash.bankapp.migrated.ui.TransactionItem
 import com.davidlukash.bankapp.migrated.viewmodels.CalendarScreenViewModel
-import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun TransactionsColumn(
@@ -66,8 +54,8 @@ fun TransactionsColumn(
             ) {
                 RecurringTransactionContent(
                     transaction,
-                    onEditRecurringTransaction,
-                    onDeleteRecurringTransaction,
+                    onEditRecurringTransaction = onEditRecurringTransaction,
+                    onDeleteRecurringTransaction = onDeleteRecurringTransaction,
                 )
             }
         }
