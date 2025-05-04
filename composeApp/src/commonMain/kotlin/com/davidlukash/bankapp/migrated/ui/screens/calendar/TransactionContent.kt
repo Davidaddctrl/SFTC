@@ -1,16 +1,13 @@
 package com.davidlukash.bankapp.migrated.ui.screens.calendar
 
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.davidlukash.bankapp.migrated.ViewModelFactory
 import com.davidlukash.bankapp.migrated.database.entities.Transaction
@@ -34,7 +31,7 @@ fun TransactionContent(
                 {
                     Surface(
                         modifier = Modifier.size(16.dp),
-                        shape = RoundedCornerShape(6.dp),
+                        shape = CircleShape,
                         color = category.color
                     ) {}
                 },
@@ -49,11 +46,10 @@ fun TransactionContent(
         transaction.money,
         transaction.type,
         extraView,
-        onEdit = {
-            onEditTransaction(transaction)
-        },
         onDelete = {
             onDeleteTransaction(transaction)
         },
-    )
+    ) {
+        onEditTransaction(transaction)
+    }
 }
