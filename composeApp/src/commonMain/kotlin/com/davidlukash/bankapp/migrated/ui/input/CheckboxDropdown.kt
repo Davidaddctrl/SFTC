@@ -19,6 +19,8 @@ import androidx.compose.ui.unit.dp
 import bankappcompose.composeapp.generated.resources.Res
 import bankappcompose.composeapp.generated.resources.category
 import com.davidlukash.bankapp.migrated.database.entities.Category
+import com.davidlukash.bankapp.migrated.ui.BottomSheetLayout
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.vectorResource
 import kotlin.random.Random
 
@@ -31,7 +33,7 @@ fun CheckboxDropdown(
     createCategory: (Category) -> Unit,
     changeCategoryColor: (Category, Color) -> Unit,
     modifier: Modifier = Modifier,
-    focusRequester: FocusRequester = remember { FocusRequester() }
+    focusRequester: FocusRequester = remember { FocusRequester() },
 ) {
     //TODO: Add delete category functionality
     var expanded by remember { mutableStateOf(false) }
@@ -158,11 +160,15 @@ fun ExposedDropdownMenuBoxScope.CheckboxTextField(
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreateCategoryItem(allCategories: List<Category>, createCategory: (Category) -> Unit) {
-    var dialogOpen by remember { mutableStateOf(false) }
-    if (dialogOpen) {
-        CreateCategoryDialog(allCategories, createCategory) { dialogOpen = false }
+    val coroutineScope = rememberCoroutineScope()
+    val sheetState = rememberModalBottomSheetState(
+        skipPartiallyExpanded = true
+    )
+    LaunchedEffect(Unit) {
+        sheetState.hide()
     }
     DropdownMenuItem(
         text = {
@@ -176,81 +182,75 @@ fun CreateCategoryItem(allCategories: List<Category>, createCategory: (Category)
             )
         },
         onClick = {
-            dialogOpen = true
+            coroutineScope.launch { sheetState.expand() }
         }
     )
+    if (sheetState.targetValue != SheetValue.Hidden) {
+        ModalBottomSheet(
+            onDismissRequest = { coroutineScope.launch { sheetState.hide() } },
+            sheetState = sheetState
+        ) {
+            CreateCategorySheet(allCategories, createCategory) { coroutineScope.launch { sheetState.hide() } }
+        }
+    }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CreateCategoryDialog(allCategories: List<Category>, createCategory: (Category) -> Unit, closeDialog: () -> Unit) {
+fun CreateCategorySheet(allCategories: List<Category>, createCategory: (Category) -> Unit, closeSheet: () -> Unit) {
     var categoryName by remember { mutableStateOf("") }
     val colorFocusRequester = remember { FocusRequester() }
     var createEnabled by remember { mutableStateOf(false) }
     val categoryNames = allCategories.map { it.name }
     var color by remember { mutableStateOf(predefinedColors[Random.nextInt(0, predefinedColors.size)]) }
 
-    AlertDialog(
-        icon = {
-            Icon(
-                imageVector = Icons.Filled.Add,
-                contentDescription = null,
-                modifier = Modifier.size(64.dp)
-            )
+
+    BottomSheetLayout(
+        contentSpacing = 8.dp,
+        topBar = {
+            Text("Create Category", modifier = Modifier.fillMaxWidth())
         },
-        onDismissRequest = {
-            closeDialog()
-        },
-        confirmButton = {
+        buttons = {
+            TextButton(onClick = {
+                closeSheet()
+            }) {
+                Text("Dismiss")
+            }
             Button(onClick = {
-                closeDialog()
+                closeSheet()
                 createCategory(Category(name = categoryName, color = color))
             }, enabled = createEnabled) {
                 Text("Create")
             }
-        },
-        dismissButton = {
-            TextButton(onClick = {
-                closeDialog()
-            }) {
-                Text("Dismiss")
-            }
-        },
-        title = {
-            Text("Create Category")
-        },
-        text = {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                TextField(
-                    value = categoryName,
-                    onValueChange = {
-                        categoryName = it
-                        createEnabled = categoryName.removePrefix(" ").removeSuffix(" ") == categoryName
-                                && categoryName.isNotBlank()
-                                && !categoryNames.contains(categoryName)
-                    },
-                    singleLine = true,
-                    label = { Text("Category Name") },
-                    keyboardActions = KeyboardActions(
-                        onDone = {
-                            if (createEnabled)
-                                colorFocusRequester.requestFocus()
-                        }
-                    ),
-                    keyboardOptions = KeyboardOptions.Default.copy(
-                        imeAction = ImeAction.Done
-                    ),
-                )
+        }
+    ) {
+        TextField(
+            value = categoryName,
+            onValueChange = {
+                categoryName = it
+                createEnabled = categoryName.removePrefix(" ").removeSuffix(" ") == categoryName
+                        && categoryName.isNotBlank()
+                        && !categoryNames.contains(categoryName)
+            },
+            singleLine = true,
+            label = { Text("Category Name") },
+            keyboardActions = KeyboardActions(
+                onDone = {
+                    if (createEnabled)
+                        colorFocusRequester.requestFocus()
+                }
+            ),
+            keyboardOptions = KeyboardOptions.Default.copy(
+                imeAction = ImeAction.Done
+            ),
+        )
 
-                ColorPickerField(
-                    color,
-                    buttonFocusRequester = colorFocusRequester,
-                    label = {
-                        Text("Category Color")
-                    }
-                ) { color = it }
+        ColorPickerField(
+            color,
+            buttonFocusRequester = colorFocusRequester,
+            label = {
+                Text("Category Color")
             }
-        })
+        ) { color = it }
+    }
 }
