@@ -167,9 +167,7 @@ fun CreateCategoryItem(allCategories: List<Category>, createCategory: (Category)
     val sheetState = rememberModalBottomSheetState(
         skipPartiallyExpanded = true
     )
-    LaunchedEffect(Unit) {
-        sheetState.hide()
-    }
+    var showSheet by remember { mutableStateOf(false) }
     DropdownMenuItem(
         text = {
             Text("Add Category")
@@ -182,75 +180,100 @@ fun CreateCategoryItem(allCategories: List<Category>, createCategory: (Category)
             )
         },
         onClick = {
-            coroutineScope.launch { sheetState.expand() }
+            coroutineScope.launch {
+                showSheet = true
+                sheetState.expand()
+            }
         }
     )
-    if (sheetState.targetValue != SheetValue.Hidden) {
+    if (showSheet)
         ModalBottomSheet(
-            onDismissRequest = { coroutineScope.launch { sheetState.hide() } },
+            onDismissRequest = {
+                coroutineScope.launch {
+                    sheetState.hide()
+                    showSheet = false
+                }
+            },
             sheetState = sheetState
         ) {
-            CreateCategorySheet(allCategories, createCategory) { coroutineScope.launch { sheetState.hide() } }
+            CreateCategorySheet(allCategories, createCategory) {
+                sheetState.hide()
+                showSheet = false
+            }
         }
-    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CreateCategorySheet(allCategories: List<Category>, createCategory: (Category) -> Unit, closeSheet: () -> Unit) {
-    var categoryName by remember { mutableStateOf("") }
-    val colorFocusRequester = remember { FocusRequester() }
-    var createEnabled by remember { mutableStateOf(false) }
-    val categoryNames = allCategories.map { it.name }
-    var color by remember { mutableStateOf(predefinedColors[Random.nextInt(0, predefinedColors.size)]) }
+fun CreateCategorySheet(
+    allCategories: List<Category>,
+    createCategory: (Category) -> Unit,
+    closeSheet: suspend () -> Unit,
+) {
+    var key by remember { mutableStateOf(0) }
+
+    key(key) {
+        var categoryName by remember { mutableStateOf("") }
+        val colorFocusRequester = remember { FocusRequester() }
+        var createEnabled by remember { mutableStateOf(false) }
+        val categoryNames = allCategories.map { it.name }
+        var color by remember { mutableStateOf(predefinedColors[Random.nextInt(0, predefinedColors.size)]) }
+        val coroutineScope = rememberCoroutineScope()
 
 
-    BottomSheetLayout(
-        contentSpacing = 8.dp,
-        topBar = {
-            Text("Create Category", modifier = Modifier.fillMaxWidth())
-        },
-        buttons = {
-            TextButton(onClick = {
-                closeSheet()
-            }) {
-                Text("Dismiss")
-            }
-            Button(onClick = {
-                closeSheet()
-                createCategory(Category(name = categoryName, color = color))
-            }, enabled = createEnabled) {
-                Text("Create")
-            }
-        }
-    ) {
-        TextField(
-            value = categoryName,
-            onValueChange = {
-                categoryName = it
-                createEnabled = categoryName.removePrefix(" ").removeSuffix(" ") == categoryName
-                        && categoryName.isNotBlank()
-                        && !categoryNames.contains(categoryName)
+        BottomSheetLayout(
+            contentSpacing = 8.dp,
+            topBar = {
+                Text("Create Category", modifier = Modifier.fillMaxWidth())
             },
-            singleLine = true,
-            label = { Text("Category Name") },
-            keyboardActions = KeyboardActions(
-                onDone = {
-                    if (createEnabled)
-                        colorFocusRequester.requestFocus()
+            buttons = {
+                TextButton(onClick = {
+                    coroutineScope.launch {
+                        closeSheet()
+                        key += 1
+                    }
+                }) {
+                    Text("Dismiss")
                 }
-            ),
-            keyboardOptions = KeyboardOptions.Default.copy(
-                imeAction = ImeAction.Done
-            ),
-        )
-
-        ColorPickerField(
-            color,
-            buttonFocusRequester = colorFocusRequester,
-            label = {
-                Text("Category Color")
+                Button(onClick = {
+                    coroutineScope.launch {
+                        closeSheet()
+                        key += 1
+                    }
+                    createCategory(Category(name = categoryName, color = color))
+                }, enabled = createEnabled) {
+                    Text("Create")
+                }
             }
-        ) { color = it }
+        ) {
+            TextField(
+                value = categoryName,
+                onValueChange = {
+                    categoryName = it
+                    createEnabled = categoryName.removePrefix(" ").removeSuffix(" ") == categoryName
+                            && categoryName.isNotBlank()
+                            && !categoryNames.contains(categoryName)
+                },
+                singleLine = true,
+                label = { Text("Category Name") },
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        if (createEnabled)
+                            colorFocusRequester.requestFocus()
+                    }
+                ),
+                keyboardOptions = KeyboardOptions.Default.copy(
+                    imeAction = ImeAction.Done
+                ),
+            )
+
+            ColorPickerField(
+                color,
+                buttonFocusRequester = colorFocusRequester,
+                label = {
+                    Text("Category Color")
+                }
+            ) { color = it }
+        }
     }
 }
