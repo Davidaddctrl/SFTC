@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.davidlukash.bankapp.database
 import com.davidlukash.bankapp.migrated.database.entities.Account
 import com.davidlukash.bankapp.migrated.repositories.*
-import com.davidlukash.bankapp.migrated.ui.input.LightBlue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -99,7 +98,7 @@ class HomeScreenViewModel : BaseViewModel() {
         }
     }
 
-    private suspend fun _addAccount(name: String, color: Color = LightBlue) {
+    private suspend fun _addAccount(name: String, color: Color) {
         withContext(Dispatchers.IO) {
             accountRepository.insert(Account(name = name, color = color))
             _fetchAccounts()
@@ -107,13 +106,13 @@ class HomeScreenViewModel : BaseViewModel() {
         }
     }
 
-    fun addAccount(name: String, color: Color = LightBlue) {
+    fun addAccount(name: String, color: Color) {
         viewModelScope.launch {
             _addAccount(name, color)
         }
     }
 
-    private suspend fun _modifyAccount(name: String, color: Color = LightBlue) {
+    private suspend fun _modifyAccount(name: String, color: Color) {
         withContext(Dispatchers.IO) {
             accountRepository.insert(Account(name = name, color = color))
             _fetchAccounts()
@@ -121,7 +120,7 @@ class HomeScreenViewModel : BaseViewModel() {
         }
     }
 
-    fun modifyAccount(name: String, color: Color = LightBlue) {
+    fun modifyAccount(name: String, color: Color) {
         viewModelScope.launch {
             _modifyAccount(name, color)
         }
