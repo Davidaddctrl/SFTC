@@ -1,6 +1,9 @@
 package com.davidlukash.bankapp.migrated.ui.screens.calendar.sheet
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Indication
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.onClick
 import androidx.compose.foundation.rememberScrollState
@@ -147,7 +150,12 @@ fun TransactionEditCreateDrawer(
             )
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
             Column(
-                modifier = Modifier.fillMaxSize().weight(1f).verticalScroll(rememberScrollState()).onClick {
+                modifier = Modifier.fillMaxSize().weight(1f).verticalScroll(rememberScrollState()).clickable(
+                    indication = object : Indication {
+
+                    },
+                    interactionSource = remember { MutableInteractionSource() },
+                ) {
                     notesFocusRequester.freeFocus()
                 },
                 verticalArrangement = Arrangement.spacedBy(8.dp),
