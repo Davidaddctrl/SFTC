@@ -32,242 +32,150 @@ fun getSpecificRed() = if (LocalContentColor.current.isLight) Color(0xFFE57373) 
 @Composable
 fun getSpecificGreen() = if (LocalContentColor.current.isLight) Color(0xFF81C784) else Color(0xFF388E3C)
 
-// Red
-val RedLight = Color(255, 205, 210)
-val Red = Color(244, 67, 54)
-val RedDark = Color(183, 28, 28)
-
-// Orange
-val OrangeLight = Color(255, 224, 178)
-val Orange = Color(255, 152, 0)
-val OrangeDark = Color(230, 81, 0)
-
-// Amber
-val AmberLight = Color(255, 236, 179)
-val Amber = Color(255, 193, 7)
-val AmberDark = Color(255, 143, 0)
-
-// Yellow
-val YellowLight = Color(255, 249, 196)
-val Yellow = Color(255, 235, 59)
-val YellowDark = Color(253, 216, 53)
-
-// Lime
-val LimeLight = Color(240, 244, 195)
-val Lime = Color(205, 220, 57)
-val LimeDark = Color(192, 202, 51)
-
-// Green
-val GreenLight = Color(200, 230, 201)
-val Green = Color(76, 175, 80)
-val GreenDark = Color(46, 125, 50)
-
-// Teal
-val TealLight = Color(178, 223, 219)
-val Teal = Color(0, 150, 136)
-val TealDark = Color(0, 105, 92)
-
-// Cyan
-val CyanLight = Color(178, 235, 242)
-val Cyan = Color(0, 188, 212)
-val CyanDark = Color(0, 131, 143)
-
-// LightBlue
-val LightBlueLight = Color(179, 229, 252)
-val LightBlue = Color(3, 169, 244)
-val LightBlueDark = Color(1, 87, 155)
-
-// Blue
-val BlueLight = Color(187, 222, 251)
-val Blue = Color(33, 150, 243)
-val BlueDark = Color(13, 71, 161)
-
-// Indigo
-val IndigoLight = Color(197, 202, 233)
-val Indigo = Color(63, 81, 181)
-val IndigoDark = Color(26, 35, 126)
-
-// Purple
-val PurpleLight = Color(225, 190, 231)
-val Purple = Color(156, 39, 176)
-val PurpleDark = Color(74, 20, 140)
-
-// DeepPurple
-val DeepPurpleLight = Color(209, 196, 233)
-val DeepPurple = Color(103, 58, 183)
-val DeepPurpleDark = Color(49, 27, 146)
-
-// Pink
-val PinkLight = Color(248, 187, 208)
-val Pink = Color(233, 30, 99)
-val PinkDark = Color(136, 14, 79)
-
-// Brown
-val BrownLight = Color(215, 204, 200)
-val Brown = Color(121, 85, 72)
-val BrownDark = Color(62, 39, 35)
-
-// Grey
-val GreyLight = Color(238, 238, 238)
-val Grey = Color(158, 158, 158)
-val GreyDark = Color(66, 66, 66)
-
-// BlueGrey
-val BlueGreyLight = Color(207, 216, 220)
-val BlueGrey = Color(96, 125, 139)
-val BlueGreyDark = Color(38, 50, 56)
-
-// Chartreuse
-val ChartreuseLight = Color(223, 255, 128)
-val Chartreuse = Color(127, 255, 0)
-val ChartreuseDark = Color(102, 187, 106)
-
-// Coral
-val CoralLight = Color(255, 204, 188)
-val Coral = Color(255, 127, 80)
-val CoralDark = Color(230, 74, 25)
-
-// Mint
-val MintLight = Color(204, 255, 229)
-val Mint = Color(152, 251, 152)
-val MintDark = Color(108, 150, 120)
-
-// Salmon
-val SalmonLight = Color(255, 160, 160)
-val Salmon = Color(250, 128, 114)
-val SalmonDark = Color(198, 40, 40)
-
-// Olive
-val OliveLight = Color(215, 230, 164)
-val Olive = Color(128, 128, 0)
-val OliveDark = Color(85, 107, 47)
-
-// SkyBlue
-val SkyBlueLight = Color(200, 230, 255)
-val SkyBlue = Color(135, 206, 235)
-val SkyBlueDark = Color(70, 130, 180)
-
-// Aqua
-val AquaLight = Color(224, 255, 255)
-val Aqua = Color(0, 255, 255)
-val AquaDark = Color(0, 139, 139)
-
-// Lavender
-val LavenderLight = Color(230, 230, 250)
-val Lavender = Color(181, 126, 220)
-val LavenderDark = Color(148, 0, 211)
-
-// Rose
-val RoseLight = Color(255, 228, 225)
-val Rose = Color(255, 102, 204)
-val RoseDark = Color(199, 21, 133)
-
-// Maroon
-val MaroonLight = Color(200, 150, 150)
-val Maroon = Color(128, 0, 0)
-val MaroonDark = Color(74, 20, 20)
-
-// Navy
-val NavyLight = Color(100, 149, 237)
-val Navy = Color(0, 0, 128)
-val NavyDark = Color(0, 0, 90)
-
-// Gold
-val GoldLight = Color(255, 249, 196)
-val Gold = Color(255, 215, 0)
-val GoldDark = Color(204, 173, 0)
-
-// Bronze
-val BronzeLight = Color(222, 184, 135)
-val Bronze = Color(205, 127, 50)
-val BronzeDark = Color(139, 69, 19)
-
-// Silver
-val SilverLight = Color(230, 230, 230)
-val Silver = Color(192, 192, 192)
-val SilverDark = Color(128, 128, 128)
-
-// Forest
-val ForestLight = Color(144, 238, 144)
-val Forest = Color(34, 139, 34)
-val ForestDark = Color(0, 100, 0)
-
-// Slate
-val SlateLight = Color(176, 196, 222)
-val Slate = Color(112, 128, 144)
-val SlateDark = Color(47, 79, 79)
-
-val predefinedColors = listOf(
-    RedLight, Red, RedDark,
-    OrangeLight, Orange, OrangeDark,
-    AmberLight, Amber, AmberDark,
-    YellowLight, Yellow, YellowDark,
-    LimeLight, Lime, LimeDark,
-    GreenLight, Green, GreenDark,
-    TealLight, Teal, TealDark,
-    CyanLight, Cyan, CyanDark,
-    LightBlueLight, LightBlue, LightBlueDark,
-    BlueLight, Blue, BlueDark,
-    IndigoLight, Indigo, IndigoDark,
-    PurpleLight, Purple, PurpleDark,
-    DeepPurpleLight, DeepPurple, DeepPurpleDark,
-    PinkLight, Pink, PinkDark,
-    BrownLight, Brown, BrownDark,
-    GreyLight, Grey, GreyDark,
-    BlueGreyLight, BlueGrey, BlueGreyDark,
-    ChartreuseLight, Chartreuse, ChartreuseDark,
-    CoralLight, Coral, CoralDark,
-    MintLight, Mint, MintDark,
-    SalmonLight, Salmon, SalmonDark,
-    OliveLight, Olive, OliveDark,
-    SkyBlueLight, SkyBlue, SkyBlueDark,
-    AquaLight, Aqua, AquaDark,
-    LavenderLight, Lavender, LavenderDark,
-    RoseLight, Rose, RoseDark,
-    MaroonLight, Maroon, MaroonDark,
-    NavyLight, Navy, NavyDark,
-    GoldLight, Gold, GoldDark,
-    BronzeLight, Bronze, BronzeDark,
-    SilverLight, Silver, SilverDark,
-    ForestLight, Forest, ForestDark,
-    SlateLight, Slate, SlateDark
+val colorPairs = listOf(
+    Pair("Black", Color(0, 0, 0)),
+    Pair("Brown", Color(165, 42, 42)),
+    Pair("Dark Gray", Color(169, 169, 169)),
+    Pair("Dark Red", Color(139, 0, 0)),
+    Pair("Dim Gray", Color(105, 105, 105)),
+    Pair("Firebrick", Color(178, 34, 34)),
+    Pair("Gainsboro", Color(220, 220, 220)),
+    Pair("Gray", Color(128, 128, 128)),
+    Pair("Indian Red", Color(205, 92, 92)),
+    Pair("Light Coral", Color(240, 128, 128)),
+    Pair("Light Gray", Color(211, 211, 211)),
+    Pair("Maroon", Color(128, 0, 0)),
+    Pair("Red", Color(255, 0, 0)),
+    Pair("Rosy Brown", Color(188, 143, 143)),
+    Pair("Silver", Color(192, 192, 192)),
+    Pair("Snow", Color(255, 250, 250)),
+    Pair("White", Color(255, 255, 255)),
+    Pair("White Smoke", Color(245, 245, 245)),
+    Pair("Misty Rose", Color(255, 228, 225)),
+    Pair("Salmon", Color(250, 128, 114)),
+    Pair("Tomato", Color(255, 99, 71)),
+    Pair("Dark Salmon", Color(233, 150, 122)),
+    Pair("Coral", Color(255, 127, 80)),
+    Pair("Orange Red", Color(255, 69, 0)),
+    Pair("Light Salmon", Color(255, 160, 122)),
+    Pair("Sienna", Color(160, 82, 45)),
+    Pair("Seashell", Color(255, 245, 238)),
+    Pair("Chocolate", Color(210, 105, 30)),
+    Pair("Saddle Brown", Color(139, 69, 19)),
+    Pair("Sandy Brown", Color(244, 164, 96)),
+    Pair("Peach Puff", Color(255, 218, 185)),
+    Pair("Peru", Color(205, 133, 63)),
+    Pair("Linen", Color(250, 240, 230)),
+    Pair("Bisque", Color(255, 228, 196)),
+    Pair("Dark Orange", Color(255, 140, 0)),
+    Pair("Burly Wood", Color(222, 184, 135)),
+    Pair("Antique White", Color(250, 235, 215)),
+    Pair("Tan", Color(210, 180, 140)),
+    Pair("Navajo White", Color(255, 222, 173)),
+    Pair("Blanched Almond", Color(255, 235, 205)),
+    Pair("Papaya Whip", Color(255, 239, 213)),
+    Pair("Moccasin", Color(255, 228, 181)),
+    Pair("Orange", Color(255, 165, 0)),
+    Pair("Wheat", Color(245, 222, 179)),
+    Pair("Old Lace", Color(253, 245, 230)),
+    Pair("Floral White", Color(255, 250, 240)),
+    Pair("Dark Goldenrod", Color(184, 134, 11)),
+    Pair("Goldenrod", Color(218, 165, 32)),
+    Pair("Corn Silk", Color(255, 248, 220)),
+    Pair("Gold", Color(255, 215, 0)),
+    Pair("Lemon Chiffon", Color(255, 250, 205)),
+    Pair("Khaki", Color(240, 230, 140)),
+    Pair("Pale Goldenrod", Color(238, 232, 170)),
+    Pair("Dark Khaki", Color(189, 183, 107)),
+    Pair("Beige", Color(245, 245, 220)),
+    Pair("Ivory", Color(255, 255, 240)),
+    Pair("Light Goldenrod Yellow", Color(250, 250, 210)),
+    Pair("Light Yellow", Color(255, 255, 224)),
+    Pair("Olive", Color(128, 128, 0)),
+    Pair("Yellow", Color(255, 255, 0)),
+    Pair("Olive Drab", Color(107, 142, 35)),
+    Pair("Yellow Green", Color(154, 205, 50)),
+    Pair("Dark Olive Green", Color(85, 107, 47)),
+    Pair("Green Yellow", Color(173, 255, 47)),
+    Pair("Chartreuse", Color(127, 255, 0)),
+    Pair("Lawn Green", Color(124, 252, 0)),
+    Pair("Dark Green", Color(0, 100, 0)),
+    Pair("Dark Sea Green", Color(143, 188, 143)),
+    Pair("Forest Green", Color(34, 139, 34)),
+    Pair("Green", Color(0, 128, 0)),
+    Pair("Honeydew", Color(240, 255, 240)),
+    Pair("Light Green", Color(144, 238, 144)),
+    Pair("Lime", Color(0, 255, 0)),
+    Pair("Lime Green", Color(50, 205, 50)),
+    Pair("Pale Green", Color(152, 251, 152)),
+    Pair("Sea Green", Color(46, 139, 87)),
+    Pair("Medium Sea Green", Color(60, 179, 113)),
+    Pair("Spring Green", Color(0, 255, 127)),
+    Pair("Mint Cream", Color(245, 255, 250)),
+    Pair("Medium Spring Green", Color(0, 250, 154)),
+    Pair("Medium Aquamarine", Color(102, 205, 170)),
+    Pair("Aquamarine", Color(127, 255, 212)),
+    Pair("Turquoise", Color(64, 224, 208)),
+    Pair("Light Sea Green", Color(32, 178, 170)),
+    Pair("Medium Turquoise", Color(72, 209, 204)),
+    Pair("Cyan", Color(0, 255, 255)),
+    Pair("Azure", Color(240, 255, 255)),
+    Pair("Dark Cyan", Color(0, 139, 139)),
+    Pair("Dark Slate Gray", Color(47, 79, 79)),
+    Pair("Light Cyan", Color(224, 255, 255)),
+    Pair("Pale Turquoise", Color(175, 238, 238)),
+    Pair("Teal", Color(0, 128, 128)),
+    Pair("Dark Turquoise", Color(0, 206, 209)),
+    Pair("Cadet Blue", Color(95, 158, 160)),
+    Pair("Powder Blue", Color(176, 224, 230)),
+    Pair("Light Blue", Color(173, 216, 230)),
+    Pair("Deep Sky Blue", Color(0, 191, 255)),
+    Pair("Sky Blue", Color(135, 206, 235)),
+    Pair("Light Sky Blue", Color(135, 206, 250)),
+    Pair("Steel Blue", Color(70, 130, 180)),
+    Pair("Alice Blue", Color(240, 248, 255)),
+    Pair("Dodger Blue", Color(30, 144, 255)),
+    Pair("Light Slate Gray", Color(119, 136, 153)),
+    Pair("Slate Gray", Color(112, 128, 144)),
+    Pair("Light Steel Blue", Color(176, 196, 222)),
+    Pair("Cornflower Blue", Color(100, 149, 237)),
+    Pair("Royal Blue", Color(65, 105, 225)),
+    Pair("Blue", Color(0, 0, 255)),
+    Pair("Dark Blue", Color(0, 0, 139)),
+    Pair("Ghost White", Color(248, 248, 255)),
+    Pair("Lavender", Color(230, 230, 250)),
+    Pair("Medium Blue", Color(0, 0, 205)),
+    Pair("Midnight Blue", Color(25, 25, 112)),
+    Pair("Navy", Color(0, 0, 128)),
+    Pair("Slate Blue", Color(106, 90, 205)),
+    Pair("Dark Slate Blue", Color(72, 61, 139)),
+    Pair("Medium Slate Blue", Color(123, 104, 238)),
+    Pair("Medium Purple", Color(147, 112, 219)),
+    Pair("Blue Violet", Color(138, 43, 226)),
+    Pair("Indigo", Color(75, 0, 130)),
+    Pair("Dark Orchid", Color(153, 50, 204)),
+    Pair("Dark Violet", Color(148, 0, 211)),
+    Pair("Medium Orchid", Color(186, 85, 211)),
+    Pair("Dark Magenta", Color(139, 0, 139)),
+    Pair("Magenta", Color(255, 0, 255)),
+    Pair("Plum", Color(221, 160, 221)),
+    Pair("Purple", Color(128, 0, 128)),
+    Pair("Thistle", Color(216, 191, 216)),
+    Pair("Violet", Color(238, 130, 238)),
+    Pair("Orchid", Color(218, 112, 214)),
+    Pair("Medium Violet Red", Color(199, 21, 133)),
+    Pair("Deep Pink", Color(255, 20, 147)),
+    Pair("Hot Pink", Color(255, 105, 180)),
+    Pair("Lavender Blush", Color(255, 240, 245)),
+    Pair("Pale Violet Red", Color(219, 112, 147)),
+    Pair("Crimson", Color(220, 20, 60)),
+    Pair("Pink", Color(255, 192, 203)),
+    Pair("Light Pink", Color(255, 182, 193))
 )
 
-val predefinedColorNames = listOf(
-    "Light Red", "Red", "Dark Red",
-    "Light Orange", "Orange", "Dark Orange",
-    "Light Amber", "Amber", "Dark Amber",
-    "Light Yellow", "Yellow", "Dark Yellow",
-    "Light Lime", "Lime", "Dark Lime",
-    "Light Green", "Green", "Dark Green",
-    "Light Teal", "Teal", "Dark Teal",
-    "Light Cyan", "Cyan", "Dark Cyan",
-    "Extra Light Blue", "Light Blue", "Dark Light Blue",
-    "Light Blue", "Blue", "Dark Blue",
-    "Light Indigo", "Indigo", "Dark Indigo",
-    "Light Purple", "Purple", "Dark Purple",
-    "Light Deep Purple", "Deep Purple", "Dark Deep Purple",
-    "Light Pink", "Pink", "Dark Pink",
-    "Light Brown", "Brown", "Dark Brown",
-    "Light Grey", "Grey", "Dark Grey",
-    "Light Blue Grey", "Blue Grey", "Dark Blue Grey",
-    "Light Chartreuse", "Chartreuse", "Dark Chartreuse",
-    "Light Coral", "Coral", "Dark Coral",
-    "Light Mint", "Mint", "Dark Mint",
-    "Light Salmon", "Salmon", "Dark Salmon",
-    "Light Olive", "Olive", "Dark Olive",
-    "Light Sky Blue", "Sky Blue", "Dark Sky Blue",
-    "Light Aqua", "Aqua", "Dark Aqua",
-    "Light Lavender", "Lavender", "Dark Lavender",
-    "Light Rose", "Rose", "Dark Rose",
-    "Light Maroon", "Maroon", "Dark Maroon",
-    "Light Navy", "Navy", "Dark Navy",
-    "Light Gold", "Gold", "Dark Gold",
-    "Light Bronze", "Bronze", "Dark Bronze",
-    "Light Silver", "Silver", "Dark Silver",
-    "Light Forest", "Forest", "Dark Forest",
-    "Light Slate", "Slate", "Dark Slate"
-)
+val predefinedColors = colorPairs.map { it.second }
+
+val predefinedColorNames = colorPairs.map { it.first }
 
 val colorMap = predefinedColors.zip(predefinedColorNames).toMap()
 

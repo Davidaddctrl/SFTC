@@ -4,7 +4,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.davidlukash.bankapp.migrated.serializers.ColorSerializer
-import com.davidlukash.bankapp.migrated.ui.input.LightBlue
+import com.davidlukash.bankapp.migrated.ui.input.predefinedColors
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -12,5 +12,5 @@ import kotlinx.serialization.Serializable
 data class Account(
     @PrimaryKey() val name: String,
     @Serializable(with = ColorSerializer::class)
-    val color: Color = LightBlue
+    val color: Color = predefinedColors[0]
 )
