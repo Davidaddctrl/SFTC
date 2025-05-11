@@ -44,6 +44,6 @@ class Converters {
         if (color == null) {
             return null
         }
-        return predefinedColors[color.toInt()]
+        return predefinedColors.getOrNull(color.toInt()) ?: predefinedColors[0]
     }
 }
