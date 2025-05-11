@@ -16,7 +16,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
@@ -33,7 +40,6 @@ fun getSpecificRed() = if (LocalContentColor.current.isLight) Color(0xFFE57373) 
 fun getSpecificGreen() = if (LocalContentColor.current.isLight) Color(0xFF81C784) else Color(0xFF388E3C)
 
 val colorPairs = listOf(
-    Pair("Black", Color(0, 0, 0)),
     Pair("Brown", Color(165, 42, 42)),
     Pair("Dark Gray", Color(169, 169, 169)),
     Pair("Dark Red", Color(139, 0, 0)),
@@ -48,10 +54,6 @@ val colorPairs = listOf(
     Pair("Red", Color(255, 0, 0)),
     Pair("Rosy Brown", Color(188, 143, 143)),
     Pair("Silver", Color(192, 192, 192)),
-    Pair("Snow", Color(255, 250, 250)),
-    Pair("White", Color(255, 255, 255)),
-    Pair("White Smoke", Color(245, 245, 245)),
-    Pair("Misty Rose", Color(255, 228, 225)),
     Pair("Salmon", Color(250, 128, 114)),
     Pair("Tomato", Color(255, 99, 71)),
     Pair("Dark Salmon", Color(233, 150, 122)),
@@ -59,14 +61,11 @@ val colorPairs = listOf(
     Pair("Orange Red", Color(255, 69, 0)),
     Pair("Light Salmon", Color(255, 160, 122)),
     Pair("Sienna", Color(160, 82, 45)),
-    Pair("Seashell", Color(255, 245, 238)),
     Pair("Chocolate", Color(210, 105, 30)),
     Pair("Saddle Brown", Color(139, 69, 19)),
     Pair("Sandy Brown", Color(244, 164, 96)),
     Pair("Peach Puff", Color(255, 218, 185)),
     Pair("Peru", Color(205, 133, 63)),
-    Pair("Linen", Color(250, 240, 230)),
-    Pair("Bisque", Color(255, 228, 196)),
     Pair("Dark Orange", Color(255, 140, 0)),
     Pair("Burly Wood", Color(222, 184, 135)),
     Pair("Antique White", Color(250, 235, 215)),
@@ -77,8 +76,6 @@ val colorPairs = listOf(
     Pair("Moccasin", Color(255, 228, 181)),
     Pair("Orange", Color(255, 165, 0)),
     Pair("Wheat", Color(245, 222, 179)),
-    Pair("Old Lace", Color(253, 245, 230)),
-    Pair("Floral White", Color(255, 250, 240)),
     Pair("Dark Goldenrod", Color(184, 134, 11)),
     Pair("Goldenrod", Color(218, 165, 32)),
     Pair("Corn Silk", Color(255, 248, 220)),
@@ -87,11 +84,6 @@ val colorPairs = listOf(
     Pair("Khaki", Color(240, 230, 140)),
     Pair("Pale Goldenrod", Color(238, 232, 170)),
     Pair("Dark Khaki", Color(189, 183, 107)),
-    Pair("Beige", Color(245, 245, 220)),
-    Pair("Ivory", Color(255, 255, 240)),
-    Pair("Light Goldenrod Yellow", Color(250, 250, 210)),
-    Pair("Light Yellow", Color(255, 255, 224)),
-    Pair("Olive", Color(128, 128, 0)),
     Pair("Yellow", Color(255, 255, 0)),
     Pair("Olive Drab", Color(107, 142, 35)),
     Pair("Yellow Green", Color(154, 205, 50)),
@@ -103,7 +95,6 @@ val colorPairs = listOf(
     Pair("Dark Sea Green", Color(143, 188, 143)),
     Pair("Forest Green", Color(34, 139, 34)),
     Pair("Green", Color(0, 128, 0)),
-    Pair("Honeydew", Color(240, 255, 240)),
     Pair("Light Green", Color(144, 238, 144)),
     Pair("Lime", Color(0, 255, 0)),
     Pair("Lime Green", Color(50, 205, 50)),
@@ -111,7 +102,6 @@ val colorPairs = listOf(
     Pair("Sea Green", Color(46, 139, 87)),
     Pair("Medium Sea Green", Color(60, 179, 113)),
     Pair("Spring Green", Color(0, 255, 127)),
-    Pair("Mint Cream", Color(245, 255, 250)),
     Pair("Medium Spring Green", Color(0, 250, 154)),
     Pair("Medium Aquamarine", Color(102, 205, 170)),
     Pair("Aquamarine", Color(127, 255, 212)),
@@ -119,10 +109,8 @@ val colorPairs = listOf(
     Pair("Light Sea Green", Color(32, 178, 170)),
     Pair("Medium Turquoise", Color(72, 209, 204)),
     Pair("Cyan", Color(0, 255, 255)),
-    Pair("Azure", Color(240, 255, 255)),
     Pair("Dark Cyan", Color(0, 139, 139)),
     Pair("Dark Slate Gray", Color(47, 79, 79)),
-    Pair("Light Cyan", Color(224, 255, 255)),
     Pair("Pale Turquoise", Color(175, 238, 238)),
     Pair("Teal", Color(0, 128, 128)),
     Pair("Dark Turquoise", Color(0, 206, 209)),
@@ -133,7 +121,6 @@ val colorPairs = listOf(
     Pair("Sky Blue", Color(135, 206, 235)),
     Pair("Light Sky Blue", Color(135, 206, 250)),
     Pair("Steel Blue", Color(70, 130, 180)),
-    Pair("Alice Blue", Color(240, 248, 255)),
     Pair("Dodger Blue", Color(30, 144, 255)),
     Pair("Light Slate Gray", Color(119, 136, 153)),
     Pair("Slate Gray", Color(112, 128, 144)),
@@ -142,8 +129,6 @@ val colorPairs = listOf(
     Pair("Royal Blue", Color(65, 105, 225)),
     Pair("Blue", Color(0, 0, 255)),
     Pair("Dark Blue", Color(0, 0, 139)),
-    Pair("Ghost White", Color(248, 248, 255)),
-    Pair("Lavender", Color(230, 230, 250)),
     Pair("Medium Blue", Color(0, 0, 205)),
     Pair("Midnight Blue", Color(25, 25, 112)),
     Pair("Navy", Color(0, 0, 128)),
@@ -166,7 +151,6 @@ val colorPairs = listOf(
     Pair("Medium Violet Red", Color(199, 21, 133)),
     Pair("Deep Pink", Color(255, 20, 147)),
     Pair("Hot Pink", Color(255, 105, 180)),
-    Pair("Lavender Blush", Color(255, 240, 245)),
     Pair("Pale Violet Red", Color(219, 112, 147)),
     Pair("Crimson", Color(220, 20, 60)),
     Pair("Pink", Color(255, 192, 203)),
@@ -190,10 +174,10 @@ fun ColorSurface(selectedColor: Color, color: Color, size: Dp = 36.dp, onColorSe
             color = color,
             shape = RoundedCornerShape(8.dp),
             border = BorderStroke(
-                2.dp, if (color == selectedColor) {
+                if (color == selectedColor) 2.dp else 1.dp, if (color == selectedColor)
                     if (LocalContentColor.current.isLight) Color.White else Color.Black
-                } else
-                    Color.Transparent
+                else
+                    DividerDefaults.color
             )
         ) {}
     }
@@ -309,14 +293,17 @@ fun ColorPickerField(
     label: @Composable () -> Unit = {},
     setColor: (Color) -> Unit,
 ) {
-    val text by derivedStateOf { colorMap[color] ?: "Unknown" }
+    var value by remember { mutableStateOf(colorMap[color] ?: "Unknown") }
     var colorPickerOpened by remember { mutableStateOf(false) }
     val contentColor = if (color.isLight) Color.Black else Color.White
+    val textFieldColors = TextFieldDefaults.colors()
 
     TextField(
-        value = text,
-        readOnly = true,
-        onValueChange = {},
+        value = value,
+        onValueChange = {
+            value = it
+        },
+        singleLine = true,
         label = {
             Row {
                 Surface(
@@ -350,14 +337,61 @@ fun ColorPickerField(
                 )
             }
         },
-        modifier = Modifier.focusable()
+        modifier = Modifier.focusable(),
+        visualTransformation = object : VisualTransformation {
+            override fun filter(text: AnnotatedString): TransformedText {
+                val mappedNames = predefinedColorNames.map { it.lowercase() }
+                val mappedValue = text.text.lowercase()
+                val filtered = mappedNames.filter { name ->
+                    name.startsWith(mappedValue) || mappedValue.startsWith(name)
+                }.sorted()
+                var matchValue = filtered.getOrElse(0) { mappedNames[0] }
+                val matchIndex = mappedNames.lastIndexOf(matchValue)
+                val match = predefinedColorNames[matchIndex]
+                if ( matchValue.startsWith(mappedValue) || mappedValue.startsWith(matchValue) ) {
+                    value = match.take(text.length)
+                }
+                val afterLength = match.length - mappedValue.length
+                var after = match.reversed().take(
+                    if (afterLength <= -1) match.length else afterLength
+                ).reversed()
+                if ( !(matchValue.startsWith(mappedValue) || mappedValue.startsWith(matchValue)) ) {
+                    after = ""
+                }
+                val color = predefinedColors[matchIndex]
+                setColor(color)
+                val transformedText = buildAnnotatedString {
+                    append(text)
+                    withStyle(SpanStyle(background = textFieldColors.textSelectionColors.backgroundColor)) {
+                        append(after)
+                    }
+                }
+                return TransformedText(
+                    transformedText,
+                    object : OffsetMapping {
+                        override fun originalToTransformed(offset: Int): Int {
+                            return minOf(offset, text.length)
+                        }
+
+                        override fun transformedToOriginal(offset: Int): Int {
+                            return minOf(offset, text.length)
+                        }
+
+                    }
+                )
+            }
+
+        }
     )
 
     if (colorPickerOpened) {
         ColorPickerPopup(
             color,
             closePopup = { colorPickerOpened = false },
-            setColor = setColor
+            setColor = {
+                value = predefinedColorNames[predefinedColors.indexOf(it)]
+                setColor(it)
+            }
         )
     }
 }
