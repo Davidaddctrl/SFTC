@@ -49,7 +49,7 @@ fun BottomBar() {
         val viewModel: CalendarScreenViewModel = viewModel(factory = ViewModelFactory)
         val currentDate by remember { viewModel.currentDate }.collectAsState()
         HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-        SeperatedDatePicker(currentDate) { viewModel.changeDate(it) }
+        DatePickerField(currentDate, label = "Current Date") { viewModel.changeDate(it) }
         HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
     }
 }
