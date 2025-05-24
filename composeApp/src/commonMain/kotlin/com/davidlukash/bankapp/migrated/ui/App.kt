@@ -44,6 +44,7 @@ import com.davidlukash.bankapp.migrated.ViewModelFactory
 import com.davidlukash.bankapp.migrated.ui.navigation.NavigationDrawer
 import com.davidlukash.bankapp.migrated.ui.navigation.NavigationItemData
 import com.davidlukash.bankapp.migrated.ui.screens.calendar.CalendarScreen
+import com.davidlukash.bankapp.migrated.ui.screens.categories.CategoriesScreen
 import com.davidlukash.bankapp.migrated.ui.screens.home.HomeScreen
 import com.davidlukash.bankapp.migrated.viewmodels.GlobalViewModel
 import com.davidlukash.bankapp.mixColors
@@ -107,11 +108,10 @@ fun App() {
             }
 
             composable<Screen.CategoriesScreen> {
-
+                CategoriesScreen()
             }
         }
     }
-
     val navigationData = listOf(
         NavigationItemData(
             screen = Screen.HomeScreen,
