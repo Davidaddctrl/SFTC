@@ -1,5 +1,6 @@
 package com.davidlukash.bankapp.migrated.viewmodels
 
+import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.viewModelScope
 import com.davidlukash.bankapp.database
 import com.davidlukash.bankapp.migrated.database.TransactionType
@@ -24,6 +25,8 @@ import java.util.*
 class CalendarScreenViewModel : BaseViewModel() {
     private val _snackbarChannel = Channel<String>(Channel.UNLIMITED)
     val snackbarFlow = _snackbarChannel.receiveAsFlow()
+
+    val datePickerVisible = mutableStateOf(false)
 
     private val _currentDate = MutableStateFlow(
         Clock.System.now().toLocalDateTime(
