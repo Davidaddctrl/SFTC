@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -51,9 +50,9 @@ private val BottomAxisValueFormatter = CartesianValueFormatter { context, x, _ -
 private val LegendLabelKey = ExtraStore.Key<Set<String>>()
 
 @Composable
-fun LineGraph(account: Account, totalData: List<Double>, dates: List<String>, loading: Boolean = false) {
+fun LineGraph(account: Account, totalData: List<Double>, dates: List<String>) {
     val modelProducer = remember { CartesianChartModelProducer() }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(Unit, totalData, dates) {
         modelProducer.runTransaction {
             lineSeries {
                 series(totalData)
@@ -74,10 +73,6 @@ fun LineGraph(account: Account, totalData: List<Double>, dates: List<String>, lo
                 fontWeight = FontWeight.Medium
             )
         )
-        if (loading) {
-            CircularProgressIndicator()
-            return@Column
-        }
         HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
         val lineColors = listOf(
             account.color

@@ -14,12 +14,6 @@ import kotlinx.coroutines.delay
 fun GraphGrid() {
     val viewModel: HomeScreenViewModel = viewModel(factory = ViewModelFactory)
     val accountReducedData by remember { viewModel.accountReducedData }.collectAsState()
-    var graphOpened by remember { mutableStateOf(false) }
-
-    LaunchedEffect(Unit) {
-        delay(1000)
-        graphOpened = true
-    }
 
     LazyVerticalGrid(columns = GridCells.Adaptive(512.dp)) {
         items(accountReducedData.keys.toList()) { account ->
@@ -28,7 +22,7 @@ fun GraphGrid() {
                 val dates =
                     reducedData.map { "${it.date.dayOfMonth}" }
                 val totalData = reducedData.map { it.total }
-                LineGraph(account = account, totalData = totalData, dates = dates, loading = !graphOpened)
+                LineGraph(account = account, totalData = totalData, dates = dates)
             }
         }
     }
