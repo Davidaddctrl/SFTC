@@ -26,7 +26,6 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Popup
 import bankappcompose.composeapp.generated.resources.Res
 import bankappcompose.composeapp.generated.resources.palette
 import com.davidlukash.bankapp.isLight
@@ -199,16 +198,6 @@ fun SimpleColorPicker(selectedColor: Color, onColorSelected: (Color) -> Unit) {
 }
 
 @Composable
-fun ColorPickerPopup(initialColor: Color, closePopup: () -> Unit, setColor: (Color) -> Unit) {
-    Popup(
-        onDismissRequest = { closePopup() },
-        alignment = Alignment.Center,
-    ) {
-        AdvancedColorPicker(initialColor, closePopup, setColor, modifier = Modifier.width(512.dp))
-    }
-}
-
-@Composable
 fun AdvancedColorPicker(
     initialColor: Color,
     close: () -> Unit,
@@ -300,8 +289,18 @@ fun ColorPickerField(
 
     TextField(
         value = value,
-        onValueChange = {
-            value = it
+        onValueChange = { text ->
+            val mappedNames = predefinedColorNames.map { it.lowercase() }
+            val mappedValue = text.lowercase()
+            val filtered = mappedNames.filter { name ->
+                name.startsWith(mappedValue) || mappedValue.startsWith(name)
+            }.sorted()
+            val matchValue = filtered.getOrElse(0) { mappedNames[0] }
+            val matchIndex = mappedNames.lastIndexOf(matchValue)
+            val match = predefinedColorNames[matchIndex]
+            if ( matchValue.startsWith(mappedValue) || mappedValue.startsWith(matchValue) ) {
+                value = match.take(text.length)
+            }
         },
         singleLine = true,
         label = {
@@ -345,12 +344,9 @@ fun ColorPickerField(
                 val filtered = mappedNames.filter { name ->
                     name.startsWith(mappedValue) || mappedValue.startsWith(name)
                 }.sorted()
-                var matchValue = filtered.getOrElse(0) { mappedNames[0] }
+                val matchValue = filtered.getOrElse(0) { mappedNames[0] }
                 val matchIndex = mappedNames.lastIndexOf(matchValue)
                 val match = predefinedColorNames[matchIndex]
-                if ( matchValue.startsWith(mappedValue) || mappedValue.startsWith(matchValue) ) {
-                    value = match.take(text.length)
-                }
                 val afterLength = match.length - mappedValue.length
                 var after = match.reversed().take(
                     if (afterLength <= -1) match.length else afterLength
