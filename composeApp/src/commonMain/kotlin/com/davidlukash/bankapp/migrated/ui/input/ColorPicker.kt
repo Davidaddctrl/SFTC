@@ -182,6 +182,16 @@ fun ColorSurface(selectedColor: Color, color: Color, size: Dp = 36.dp, onColorSe
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ColorPickerPopup(initialColor: Color, closePopup: () -> Unit, setColor: (Color) -> Unit) {
+    BasicAlertDialog(
+        onDismissRequest = { closePopup() },
+    ) {
+        AdvancedColorPicker(initialColor, closePopup, setColor, modifier = Modifier.width(512.dp))
+    }
+}
+
 @Composable
 fun SimpleColorPicker(selectedColor: Color, onColorSelected: (Color) -> Unit) {
     val colors = predefinedColors
