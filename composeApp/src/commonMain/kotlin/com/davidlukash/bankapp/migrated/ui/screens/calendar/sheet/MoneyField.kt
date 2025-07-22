@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.davidlukash.bankapp.migrated.database.TransactionType
 import com.davidlukash.bankapp.migrated.ui.input.getSpecificGreen
 import com.davidlukash.bankapp.migrated.ui.input.getSpecificRed
-import com.davidlukash.bankapp.migrated.ui.input.moneyField
+import com.davidlukash.bankapp.moneyField
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
