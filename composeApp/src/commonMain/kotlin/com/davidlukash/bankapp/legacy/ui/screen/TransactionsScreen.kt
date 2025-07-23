@@ -122,41 +122,6 @@ object TransactionsScreen : Screen("TransactionsScreen") {
                 )
             }
         )
-
-        TransactionItem(
-            transaction.description,
-            transaction.money,
-            transaction.type,
-            itemsList = items,
-            hasDelete = true,
-            onDelete = {
-                LocalAlertManager.openConfirmDismissDialog(
-                    "Are you sure?",
-                    "Are you sure you want to delete this transaction?",
-                ) {
-                    Button(
-                        onClick = {
-                            close()
-                            dispatchIO {
-                                dataScan(
-                                    entries = data.filter { it != transaction }.toMutableList()
-                                )
-                                transactionDao.delete(transaction)
-                            }
-                        }
-                    ) {
-                        Text("Delete")
-                    }
-                }
-            },
-            onEdit = {
-                coroutineScope.launch {
-                    openEntrySheet(
-                        transaction,
-                    )
-                }
-            },
-        )
     }
 
     @OptIn(ExperimentalLayoutApi::class)

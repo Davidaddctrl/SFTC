@@ -395,35 +395,6 @@ object CalendarScreen : Screen("CalendarScreen") {
             })
             pair
         }.toMutableList()
-
-        TransactionItem(
-            transaction.description,
-            transaction.money,
-            transaction.type,
-            itemsList = items,
-            hasDelete = true,
-            onDelete = {
-                LocalAlertManager.openConfirmDismissDialog(
-                    "Are you sure?",
-                    "Are you sure you want to delete this transaction?",
-                ) {
-                    Button(
-                        onClick = {
-                            close()
-                            viewModel.deleteTransactions(transaction)
-                        }) {
-                        Text("Delete")
-                    }
-                }
-            },
-            onEdit = {
-                coroutineScope.launch {
-                    openTransactionSheet(
-                        transaction, viewModel
-                    )
-                }
-            },
-        )
     }
 
     @OptIn(ExperimentalLayoutApi::class)
