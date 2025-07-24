@@ -10,6 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -20,7 +21,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.zIndex
 import com.davidlukash.bankapp.formatMoney
 import com.davidlukash.bankapp.horizontalLazyGridScroll
 import com.davidlukash.bankapp.migrated.database.TransactionType
@@ -47,7 +47,7 @@ fun CategoryView(itemsList: List<ItemPair>, enabled: Boolean) {
                 val lazyState = rememberLazyGridState()
                 val coroutineScope = rememberCoroutineScope()
                 LazyHorizontalGrid(
-                    rows = GridCells.Adaptive(18.dp),
+                    rows = GridCells.Adaptive(22.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.height(100.dp).horizontalLazyGridScroll(coroutineScope, lazyState),
                     state = lazyState,
@@ -59,9 +59,12 @@ fun CategoryView(itemsList: List<ItemPair>, enabled: Boolean) {
                         ) {
                             icon?.let {
                                 icon()
-                                Spacer(modifier = Modifier.width(6.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
                             }
-                            Row(modifier = Modifier.offset(y = (-4).dp).zIndex(99f)) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.offset(y = (-2.5).dp)
+                            ) {
                                 content()
                             }
                         }
@@ -104,28 +107,27 @@ fun MoneyText(
 
 @Composable
 fun Actions(
-    hasDelete: Boolean = true,
     enabled: Boolean = true,
-    onDelete: () -> Unit = {},
+    onDelete: () -> Unit,
     onEdit: () -> Unit,
+    onInfo: () -> Unit,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (hasDelete)
-            IconButton(
-                onClick = {
-                    onDelete()
-                },
-                modifier = Modifier.size(32.dp).offset(x = (-4).dp)
-            ) {
-                Icon(
-                    Icons.Default.Delete,
-                    contentDescription = null,
-                    modifier = Modifier.size(24.dp),
-                    tint = LocalContentColor.current.copy(alpha = if (enabled) 1f else 0.5f)
-                )
-            }
+        IconButton(
+            onClick = {
+                onDelete()
+            },
+            modifier = Modifier.size(32.dp).offset(x = (-4).dp)
+        ) {
+            Icon(
+                Icons.Default.Delete,
+                contentDescription = null,
+                modifier = Modifier.size(24.dp),
+                tint = LocalContentColor.current.copy(alpha = if (enabled) 1f else 0.5f)
+            )
+        }
 
         IconButton(
             onClick = {
@@ -135,7 +137,20 @@ fun Actions(
         ) {
             Icon(
                 Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(24.dp),
-                tint = LocalContentColor.current.copy(alpha = if (enabled) 1f else 0.5f))
+                tint = LocalContentColor.current.copy(alpha = if (enabled) 1f else 0.5f)
+            )
+        }
+
+        IconButton(
+            onClick = {
+                onInfo()
+            },
+            modifier = Modifier.size(32.dp).offset(x = (-4).dp)
+        ) {
+            Icon(
+                Icons.Default.Info, contentDescription = null, modifier = Modifier.size(24.dp),
+                tint = LocalContentColor.current.copy(alpha = if (enabled) 1f else 0.5f)
+            )
         }
     }
 }
@@ -144,10 +159,10 @@ fun Actions(
 fun TransactionItem(
     description: String, money: Double, type: TransactionType,
     itemsList: List<ItemPair>,
-    hasDelete: Boolean = true,
     enabled: Boolean = true,
-    onDelete: () -> Unit = {},
+    onDelete: () -> Unit,
     onEdit: () -> Unit,
+    onInfo: () -> Unit,
 ) {
     Row(
         modifier = Modifier
@@ -166,8 +181,10 @@ fun TransactionItem(
                 color = LocalContentColor.current.copy(alpha = if (enabled) 1f else 0.5f)
             )
             MoneyText(enabled, money, type)
-            Actions(hasDelete, enabled, onDelete, onEdit)
+            Actions(enabled, onDelete, onEdit, onInfo)
         }
+
+        Spacer(modifier = Modifier.width(8.dp))
 
         CategoryView(itemsList, enabled)
     }

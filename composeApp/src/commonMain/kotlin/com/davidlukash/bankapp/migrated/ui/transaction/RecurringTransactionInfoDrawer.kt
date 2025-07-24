@@ -1,4 +1,4 @@
-package com.davidlukash.bankapp.migrated.ui.screens.calendar.sheet
+package com.davidlukash.bankapp.migrated.ui.transaction
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -13,7 +13,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -21,25 +20,26 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import bankappcompose.composeapp.generated.resources.Res
+import bankappcompose.composeapp.generated.resources.repeat
+import bankappcompose.composeapp.generated.resources.stop_circle
 import com.davidlukash.bankapp.formatMoney
-import com.davidlukash.bankapp.migrated.ViewModelFactory
+import com.davidlukash.bankapp.migrated.database.RecurringType
 import com.davidlukash.bankapp.migrated.database.TransactionType
-import com.davidlukash.bankapp.migrated.database.entities.Transaction
+import com.davidlukash.bankapp.migrated.database.entities.RecurringTransaction
 import com.davidlukash.bankapp.migrated.ui.BottomSheetLayout
 import com.davidlukash.bankapp.migrated.ui.input.getSpecificGreen
 import com.davidlukash.bankapp.migrated.ui.input.getSpecificRed
-import com.davidlukash.bankapp.migrated.ui.moreInfoDateFormat
-import com.davidlukash.bankapp.migrated.viewmodels.CalendarScreenViewModel
+import com.davidlukash.bankapp.migrated.viewmodels.AbstractTransactionHandlerViewModel
+import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun TransactionInfoDrawer(
-    transaction: Transaction,
+    viewModel: AbstractTransactionHandlerViewModel,
+    recurringTransaction: RecurringTransaction,
 ) {
-    val viewModel: CalendarScreenViewModel = viewModel(factory = ViewModelFactory)
-    val selectedCategories by viewModel.fetchCategories(transaction).collectAsState(emptyList())
-    //TODO: Abstract the view model then globalise TransactionsEditCreateDrawer
+    val selectedCategories by viewModel.fetchRecurringCategories(recurringTransaction).collectAsState(emptyList())
     BottomSheetLayout(
         contentSpacing = 8.dp,
         topBar = {
@@ -52,8 +52,8 @@ fun TransactionInfoDrawer(
             IconButton(
                 onClick = {
                     viewModel.setCurrentDrawer(
-                        CalendarScreenViewModel.CurrentDrawer.EDIT_TRANSACTION,
-                        transaction,
+                        AbstractTransactionHandlerViewModel.CurrentDrawer.EDIT_TRANSACTION,
+                        recurringTransaction,
                     )
                 }
             ) {
@@ -64,10 +64,10 @@ fun TransactionInfoDrawer(
             }
         }
     ) {
-        val money = transaction.money
-        val type = transaction.type
-        val description = transaction.description
-        val account by viewModel.getAccountFlowByName(transaction.card_name).collectAsState(null)
+        val money = recurringTransaction.money
+        val type = recurringTransaction.type
+        val description = recurringTransaction.description
+        val account by viewModel.getAccountFlowByName(recurringTransaction.card_name).collectAsState(null)
         account?.let { account ->
             HorizontalDivider()
             val backgroundColor: Color = Color.Transparent
@@ -75,7 +75,7 @@ fun TransactionInfoDrawer(
             Surface(
                 color = backgroundColor,
                 shape = CircleShape,
-                modifier = Modifier.align(Alignment.Start)
+                modifier = Modifier.align(Alignment.CenterHorizontally)
             ) {
                 Column(
                     modifier = Modifier.padding(vertical = 2.dp, horizontal = 8.dp)
@@ -130,14 +130,14 @@ fun TransactionInfoDrawer(
                 shape = RoundedCornerShape(16.dp)
             ) {
                 val notes =
-                    if (transaction.notes.isNotBlank() == true) {
-                        transaction.notes
+                    if (recurringTransaction.notes.isNotBlank() == true) {
+                        recurringTransaction.notes
                     } else "No Notes"
                 Text(
                     notes,
                     modifier = Modifier.padding(8.dp),
                     color = LocalContentColor.current.copy(
-                        alpha = if (transaction.notes.isNotBlank() == true) 1f else 0.25f
+                        alpha = if (recurringTransaction.notes.isNotBlank() == true) 1f else 0.25f
                     )
                 )
             }
@@ -173,11 +173,56 @@ fun TransactionInfoDrawer(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        moreInfoDateFormat.format(transaction.date),
+                        _root_ide_package_.com.davidlukash.bankapp.migrated.ui.moreInfoDateFormat.format(
+                            recurringTransaction.date
+                        ),
                         style = MaterialTheme.typography.bodyLarge.copy(
                             fontWeight = FontWeight.SemiBold,
                         ),
                     )
+                }
+            }
+            item {
+                Row {
+                    Icon(
+                        imageVector = vectorResource(Res.drawable.repeat),
+                        contentDescription = null,
+                        modifier = Modifier.size(28.dp),
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        "Repeats ${
+                            RecurringType.toWords(
+                                recurringTransaction.recurring_type,
+                                recurringTransaction.date
+                            )
+                        }",
+                        style = MaterialTheme.typography.bodyLarge.copy(
+                            fontWeight = FontWeight.SemiBold,
+                        ),
+                    )
+                }
+            }
+            if (recurringTransaction.end_date_enabled) {
+                item {
+                    Row {
+                        Icon(
+                            imageVector = vectorResource(Res.drawable.stop_circle),
+                            contentDescription = null,
+                            modifier = Modifier.size(28.dp),
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            "Ends On ${
+                                _root_ide_package_.com.davidlukash.bankapp.migrated.ui.moreInfoDateFormat.format(
+                                    recurringTransaction.date
+                                )
+                            }",
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                fontWeight = FontWeight.SemiBold,
+                            ),
+                        )
+                    }
                 }
             }
         }

@@ -17,8 +17,9 @@ import com.davidlukash.bankapp.migrated.ViewModelFactory
 import com.davidlukash.bankapp.migrated.database.TransactionType
 import com.davidlukash.bankapp.migrated.database.entities.RecurringTransaction
 import com.davidlukash.bankapp.migrated.database.entities.Transaction
-import com.davidlukash.bankapp.migrated.ui.screens.calendar.sheet.TransactionEditCreateDrawer
-import com.davidlukash.bankapp.migrated.ui.screens.calendar.sheet.TransactionInfoDrawer
+import com.davidlukash.bankapp.migrated.ui.transaction.TransactionEditCreateDrawer
+import com.davidlukash.bankapp.migrated.ui.transaction.TransactionInfoDrawer
+import com.davidlukash.bankapp.migrated.viewmodels.AbstractTransactionHandlerViewModel
 import com.davidlukash.bankapp.migrated.viewmodels.CalendarScreenViewModel
 import com.davidlukash.bankapp.migrated.viewmodels.GlobalViewModel
 import kotlinx.datetime.*
@@ -88,30 +89,35 @@ fun CalendarScreen() {
     BottomSheetScaffold(
         sheetContent = {
             when (drawerContent) {
-                CalendarScreenViewModel.CurrentDrawer.INFO_TRANSACTION -> {
+                AbstractTransactionHandlerViewModel.CurrentDrawer.INFO_TRANSACTION -> {
                     (drawerData as? Transaction)?.let { transaction ->
-                        TransactionInfoDrawer(transaction)
+                        TransactionInfoDrawer(viewModel, transaction)
                     }
                 }
-                CalendarScreenViewModel.CurrentDrawer.EDIT_TRANSACTION -> {
+
+                AbstractTransactionHandlerViewModel.CurrentDrawer.EDIT_TRANSACTION -> {
                     (drawerData as? Transaction)?.let { transaction ->
-                        TransactionEditCreateDrawer(transaction, scaffoldState)
+                        TransactionEditCreateDrawer(viewModel, transaction, null, scaffoldState)
+                    }
+
+                    (drawerData as? RecurringTransaction)?.let { transaction ->
+                        TransactionEditCreateDrawer(viewModel, null, transaction, scaffoldState)
                     }
                 }
-                CalendarScreenViewModel.CurrentDrawer.INFO_RECURRING -> {
 
+                AbstractTransactionHandlerViewModel.CurrentDrawer.INFO_RECURRING -> {
+                    (drawerData as? RecurringTransaction)?.let { transaction ->
+                        TransactionInfoDrawer(viewModel, transaction)
+                    }
                 }
-                CalendarScreenViewModel.CurrentDrawer.EDIT_RECURRING -> {
 
-                }
-                CalendarScreenViewModel.CurrentDrawer.DELETE_RECURRING -> {
-
-                }
-                CalendarScreenViewModel.CurrentDrawer.ADD_TRANSACTION -> {
+                AbstractTransactionHandlerViewModel.CurrentDrawer.ADD_TRANSACTION -> {
                     (drawerData as? TransactionType)?.let { type ->
-                        TransactionEditCreateDrawer(null, scaffoldState, type)
+                        TransactionEditCreateDrawer(viewModel, null, null, scaffoldState, type)
                     }
                 }
+
+                AbstractTransactionHandlerViewModel.CurrentDrawer.NONE -> {}
             }
         },
         scaffoldState = scaffoldState,
@@ -126,9 +132,6 @@ fun CalendarScreen() {
             exit = fadeOut() + slideOutVertically(),
         ) {
             Scaffold(
-                bottomBar = {
-                    BottomBar()
-                },
                 modifier = Modifier.fillMaxSize().padding(innerPadding),
                 containerColor = Color.Transparent,
             ) { innerPadding ->

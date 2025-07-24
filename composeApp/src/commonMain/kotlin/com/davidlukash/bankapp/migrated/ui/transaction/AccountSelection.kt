@@ -1,4 +1,4 @@
-package com.davidlukash.bankapp.migrated.ui.screens.calendar.sheet
+package com.davidlukash.bankapp.migrated.ui.transaction
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween

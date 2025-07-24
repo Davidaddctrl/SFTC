@@ -1,4 +1,4 @@
-package com.davidlukash.bankapp.migrated.ui.screens.calendar.sheet
+package com.davidlukash.bankapp.migrated.ui.transaction
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -21,7 +21,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -38,6 +37,7 @@ fun MoneyField(
     type: TransactionType,
     setType: (TransactionType) -> Unit,
     focusRequester: FocusRequester = remember { FocusRequester() },
+    modifier: Modifier = Modifier,
     onNext: () -> Unit
 ) {
     val rotation by animateFloatAsState(
@@ -59,7 +59,7 @@ fun MoneyField(
             fontWeight = FontWeight.Medium,
             color = tint
         ),
-        modifier = Modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth()
             .background(MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(16.dp))
             .padding(8.dp).widthIn(min = BottomSheetDefaults.SheetMaxWidth / 3)
             .focusRequester(focusRequester),
