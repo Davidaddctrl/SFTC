@@ -130,14 +130,12 @@ fun TransactionInfoDrawer(
                 shape = RoundedCornerShape(16.dp)
             ) {
                 val notes =
-                    if (recurringTransaction.notes.isNotBlank() == true) {
-                        recurringTransaction.notes
-                    } else "No Notes"
+                    recurringTransaction.notes.ifBlank { "No Notes" }
                 Text(
                     notes,
                     modifier = Modifier.padding(8.dp),
                     color = LocalContentColor.current.copy(
-                        alpha = if (recurringTransaction.notes.isNotBlank() == true) 1f else 0.25f
+                        alpha = if (recurringTransaction.notes.isNotBlank()) 1f else 0.25f
                     )
                 )
             }
