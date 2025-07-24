@@ -31,7 +31,6 @@ import com.davidlukash.bankapp.migrated.viewmodels.GlobalViewModel
 fun TopBar() {
     val globalViewModel: GlobalViewModel = viewModel(factory = ViewModelFactory)
     val viewModel: CalendarScreenViewModel = viewModel(factory = ViewModelFactory)
-    val account by remember { globalViewModel.currentAccountFlow }.collectAsState(null)
     val accounts by remember { viewModel.allAccountsFlow }.collectAsState(emptyList())
     TopAppBar(
         title = {
