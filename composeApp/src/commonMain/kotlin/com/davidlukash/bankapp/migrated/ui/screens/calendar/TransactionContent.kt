@@ -3,11 +3,13 @@ package com.davidlukash.bankapp.migrated.ui.screens.calendar
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.davidlukash.bankapp.migrated.ViewModelFactory
 import com.davidlukash.bankapp.migrated.database.entities.Transaction
@@ -20,6 +22,7 @@ fun TransactionContent(
     transaction: Transaction,
     onEditTransaction: (Transaction) -> Unit,
     onDeleteTransaction: (Transaction) -> Unit,
+    onInfoTransaction: (Transaction) -> Unit,
 ) {
     val viewModel: CalendarScreenViewModel = viewModel(factory = ViewModelFactory)
     val categories by viewModel.fetchCategories(transaction).collectAsState(emptyList())
@@ -36,6 +39,7 @@ fun TransactionContent(
                     ) {}
                 },
                 {
+                    Text(category.name)
                 }
             )
         )
@@ -49,7 +53,11 @@ fun TransactionContent(
         onDelete = {
             onDeleteTransaction(transaction)
         },
-    ) {
-        onEditTransaction(transaction)
-    }
+        onEdit = {
+            onEditTransaction(transaction)
+        },
+        onInfo = {
+            onInfoTransaction(transaction)
+        }
+    )
 }

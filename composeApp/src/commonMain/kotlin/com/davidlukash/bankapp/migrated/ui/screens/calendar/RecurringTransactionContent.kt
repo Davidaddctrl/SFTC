@@ -6,6 +6,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -16,18 +17,20 @@ import bankappcompose.composeapp.generated.resources.Res
 import bankappcompose.composeapp.generated.resources.repeat
 import bankappcompose.composeapp.generated.resources.stop_circle
 import com.davidlukash.bankapp.migrated.ViewModelFactory
+import com.davidlukash.bankapp.migrated.database.RecurringType
 import com.davidlukash.bankapp.migrated.database.entities.RecurringTransaction
 import com.davidlukash.bankapp.migrated.ui.ItemPair
 import com.davidlukash.bankapp.migrated.ui.TransactionItem
+import com.davidlukash.bankapp.migrated.ui.moreInfoDateFormat
 import com.davidlukash.bankapp.migrated.viewmodels.CalendarScreenViewModel
 import org.jetbrains.compose.resources.vectorResource
-import androidx.compose.runtime.getValue
 
 @Composable
 fun RecurringTransactionContent(
     transaction: RecurringTransaction,
     onEditRecurringTransaction: (RecurringTransaction) -> Unit,
     onDeleteRecurringTransaction: (RecurringTransaction) -> Unit,
+    onInfoRecurringTransaction: (RecurringTransaction) -> Unit,
 ) {
     val viewModel: CalendarScreenViewModel = viewModel(factory = ViewModelFactory)
     val categories by viewModel.fetchRecurringCategories(transaction).collectAsState(emptyList())
@@ -47,6 +50,7 @@ fun RecurringTransactionContent(
                     ) {}
                 },
                 {
+                    Text(category.name)
                 }
             )
         )
@@ -62,6 +66,12 @@ fun RecurringTransactionContent(
                 )
             },
             {
+                Text(
+                    RecurringType.toWords(
+                        transaction.recurring_type,
+                        transaction.date
+                    )
+                )
             }
         )
     )
@@ -77,6 +87,7 @@ fun RecurringTransactionContent(
                     )
                 },
                 {
+                    Text(moreInfoDateFormat.format(transaction.date))
                 }
             )
         )
@@ -93,6 +104,7 @@ fun RecurringTransactionContent(
                     )
                 },
                 {
+                    Text("Disabled")
                 }
             )
         )
@@ -107,7 +119,11 @@ fun RecurringTransactionContent(
         onDelete = {
             onDeleteRecurringTransaction(transaction)
         },
-    ) {
-        onEditRecurringTransaction(transaction)
-    }
+        onEdit = {
+            onEditRecurringTransaction(transaction)
+        },
+        onInfo = {
+            onInfoRecurringTransaction(transaction)
+        }
+    )
 }

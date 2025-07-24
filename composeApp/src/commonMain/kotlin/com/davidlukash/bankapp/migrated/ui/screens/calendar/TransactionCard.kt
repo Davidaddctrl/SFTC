@@ -13,10 +13,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun LazyItemScope.TransactionCard(onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
+fun LazyItemScope.TransactionCard(content: @Composable RowScope.() -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth().animateItem(),
-        onClick = { onClick() },
         shape = RoundedCornerShape(16.dp)
     ) {
         Row(

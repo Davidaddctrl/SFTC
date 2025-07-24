@@ -37,25 +37,23 @@ fun TransactionsColumn(
         modifier = modifier
     ) {
         items(transactions.filter { typeFilter(it.type) }, key = { it.id }) { transaction ->
-            TransactionCard(
-                onClick = { onInfoTransaction(transaction) },
-            ) {
+            TransactionCard {
                 TransactionContent(
                     transaction,
                     onEditTransaction,
                     onDeleteTransaction,
+                    onInfoTransaction
                 )
             }
         }
 
         items(recurringTransactions.filter { typeFilter(it.type) }, key = { it.id }) { transaction ->
-            TransactionCard(
-                onClick = { onInfoRecurringTransaction(transaction) },
-            ) {
+            TransactionCard {
                 RecurringTransactionContent(
                     transaction,
-                    onEditRecurringTransaction = onEditRecurringTransaction,
-                    onDeleteRecurringTransaction = onDeleteRecurringTransaction,
+                    onEditRecurringTransaction,
+                    onDeleteRecurringTransaction,
+                    onInfoRecurringTransaction
                 )
             }
         }
