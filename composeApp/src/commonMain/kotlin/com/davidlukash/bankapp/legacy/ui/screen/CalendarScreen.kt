@@ -311,7 +311,7 @@ object CalendarScreen : Screen("CalendarScreen") {
         } else {
             Row(modifier = Modifier.Companion.padding(horizontal = 16.dp).padding(innerPadding)) {
                 LazyColumn(
-                    modifier = Modifier.Companion.weight(1f), // Allow LazyColumn to take available space
+                    modifier = Modifier.Companion.weight(1f),
                     horizontalAlignment = Alignment.Companion.CenterHorizontally, state = commonLazyState
                 ) {
                     items(data, key = { it.id }) { transaction ->
@@ -336,7 +336,6 @@ object CalendarScreen : Screen("CalendarScreen") {
 
     @Composable
     fun Scaffold() {
-        // Called by Display
         val viewModel: CalendarScreenViewModel = viewModel { CalendarScreenViewModel() }
 
         var currentDate by viewModel.currentDate

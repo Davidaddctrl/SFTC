@@ -64,7 +64,6 @@ class MainActivity : ComponentActivity() {
         setContent {
             val windowSizeClass = calculateWindowSizeClass(this@MainActivity)
 
-            // Adjust orientation based on window size class
             if ((windowSizeClass.widthSizeClass == WindowWidthSizeClass.Compact)) {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
             } else {
@@ -88,18 +87,14 @@ class MainActivity : ComponentActivity() {
 
     private fun migrateDatabaseIfNeeded() {
         val oldDbFile = File(applicationContext.filesDir, "database.db")
-        val newDbFile = applicationContext.getDatabasePath("database.db") // Correct Room location
+        val newDbFile = applicationContext.getDatabasePath("database.db")
 
-        // Only migrate if the old database exists and the new one doesn't
         if (oldDbFile.exists() && !newDbFile.exists()) {
             try {
-                // Ensure parent directory exists for the new database location
                 newDbFile.parentFile?.mkdirs()
 
-                // Move the main database file
                 oldDbFile.copyTo(newDbFile, overwrite = true)
 
-                // Move associated WAL and SHM files if they exist
                 val oldWalFile = File(applicationContext.filesDir, "database.db-wal")
                 val oldShmFile = File(applicationContext.filesDir, "database.db-shm")
 
@@ -109,16 +104,12 @@ class MainActivity : ComponentActivity() {
                 if (oldWalFile.exists()) oldWalFile.copyTo(newWalFile, overwrite = true)
                 if (oldShmFile.exists()) oldShmFile.copyTo(newShmFile, overwrite = true)
 
-                // Delete old database files after successful migration
                 oldDbFile.delete()
                 oldWalFile.delete()
                 oldShmFile.delete()
 
-                Log.d("DatabaseMigration", "Database successfully migrated to ${newDbFile.absolutePath}")
-
             } catch (e: IOException) {
                 e.printStackTrace()
-                Log.e("DatabaseMigration", "Failed to migrate database: ${e.message}")
             }
         }
     }

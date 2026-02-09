@@ -120,7 +120,7 @@ fun AccountActions(account: Account, openAccount: () -> Unit, onDelete: () -> Un
             Icon(Icons.Default.MoreVert, null, modifier = Modifier.size(24.dp))
             DropdownMenu(
                 expanded = expanded,
-                onDismissRequest = { expanded = false } // Close the menu when clicked outside
+                onDismissRequest = { expanded = false }
             ) {
                 DropdownMenuItem(onClick = {
                     onDelete()

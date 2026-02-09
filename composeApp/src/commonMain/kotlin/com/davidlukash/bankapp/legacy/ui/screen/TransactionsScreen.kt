@@ -263,7 +263,7 @@ object TransactionsScreen : Screen("TransactionsScreen") {
                         ),
                         keyboardActions = KeyboardActions(
                             onDone = {
-                                keyboardController?.hide() // Hide keyboard
+                                keyboardController?.hide()
                             }
                         )
                     )

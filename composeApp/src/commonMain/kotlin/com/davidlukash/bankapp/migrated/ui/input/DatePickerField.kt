@@ -24,8 +24,8 @@ fun DatePickerField(
     modifier: Modifier = Modifier,
     onDateSelected: (LocalDate) -> Unit = {},
 ) {
-    var showDatePicker by remember { mutableStateOf(false) } // Variable for the visibility of the date picker
-    val dateText by derivedStateOf { date.format(dateFormat) } // The date text
+    var showDatePicker by remember { mutableStateOf(false) }
+    val dateText by derivedStateOf { date.format(dateFormat) }
 
     TextField(
         value = dateText,

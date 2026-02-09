@@ -20,7 +20,6 @@ class GlobalViewModel : BaseViewModel() {
         database.accountDao()
     )
 
-    // This flow will expose the Account? whenever the name changes
     @OptIn(ExperimentalCoroutinesApi::class)
     val currentAccountFlow: Flow<Account?> = _currentAccountNameState
         .flatMapLatest { accountName ->

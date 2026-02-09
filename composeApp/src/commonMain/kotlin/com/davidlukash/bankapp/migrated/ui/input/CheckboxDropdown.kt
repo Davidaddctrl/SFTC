@@ -152,11 +152,11 @@ fun ExposedDropdownMenuBoxScope.CheckboxTextField(
         },
         modifier = modifier
             .menuAnchor(MenuAnchorType.PrimaryEditable)
-            .focusRequester(focusRequester) // Apply the FocusRequester
+            .focusRequester(focusRequester)
             .clickable {
                 focusRequester.requestFocus()
                 setExpanded(true)
-            } // Ensure focus is requested
+            }
     )
 }
 

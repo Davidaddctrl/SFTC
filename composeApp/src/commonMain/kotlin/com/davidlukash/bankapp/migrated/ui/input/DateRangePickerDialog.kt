@@ -19,10 +19,10 @@ fun DateRangePickerDialog(
 ) {
 
     val datePickerState = rememberDateRangePickerState(
-        initialSelectedStartDateMillis = dateRange.first // Convert the date to epoch milliseconds
+        initialSelectedStartDateMillis = dateRange.first
             .atTime(12, 0).toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds(),
 
-        initialSelectedEndDateMillis = dateRange.first // Convert the date to epoch milliseconds
+        initialSelectedEndDateMillis = dateRange.first
             .atTime(12, 0).toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
     )
 

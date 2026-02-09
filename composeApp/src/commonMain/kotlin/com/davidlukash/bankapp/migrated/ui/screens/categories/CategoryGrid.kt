@@ -65,7 +65,6 @@ fun CategoryGrid(scaffoldState: BottomSheetScaffoldState) {
 
         item {
             val interactionSource = remember { MutableInteractionSource() }
-            // Observe the pressed state
             val isPressed by interactionSource.collectIsPressedAsState()
             val isHovered by interactionSource.collectIsHoveredAsState()
             val iconSize by animateDpAsState(

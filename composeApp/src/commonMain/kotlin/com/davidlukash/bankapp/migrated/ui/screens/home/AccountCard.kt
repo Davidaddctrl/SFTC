@@ -67,7 +67,7 @@ fun AccountCard(account: Account, total: Double, openAccount: () -> Unit, onDele
         shape = RoundedCornerShape(16.dp),
         modifier = Modifier
             .shadow(
-                elevation = shadowElevation + if (currentAccount == account.name) animatedElevation.dp else 0.dp, // Bigger shadow = more glow
+                elevation = shadowElevation + if (currentAccount == account.name) animatedElevation.dp else 0.dp,
                 shape = RoundedCornerShape(16.dp),
                 ambientColor = shadowColor,
                 spotColor = shadowColor,

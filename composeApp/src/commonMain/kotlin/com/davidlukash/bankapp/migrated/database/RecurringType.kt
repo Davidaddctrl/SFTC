@@ -75,7 +75,6 @@ enum class RecurringType {
                 AOD -> checkDate.month == baseDate.month && checkDate.dayOfMonth == baseDate.dayOfMonth
                 MOND -> checkDate.dayOfMonth == baseDate.dayOfMonth
                 MONW -> {
-                    // Monthly on the n-th weekday (e.g., 2nd Friday of the month)
                     val baseWeekOfMonth = (baseDate.dayOfMonth - 1) / 7
                     val baseDayOfWeek = baseDate.dayOfWeek
                     val firstDayOfMonth = LocalDate(checkDate.year, checkDate.month, 1)
@@ -99,11 +98,10 @@ enum class RecurringType {
             while (currentDate <= untilDate) {
                 dates.add(currentDate)
                 currentDate = when (recurringType) {
-                    WOW -> currentDate.plus(7, DateTimeUnit.Companion.DAY) // Weekly
-                    MOND -> currentDate.plus(1, DateTimeUnit.Companion.MONTH) // Monthly same day
-                    AOD -> currentDate.plus(1, DateTimeUnit.Companion.YEAR) // Annually same date
+                    WOW -> currentDate.plus(7, DateTimeUnit.Companion.DAY)
+                    MOND -> currentDate.plus(1, DateTimeUnit.Companion.MONTH)
+                    AOD -> currentDate.plus(1, DateTimeUnit.Companion.YEAR)
                     MONW -> {
-                        // Find the next occurrence of the nth weekday
                         val nextMonth = currentDate.plus(1, DateTimeUnit.Companion.MONTH)
                         val firstDayOfNextMonth = LocalDate(nextMonth.year, nextMonth.month, 1)
                         val firstOccurrenceOffset = (currentDate.dayOfWeek.ordinal - firstDayOfNextMonth.dayOfWeek.ordinal).mod(7)

@@ -14,7 +14,7 @@ fun DatePickerDialog(
 ) {
 
     val datePickerState = rememberDatePickerState(
-        initialSelectedDateMillis = date // Convert the date to epoch milliseconds
+        initialSelectedDateMillis = date
             .atTime(12, 0).toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
     )
 

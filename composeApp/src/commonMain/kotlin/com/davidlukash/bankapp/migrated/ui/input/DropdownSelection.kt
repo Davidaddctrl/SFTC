@@ -32,7 +32,7 @@ internal fun DropdownSelection(
     LaunchedEffect(options) {
         selectedOption = startingOption
     }
-    val focusRequester = remember { FocusRequester() } // Initialize FocusRequester
+    val focusRequester = remember { FocusRequester() }
 
     ExposedDropdownMenuBox(
         expanded = expanded,

@@ -6,7 +6,6 @@ import androidx.sqlite.execSQL
 
 object Migration4To5: Migration(4, 5) {
     override fun migrate(connection: SQLiteConnection) {
-        // SQL statement to create the new "categories" table
         connection.execSQL(
             "CREATE TABLE IF NOT EXISTS categories (" +
                     "name TEXT NOT NULL PRIMARY KEY, " +

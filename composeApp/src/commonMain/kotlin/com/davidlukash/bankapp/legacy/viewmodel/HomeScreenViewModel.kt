@@ -59,7 +59,7 @@ class HomeScreenViewModel : ViewModel() {
 
     private suspend fun _addAccount(account: Account, snackbarHostState: SnackbarHostState) {
         if (_accounts.value.keys.contains(account))
-            withContext(Dispatchers.Main) { // Ensure UI interaction happens on the Main thread
+            withContext(Dispatchers.Main) {
                 snackbarHostState.showSnackbar("This account already exists.")
             }
         else {
@@ -67,7 +67,7 @@ class HomeScreenViewModel : ViewModel() {
                 accountRepository.insert(account)
             }
             _fetchAccounts()
-            withContext(Dispatchers.Main) { // Ensure UI interaction happens on the Main thread
+            withContext(Dispatchers.Main) {
                 snackbarHostState.showSnackbar("Account created successfully.")
             }
         }
@@ -84,7 +84,7 @@ class HomeScreenViewModel : ViewModel() {
             accountRepository.delete(account)
             _fetchAccounts()
         }
-        withContext(Dispatchers.Main) { // Ensure UI interaction happens on the Main thread
+        withContext(Dispatchers.Main) {
             snackbarHostState.showSnackbar("Account deleted successfully.")
         }
     }

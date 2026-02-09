@@ -25,9 +25,9 @@ fun DateRangePickerField(
     trailingIcon: @Composable () -> Unit = {},
     onDateSelected: (Pair<LocalDate, LocalDate>) -> Unit = {},
 ) {
-    var showDatePicker by remember { mutableStateOf(false) } // Variable for the visibility of the date picker
-    val startDateText by derivedStateOf { dateRange.first.format(dateFormat) }  // The date text
-    val endDateText by derivedStateOf { dateRange.second.format(dateFormat) }  // The date text
+    var showDatePicker by remember { mutableStateOf(false) }
+    val startDateText by derivedStateOf { dateRange.first.format(dateFormat) }
+    val endDateText by derivedStateOf { dateRange.second.format(dateFormat) }
     val dateText by derivedStateOf { "$startDateText - $endDateText" }
 
     Column(horizontalAlignment = Alignment.CenterHorizontally) {

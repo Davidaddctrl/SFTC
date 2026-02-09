@@ -15,11 +15,11 @@ object LocalDateSerializer : KSerializer<LocalDate> {
     override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("LocalDate", PrimitiveKind.STRING)
 
     override fun serialize(encoder: Encoder, value: LocalDate) {
-        encoder.encodeString(value.format(formatter))  // Serialize LocalDate to string
+        encoder.encodeString(value.format(formatter))
     }
 
     override fun deserialize(decoder: Decoder): LocalDate {
-        val string = decoder.decodeString()  // Deserialize string to LocalDate
+        val string = decoder.decodeString()
         return LocalDate.Companion.parse(string, formatter)
     }
 }

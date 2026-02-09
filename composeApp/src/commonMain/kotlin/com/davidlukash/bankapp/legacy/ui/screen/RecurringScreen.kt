@@ -435,7 +435,6 @@ object RecurringScreen : Screen("RecurringScreen") {
             if (step == 0) {
                 TextField(
                     value = moneyText, onValueChange = { oldInput ->
-                        // Allow only valid decimal input
                         val (money, _) = moneyField(oldInput, moneyText)
                         moneyText = format(money)
                     }, label = { Text("Money") }, keyboardOptions = KeyboardOptions.Default.copy(

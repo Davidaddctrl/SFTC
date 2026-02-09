@@ -13,11 +13,11 @@ object UUIDSerializer : KSerializer<UUID> {
         PrimitiveSerialDescriptor("Uuid", PrimitiveKind.STRING)
 
     override fun serialize(encoder: Encoder, value: UUID) {
-        encoder.encodeString(value.toString())  // Serialize the UUID as a string
+        encoder.encodeString(value.toString())
     }
 
     override fun deserialize(decoder: Decoder): UUID {
         val uuidString = decoder.decodeString()
-        return UUID.fromString(uuidString)  // Deserialize from string
+        return UUID.fromString(uuidString)
     }
 }

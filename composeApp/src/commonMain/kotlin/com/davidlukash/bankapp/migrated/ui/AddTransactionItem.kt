@@ -32,7 +32,6 @@ import kotlinx.coroutines.launch
 @Composable
 fun AddTransactionItem(onAdd: () -> Unit) {
     val interactionSource = remember { MutableInteractionSource() }
-    // Observe the pressed state
     val isPressed by interactionSource.collectIsPressedAsState()
     val isHovered by interactionSource.collectIsHoveredAsState()
     val iconSize by animateDpAsState(

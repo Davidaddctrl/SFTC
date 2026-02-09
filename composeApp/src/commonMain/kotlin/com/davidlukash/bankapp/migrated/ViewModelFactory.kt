@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.davidlukash.bankapp.migrated.viewmodels.BaseViewModel
-import com.davidlukash.bankapp.migrated.viewmodels.GlobalViewModel
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.reflect.KClass
 import kotlin.reflect.full.createInstance
@@ -17,7 +16,7 @@ object ViewModelFactory : ViewModelProvider.Factory {
         if (modelClass.isSubclassOf(BaseViewModel::class)) {
             @Suppress("UNCHECKED_CAST")
             return (instanceMap[modelClass] ?: run {
-                val instance = modelClass.createInstance()  // Consider injecting dependencies if needed
+                val instance = modelClass.createInstance()
                 instanceMap[modelClass] = instance as BaseViewModel
                 instance
             }) as T

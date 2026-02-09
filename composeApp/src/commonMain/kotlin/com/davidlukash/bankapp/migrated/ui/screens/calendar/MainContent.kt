@@ -42,7 +42,7 @@ fun MainContent(innerPadding: PaddingValues, scaffoldState: BottomSheetScaffoldS
         HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
         val currentDate by viewModel.currentDate.collectAsState()
         var datePickerVisible by viewModel.datePickerVisible
-        val dateText by derivedStateOf { currentDate.format(dateFormat) } // The date text
+        val dateText by derivedStateOf { currentDate.format(dateFormat) }
         Row(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,

@@ -84,14 +84,11 @@ fun getRandomAvailablePort(): Int {
     var serverSocket: ServerSocket? = null
 
     try {
-        // Try to get a random port between 1024 and 65535
         port = Random.nextInt(1024, 65536)
 
-        // Bind to the port and check if it's available
         serverSocket = ServerSocket(port)
         serverSocket.reuseAddress = true
     } catch (_: Exception) {
-        // If the port is already in use, try again
         return getRandomAvailablePort()
     } finally {
         serverSocket?.close()
@@ -106,17 +103,14 @@ fun format(number: Double): String = String.format("%.2f", number)
 fun formatMoney(money: Double): String = NumberFormat.getCurrencyInstance(Locale.UK).format(money)
 
 val Color.luminance get(): Float {
-    // Convert the Color's RGBA components to values between 0 and 1
     val r = red
     val g = green
     val b = blue
 
-    // Apply gamma correction (linearize the values)
     val rLinear = if (r <= 0.03928f) r / 12.92f else ((r + 0.055f) / 1.055f).pow(2.4f)
     val gLinear = if (g <= 0.03928f) g / 12.92f else ((g + 0.055f) / 1.055f).pow(2.4f)
     val bLinear = if (b <= 0.03928f) b / 12.92f else ((b + 0.055f) / 1.055f).pow(2.4f)
 
-    // Calculate luminance
     return 0.2126f * rLinear + 0.7152f * gLinear + 0.0722f * bLinear
 }
 
@@ -247,36 +241,30 @@ fun moneyField(text: String, lastText: String): Pair<Double, String> {
     }
     var correctedInput = input.filter { it.isDigit() || it == '.' }
 
-    // Ensure there's only one dot
     val dotCount = correctedInput.count { it == '.' }
-    if (dotCount > 1) return Pair(lastText.toDouble(), lastText) // Ignore invalid input with multiple dots
+    if (dotCount > 1) return Pair(lastText.toDouble(), lastText)
 
     if (dotCount == 0) {
         correctedInput += "."
     }
 
-    // Add a `0` if the dot is the first character
     if (correctedInput.startsWith(".")) {
         correctedInput = "0$correctedInput"
     }
 
-    // Add a `0` if the dot is the last character
     if (correctedInput.endsWith(".")) {
         correctedInput += "00"
     }
 
-    // Split into integer and decimal parts
     val parts = correctedInput.split('.')
     val integerPart = parts.getOrNull(0).orEmpty()
     val decimalPart = parts.getOrNull(1).orEmpty()
 
-    // Ensure decimal part has at most 2 digits
     var validDecimalPart = decimalPart.take(2)
     if (validDecimalPart.length == 1) {
         validDecimalPart += "0"
     }
 
-    // Combine integer and decimal parts
     val finalValue = if (validDecimalPart.isNotEmpty()) {
         "$integerPart.$validDecimalPart"
     } else {

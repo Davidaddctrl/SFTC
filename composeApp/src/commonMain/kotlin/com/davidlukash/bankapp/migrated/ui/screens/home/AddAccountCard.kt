@@ -20,7 +20,6 @@ import kotlinx.coroutines.launch
 @Composable
 fun AddAccountCard(scaffoldState: BottomSheetScaffoldState) {
     val interactionSource = remember { MutableInteractionSource() }
-    // Observe the pressed state
     val isPressed by interactionSource.collectIsPressedAsState()
     val isHovered by interactionSource.collectIsHoveredAsState()
     val iconSize by animateDpAsState(

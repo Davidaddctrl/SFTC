@@ -137,8 +137,8 @@ compose.desktop {
     application {
         mainClass = "com.davidlukash.bankapp.MainKt"
         jvmArgs += listOf(
-            "-Xms512m",  // Set initial heap size to 512 MB
-            "-Xmx4g"     // Set maximum heap size to 2 GB
+            "-Xms512m",
+            "-Xmx4g"
         )
         nativeDistributions {
             targetFormats(TargetFormat.Exe)

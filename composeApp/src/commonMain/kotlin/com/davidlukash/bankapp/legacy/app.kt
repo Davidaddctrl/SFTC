@@ -30,10 +30,9 @@ inline fun dispatchIO(crossinline code: suspend () -> Unit) {
 
 
 
-//The date format is needed for the calendar and transaction screens
 
 
-lateinit var navController: NavHostController // This is global because all the screens need to access it
+lateinit var navController: NavHostController
 
 val categoryDao = db.categoryDao()
 val transactionDao = db.transactionDao()

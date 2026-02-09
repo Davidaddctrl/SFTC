@@ -133,7 +133,7 @@ object LicenseScreen : Screen("LicenseScreen") {
                                 }
                             }
                         },
-                        shape = RoundedCornerShape(16.dp), // Adjust corner radius as needed
+                        shape = RoundedCornerShape(16.dp),
                         modifier = Modifier.size(128.dp)
                     ) {
                         Text(license, textAlign = TextAlign.Center)

@@ -263,7 +263,7 @@ fun RawCategoryDropdown(
     val categories by remember { categoryDao.getAll() }.collectAsState(initial = emptyList())
     var selectedCategories by remember { selectedCategoriesState }
     var expanded by remember { mutableStateOf(false) }
-    val focusRequester = remember { FocusRequester() } // Initialize FocusRequester
+    val focusRequester = remember { FocusRequester() }
 
     ExposedDropdownMenuBox(
         expanded = expanded,
